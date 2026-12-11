@@ -93,7 +93,8 @@
       display: none;
       position: absolute;
       bottom: 14px;
-      right: 14px;
+      left: 50%;
+      transform: translateX(-50%);
       width: 300px;
       max-width: calc(100vw - 28px);
       padding: 10px 12px;
@@ -165,8 +166,8 @@
     }
     #settings-modal.open { display: flex; }
     .modal-card {
-      width: 860px;
-      max-width: 100%;
+      width: 1140px;
+      max-width: 96vw;
       max-height: 88vh;
       overflow-y: auto;
       background: #0f243a;
@@ -391,7 +392,10 @@
       <div class="stat-box"><span class="stat-label">Products</span><span class="stat-val" id="hud-products">📦 0</span></div>
       <div class="stat-box"><span class="stat-label">Mood</span><span class="stat-val" id="hud-mood">😊 80%</span></div>
       <div class="stat-box"><span class="stat-label">Smog</span><span class="stat-val" id="hud-smog">0%</span></div>
-      <div class="stat-box"><span class="stat-label">Weather</span><span class="stat-val" id="hud-weather">⛅ Partly Cloudy</span></div>
+      <div class="stat-box"><span class="stat-label">Power</span><span class="stat-val" id="hud-power">⚡ 0/150</span></div>
+      <div class="stat-box"><span class="stat-label">Water</span><span class="stat-val" id="hud-water">💧 0/150</span></div>
+      <div class="stat-box"><span class="stat-label">Inflation</span><span class="stat-val" id="hud-inflation">📈 1.00×</span></div>
+      <div class="stat-box" style="min-width:148px;"><span class="stat-label">Weather</span><span class="stat-val" id="hud-weather" style="white-space:nowrap;">⛅ Partly Cloudy</span></div>
       <span id="hud-mode" style="color:#facc15;font-size:12px;"></span>
     </div>
 
@@ -404,7 +408,7 @@
       <button id="btn-annual-report" title="Open Production & Workforce Report">📊 Report</button>
       <button id="btn-badges-toggle" class="active" title="Show or hide all canvas popup badges">🏷️ Badges: On</button>
       <button id="btn-load">📂 Load</button>
-      <button id="btn-turn">⏭️ Next Month</button>
+      <button id="btn-turn">⏭️ Next Day</button>
       <button id="btn-help" title="Open Utopia Field Guide (H)">❓ Help</button> <button id="btn-turn-log">📋 Log</button>
       <button id="btn-reset">🌱 Reset Island</button>
     </div>
@@ -448,6 +452,8 @@
     <button class="tool-btn" data-tool="cow"><span class="tool-icon">🐄</span><span class="tool-label">Cows</span><span class="tool-cost" id="cost-cow">$250</span></button>
     <button class="tool-btn" data-tool="trawler"><span class="tool-icon" style="display:inline-flex;align-items:center;justify-content:center;height:20px;"><svg width="24" height="18" viewBox="-14 -13 29 23" aria-hidden="true"><path d="M-2 -1 V-12 M-2 -10 L-12 -5 L-11 4" stroke="#cbd5e1" stroke-width="1.5" fill="none"/><rect x="-5" y="-6" width="3" height="6" fill="#f59e0b"/><rect x="-5" y="-6" width="3" height="1.8" fill="#1e293b"/><rect x="0" y="-6.5" width="7.5" height="7" fill="#f8fafc" stroke="#334155" stroke-width="1"/><rect x="3.2" y="-5" width="3.2" height="2.5" fill="#0ea5e9"/><polygon points="-12,0.5 13,-0.5 10,7.2 -10.5,7.2" fill="#b91c1c" stroke="#0f172a" stroke-width="1.1"/><polygon points="-12,0.5 13,-0.5 12,2.6 -11.4,2.6" fill="#1e293b"/></svg></span><span class="tool-label">Trawler</span><span class="tool-cost" id="cost-trawler">$200</span></button>
     <button class="tool-btn" data-tool="ptboat"><span class="tool-icon" style="display:inline-flex;align-items:center;justify-content:center;height:20px;"><svg width="26" height="18" viewBox="-16 -12 34 21" aria-hidden="true"><path d="M-1 -4 L-2.5 -11.5 M-4.5 -9.5 L0 -9.5" stroke="#cbd5e1" stroke-width="1.3" fill="none"/><rect x="-11.5" y="-3.5" width="4" height="3" fill="#334155"/><path d="M-10.5 -2.5 L-15 -4.5 M8 -1.2 L13.5 -3.2" stroke="#cbd5e1" stroke-width="1.2" fill="none"/><polygon points="-6,0 -4.5,-5.5 3.5,-5.5 6.5,0" fill="#64748b" stroke="#1e293b" stroke-width="1"/><rect x="1.5" y="-4.2" width="3.2" height="2" fill="#0f172a"/><polygon points="-14.5,0 16.5,-1 12.5,5.8 -13.5,5.8" fill="#475569" stroke="#0f172a" stroke-width="1.1"/><polygon points="-14,3.2 14.2,2.8 12.5,5.8 -13.5,5.8" fill="#1e293b"/><rect x="-7.5" y="0.2" width="7" height="1.9" fill="#94a3b8" stroke="#0f172a" stroke-width="0.7"/><rect x="1.5" y="0.2" width="6" height="1.9" fill="#94a3b8" stroke="#0f172a" stroke-width="0.7"/></svg></span><span class="tool-label">PT Boat</span><span class="tool-cost" id="cost-ptboat">$180</span></button>
+    <button class="tool-btn" data-tool="waterplant"><span class="tool-icon">💧</span><span class="tool-label">Water</span><span class="tool-cost" id="cost-waterplant">$2000</span></button>
+    <button class="tool-btn" data-tool="reactor"><span class="tool-icon">☢️</span><span class="tool-label">Reactor</span><span class="tool-cost" id="cost-reactor">$3500</span></button>
     <button class="tool-btn" data-tool="defense"><span class="tool-icon" style="display:inline-flex;align-items:center;justify-content:center;height:20px;"><svg width="24" height="18" viewBox="-12 -12 24 24" aria-hidden="true"><circle cx="0" cy="4" r="7" fill="#334155" stroke="#0f172a" stroke-width="1.2"/><rect x="-5" y="0" width="10" height="5" rx="1" fill="#475569" stroke="#0f172a" stroke-width="1"/><line x1="-2" y1="0" x2="-5" y2="-9" stroke="#e2e8f0" stroke-width="2" stroke-linecap="round"/><line x1="2" y1="0" x2="5" y2="-9" stroke="#e2e8f0" stroke-width="2" stroke-linecap="round"/><circle cx="0" cy="-2" r="2.2" fill="#38bdf8"/></svg></span><span class="tool-label">Defense</span><span class="tool-cost" id="cost-defense">$600</span></button>
     <button class="tool-btn" data-tool="demolish"><span class="tool-icon">🧨</span><span class="tool-label">Demolish</span><span class="tool-cost">+50%</span></button>
   </div>
@@ -466,36 +472,40 @@
       <thead>
         <tr>
           <th>Item</th>
-          <th style="width:105px;">Cost ($)</th>
-          <th style="width:115px;">Gold (+$)</th>
-          <th style="width:76px;">Mood</th>
-          <th style="width:76px;">Food/Mo</th>
-          <th style="width:80px;">Prod/Mo</th>
-          <th style="width:68px;">Torn %</th>
-          <th style="width:68px;">Storm %</th>
+          <th style="width:76px;">Cost ($)</th>
+          <th style="width:74px;">Gold (+$)</th>
+          <th style="width:64px;">Jobs</th>
+          <th style="width:60px;">Mood</th>
+          <th style="width:66px;">Food/Mo</th>
+          <th style="width:66px;">Prod/Mo</th>
+          <th style="width:60px;">Smog</th>
+          <th style="width:62px;">Torn %</th>
+          <th style="width:64px;">Storm %</th>
+          <th style="width:78px;">Air Raid %</th>
           <th>When Earned</th>
         </tr>
       </thead>
       <tbody>
-        <tr><td>🏙️ Town</td><td><input type="number" id="set-cost-subdivision" readonly style="opacity:0.75;background:#0b1f33;cursor:not-allowed;" /></td><td><input type="number" id="set-ret-subdivision" readonly style="opacity:0.75;background:#0b1f33;cursor:not-allowed;" /></td><td><input type="number" id="set-mood-subdivision" readonly style="width:72px;opacity:0.75;background:#0b1f33;cursor:not-allowed;" /></td><td><input type="number" id="set-food-subdivision" readonly style="width:72px;opacity:0.75;background:#0b1f33;cursor:not-allowed;" /></td><td><input type="number" id="set-prod-subdivision" readonly style="width:72px;opacity:0.75;background:#0b1f33;cursor:not-allowed;" /></td><td><input type="number" id="set-torn-subdivision" min="0" max="100" step="5" style="width:60px;" /></td><td><input type="number" id="set-storm-subdivision" min="0" max="100" step="5" style="width:60px;" /></td><td>Sum (H+Sc+Ho+Po)</td></tr>
-        <tr><td>🏘️ House</td><td><input type="number" id="set-cost-house" min="10" step="10" /></td><td><input type="number" id="set-ret-house" min="0" step="5" /></td><td><input type="number" id="set-mood-house" step="1" style="width:68px;" /></td><td><input type="number" id="set-food-house" step="5" style="width:68px;" /></td><td><input type="number" id="set-prod-house" step="5" style="width:72px;" /></td><td><input type="number" id="set-torn-house" min="0" max="100" step="5" style="width:60px;" /></td><td><input type="number" id="set-storm-house" min="0" max="100" step="5" style="width:60px;" /></td><td>Per turn</td></tr>
-        <tr><td>🏫 School</td><td><input type="number" id="set-cost-school" min="10" step="10" /></td><td><input type="number" id="set-ret-school" min="0" step="5" /></td><td><input type="number" id="set-mood-school" step="1" style="width:68px;" /></td><td><input type="number" id="set-food-school" step="5" style="width:68px;" /></td><td><input type="number" id="set-prod-school" step="5" style="width:72px;" /></td><td><input type="number" id="set-torn-school" min="0" max="100" step="5" style="width:60px;" /></td><td><input type="number" id="set-storm-school" min="0" max="100" step="5" style="width:60px;" /></td><td>Per turn</td></tr>
-        <tr><td>🏥 Hospital</td><td><input type="number" id="set-cost-hospital" min="10" step="10" /></td><td><input type="number" id="set-ret-hospital" min="0" step="5" /></td><td><input type="number" id="set-mood-hospital" step="1" style="width:68px;" /></td><td><input type="number" id="set-food-hospital" step="5" style="width:68px;" /></td><td><input type="number" id="set-prod-hospital" step="5" style="width:72px;" /></td><td><input type="number" id="set-torn-hospital" min="0" max="100" step="5" style="width:60px;" /></td><td><input type="number" id="set-storm-hospital" min="0" max="100" step="5" style="width:60px;" /></td><td>Per turn</td></tr>
-        <tr><td>🚓 Police</td><td><input type="number" id="set-cost-police" min="10" step="10" /></td><td><input type="number" id="set-ret-police" min="0" step="5" /></td><td><input type="number" id="set-mood-police" step="1" style="width:68px;" /></td><td><input type="number" id="set-food-police" step="5" style="width:68px;" /></td><td><input type="number" id="set-prod-police" step="5" style="width:72px;" /></td><td><input type="number" id="set-torn-police" min="0" max="100" step="5" style="width:60px;" /></td><td><input type="number" id="set-storm-police" min="0" max="100" step="5" style="width:60px;" /></td><td>Per turn</td></tr>
-        <tr><td>🌳 Park</td><td><input type="number" id="set-cost-park" min="10" step="10" /></td><td><input type="number" id="set-ret-park" min="0" step="5" /></td><td><input type="number" id="set-mood-park" step="1" style="width:68px;" /></td><td><input type="number" id="set-food-park" step="5" style="width:68px;" /></td><td><input type="number" id="set-prod-park" step="5" style="width:72px;" /></td><td><input type="number" id="set-torn-park" min="0" max="100" step="5" style="width:60px;" /></td><td><input type="number" id="set-storm-park" min="0" max="100" step="5" style="width:60px;" /></td><td>Per turn</td></tr>
-        <tr><td>🏭 Factory</td><td><input type="number" id="set-cost-factory" min="10" step="10" /></td><td><input type="number" id="set-ret-factory" min="0" step="10" /></td><td><input type="number" id="set-mood-factory" step="1" style="width:68px;" /></td><td><input type="number" id="set-food-factory" step="5" style="width:68px;" /></td><td><input type="number" id="set-prod-factory" step="5" style="width:72px;" /></td><td><input type="number" id="set-torn-factory" min="0" max="100" step="5" style="width:60px;" /></td><td><input type="number" id="set-storm-factory" min="0" max="100" step="5" style="width:60px;" /></td><td>Per turn</td></tr>
-        <tr><td>🏖️ Resort</td><td><input type="number" id="set-cost-resort" min="10" step="50" /></td><td><input type="number" id="set-ret-resort" min="0" step="10" /></td><td><input type="number" id="set-mood-resort" step="1" style="width:68px;" /></td><td><input type="number" id="set-food-resort" step="10" style="width:68px;" /></td><td><input type="number" id="set-prod-resort" step="5" style="width:72px;" /></td><td><input type="number" id="set-torn-resort" min="0" max="100" step="5" style="width:60px;" /></td><td><input type="number" id="set-storm-resort" min="0" max="100" step="5" style="width:60px;" /></td><td>Tourism / mo</td></tr>
-        <tr><td>🌾 Crops</td><td><input type="number" id="set-cost-crop" min="10" step="10" /></td><td><input type="number" id="set-ret-crop" min="0" step="5" /></td><td><input type="number" id="set-mood-crop" step="1" style="width:68px;" /></td><td><input type="number" id="set-food-crop-item" step="5" style="width:68px;" /></td><td><input type="number" id="set-prod-crop" step="5" style="width:72px;" /></td><td><input type="number" id="set-torn-crop" min="0" max="100" step="5" style="width:60px;" /></td><td><input type="number" id="set-storm-crop" min="0" max="100" step="5" style="width:60px;" /></td><td>Per turn (*2 fertile)</td></tr>
-        <tr><td>🐄 Cows</td><td><input type="number" id="set-cost-cow" min="10" step="10" /></td><td><input type="number" id="set-ret-cow" min="0" step="5" /></td><td><input type="number" id="set-mood-cow" step="1" style="width:68px;" /></td><td><input type="number" id="set-food-cow" step="5" style="width:68px;" /></td><td><input type="number" id="set-prod-cow" step="5" style="width:72px;" /></td><td><input type="number" id="set-torn-cow" min="0" max="100" step="5" style="width:60px;" /></td><td><input type="number" id="set-storm-cow" min="0" max="100" step="5" style="width:60px;" /></td><td>Per turn</td></tr>
-        <tr><td><svg width="18" height="14" viewBox="-14 -13 29 23" style="vertical-align:middle;margin-right:4px;" aria-hidden="true"><path d="M-2 -1 V-12 M-2 -10 L-12 -5 L-11 4" stroke="#cbd5e1" stroke-width="1.5" fill="none"/><rect x="-5" y="-6" width="3" height="6" fill="#f59e0b"/><rect x="-5" y="-6" width="3" height="1.8" fill="#1e293b"/><rect x="0" y="-6.5" width="7.5" height="7" fill="#f8fafc" stroke="#334155" stroke-width="1"/><rect x="3.2" y="-5" width="3.2" height="2.5" fill="#0ea5e9"/><polygon points="-12,0.5 13,-0.5 10,7.2 -10.5,7.2" fill="#b91c1c" stroke="#0f172a" stroke-width="1.1"/><polygon points="-12,0.5 13,-0.5 12,2.6 -11.4,2.6" fill="#1e293b"/></svg>Trawler</td><td><input type="number" id="set-cost-trawler" min="10" step="10" /></td><td><input type="number" id="set-ret-trawler" min="0" step="5" /></td><td><input type="number" id="set-mood-trawler" step="1" style="width:68px;" /></td><td><input type="number" id="set-food-trawler" step="5" style="width:68px;" /></td><td><input type="number" id="set-prod-trawler" step="5" style="width:72px;" /></td><td><input type="number" id="set-torn-trawler" min="0" max="100" step="5" style="width:60px;" /></td><td><input type="number" id="set-storm-trawler" min="0" max="100" step="5" style="width:60px;" /></td><td>Per fish caught</td></tr>
-        <tr><td><svg width="20" height="14" viewBox="-16 -12 34 21" style="vertical-align:middle;margin-right:4px;" aria-hidden="true"><path d="M-1 -4 L-2.5 -11.5 M-4.5 -9.5 L0 -9.5" stroke="#cbd5e1" stroke-width="1.3" fill="none"/><rect x="-11.5" y="-3.5" width="4" height="3" fill="#334155"/><path d="M-10.5 -2.5 L-15 -4.5 M8 -1.2 L13.5 -3.2" stroke="#cbd5e1" stroke-width="1.2" fill="none"/><polygon points="-6,0 -4.5,-5.5 3.5,-5.5 6.5,0" fill="#64748b" stroke="#1e293b" stroke-width="1"/><rect x="1.5" y="-4.2" width="3.2" height="2" fill="#0f172a"/><polygon points="-14.5,0 16.5,-1 12.5,5.8 -13.5,5.8" fill="#475569" stroke="#0f172a" stroke-width="1.1"/><polygon points="-14,3.2 14.2,2.8 12.5,5.8 -13.5,5.8" fill="#1e293b"/><rect x="-7.5" y="0.2" width="7" height="1.9" fill="#94a3b8" stroke="#0f172a" stroke-width="0.7"/><rect x="1.5" y="0.2" width="6" height="1.9" fill="#94a3b8" stroke="#0f172a" stroke-width="0.7"/></svg>PT Boat</td><td><input type="number" id="set-cost-ptboat" min="10" step="10" /></td><td><input type="number" id="set-ret-ptboat" min="0" step="10" /></td><td><input type="number" id="set-mood-ptboat" step="1" style="width:68px;" /></td><td><input type="number" id="set-food-ptboat" step="5" style="width:68px;" /></td><td><input type="number" id="set-prod-ptboat" step="5" style="width:72px;" /></td><td><input type="number" id="set-torn-ptboat" min="0" max="100" step="5" style="width:60px;" /></td><td><input type="number" id="set-storm-ptboat" min="0" max="100" step="5" style="width:60px;" /></td><td>Per pirate sunk</td></tr>
-        <tr><td><svg width="20" height="16" viewBox="-12 -12 24 24" style="vertical-align:middle;margin-right:4px;" aria-hidden="true"><circle cx="0" cy="4" r="7" fill="#334155" stroke="#0f172a" stroke-width="1.2"/><rect x="-5" y="0" width="10" height="5" rx="1" fill="#475569" stroke="#0f172a" stroke-width="1"/><line x1="-2" y1="0" x2="-5" y2="-9" stroke="#e2e8f0" stroke-width="2" stroke-linecap="round"/><line x1="2" y1="0" x2="5" y2="-9" stroke="#e2e8f0" stroke-width="2" stroke-linecap="round"/><circle cx="0" cy="-2" r="2.2" fill="#38bdf8"/></svg>Defense</td><td><input type="number" id="set-cost-defense" min="10" step="10" /></td><td><input type="number" id="set-ret-defense" min="0" step="5" /></td><td><input type="number" id="set-mood-defense" step="1" style="width:68px;" /></td><td><input type="number" id="set-food-defense" step="5" style="width:68px;" /></td><td><input type="number" id="set-prod-defense" step="5" style="width:72px;" /></td><td><input type="number" id="set-torn-defense" min="0" max="100" step="5" style="width:60px;" /></td><td><input type="number" id="set-storm-defense" min="0" max="100" step="5" style="width:60px;" /></td><td>Air defense</td></tr>
+        <tr><td style="white-space:nowrap;">🏙️ Town</td><td><input type="number" id="set-cost-subdivision" readonly style="opacity:0.75;background:#0b1f33;cursor:not-allowed;" /></td><td><input type="number" id="set-ret-subdivision" readonly style="opacity:0.75;background:#0b1f33;cursor:not-allowed;" /></td><td><input type="number" id="set-jobs-subdivision" readonly style="opacity:0.75;background:#0b1f33;cursor:not-allowed;" /></td><td><input type="number" id="set-mood-subdivision" readonly style="opacity:0.75;background:#0b1f33;cursor:not-allowed;" /></td><td><input type="number" id="set-food-subdivision" readonly style="opacity:0.75;background:#0b1f33;cursor:not-allowed;" /></td><td><input type="number" id="set-prod-subdivision" readonly style="opacity:0.75;background:#0b1f33;cursor:not-allowed;" /></td><td><input type="number" id="set-smog-subdivision" readonly style="opacity:0.75;background:#0b1f33;cursor:not-allowed;" /></td><td><input type="number" id="set-torn-subdivision" min="0" max="100" step="5" /></td><td><input type="number" id="set-storm-subdivision" min="0" max="100" step="5" /></td><td><input type="number" id="set-air-subdivision" min="0" max="100" step="5" /></td><td style="white-space:nowrap;">Sum (H+Sc+Ho+Po)</td></tr>
+        <tr><td style="white-space:nowrap;">🏘️ House</td><td><input type="number" id="set-cost-house" min="10" step="10" /></td><td><input type="number" id="set-ret-house" min="0" step="5" /></td><td><input type="number" id="set-jobs-house" min="0" step="5" /></td><td><input type="number" id="set-mood-house" step="1" /></td><td><input type="number" id="set-food-house" step="5" /></td><td><input type="number" id="set-prod-house" step="5" /></td><td><input type="number" id="set-smog-house" step="1" /></td><td><input type="number" id="set-torn-house" min="0" max="100" step="5" /></td><td><input type="number" id="set-storm-house" min="0" max="100" step="5" /></td><td><input type="number" id="set-air-house" min="0" max="100" step="5" /></td><td style="white-space:nowrap;">Per turn</td></tr>
+        <tr><td style="white-space:nowrap;">🏫 School</td><td><input type="number" id="set-cost-school" min="10" step="10" /></td><td><input type="number" id="set-ret-school" min="0" step="5" /></td><td><input type="number" id="set-jobs-school" min="0" step="5" /></td><td><input type="number" id="set-mood-school" step="1" /></td><td><input type="number" id="set-food-school" step="5" /></td><td><input type="number" id="set-prod-school" step="5" /></td><td><input type="number" id="set-smog-school" step="1" /></td><td><input type="number" id="set-torn-school" min="0" max="100" step="5" /></td><td><input type="number" id="set-storm-school" min="0" max="100" step="5" /></td><td><input type="number" id="set-air-school" min="0" max="100" step="5" /></td><td style="white-space:nowrap;">Per turn</td></tr>
+        <tr><td style="white-space:nowrap;">🏥 Hospital</td><td><input type="number" id="set-cost-hospital" min="10" step="10" /></td><td><input type="number" id="set-ret-hospital" min="0" step="5" /></td><td><input type="number" id="set-jobs-hospital" min="0" step="5" /></td><td><input type="number" id="set-mood-hospital" step="1" /></td><td><input type="number" id="set-food-hospital" step="5" /></td><td><input type="number" id="set-prod-hospital" step="5" /></td><td><input type="number" id="set-smog-hospital" step="1" /></td><td><input type="number" id="set-torn-hospital" min="0" max="100" step="5" /></td><td><input type="number" id="set-storm-hospital" min="0" max="100" step="5" /></td><td><input type="number" id="set-air-hospital" min="0" max="100" step="5" /></td><td style="white-space:nowrap;">Per turn</td></tr>
+        <tr><td style="white-space:nowrap;">🚓 Police</td><td><input type="number" id="set-cost-police" min="10" step="10" /></td><td><input type="number" id="set-ret-police" min="0" step="5" /></td><td><input type="number" id="set-jobs-police" min="0" step="5" /></td><td><input type="number" id="set-mood-police" step="1" /></td><td><input type="number" id="set-food-police" step="5" /></td><td><input type="number" id="set-prod-police" step="5" /></td><td><input type="number" id="set-smog-police" step="1" /></td><td><input type="number" id="set-torn-police" min="0" max="100" step="5" /></td><td><input type="number" id="set-storm-police" min="0" max="100" step="5" /></td><td><input type="number" id="set-air-police" min="0" max="100" step="5" /></td><td style="white-space:nowrap;">Per turn</td></tr>
+        <tr><td style="white-space:nowrap;">🌳 Park</td><td><input type="number" id="set-cost-park" min="10" step="10" /></td><td><input type="number" id="set-ret-park" min="0" step="5" /></td><td><input type="number" id="set-jobs-park" min="0" step="5" /></td><td><input type="number" id="set-mood-park" step="1" /></td><td><input type="number" id="set-food-park" step="5" /></td><td><input type="number" id="set-prod-park" step="5" /></td><td><input type="number" id="set-smog-park" step="1" /></td><td><input type="number" id="set-torn-park" min="0" max="100" step="5" /></td><td><input type="number" id="set-storm-park" min="0" max="100" step="5" /></td><td><input type="number" id="set-air-park" min="0" max="100" step="5" /></td><td style="white-space:nowrap;">Per turn</td></tr>
+        <tr><td style="white-space:nowrap;">🏭 Factory</td><td><input type="number" id="set-cost-factory" min="10" step="10" /></td><td><input type="number" id="set-ret-factory" min="0" step="10" /></td><td><input type="number" id="set-jobs-factory" min="0" step="5" /></td><td><input type="number" id="set-mood-factory" step="1" /></td><td><input type="number" id="set-food-factory" step="5" /></td><td><input type="number" id="set-prod-factory" step="5" /></td><td><input type="number" id="set-smog-factory" step="1" /></td><td><input type="number" id="set-torn-factory" min="0" max="100" step="5" /></td><td><input type="number" id="set-storm-factory" min="0" max="100" step="5" /></td><td><input type="number" id="set-air-factory" min="0" max="100" step="5" /></td><td style="white-space:nowrap;">Per turn</td></tr>
+        <tr><td style="white-space:nowrap;">🏖️ Resort</td><td><input type="number" id="set-cost-resort" min="10" step="50" /></td><td><input type="number" id="set-ret-resort" min="0" step="10" /></td><td><input type="number" id="set-jobs-resort" min="0" step="5" /></td><td><input type="number" id="set-mood-resort" step="1" /></td><td><input type="number" id="set-food-resort" step="5" /></td><td><input type="number" id="set-prod-resort" step="5" /></td><td><input type="number" id="set-smog-resort" step="1" /></td><td><input type="number" id="set-torn-resort" min="0" max="100" step="5" /></td><td><input type="number" id="set-storm-resort" min="0" max="100" step="5" /></td><td><input type="number" id="set-air-resort" min="0" max="100" step="5" /></td><td style="white-space:nowrap;">Tourism / mo</td></tr>
+        <tr><td style="white-space:nowrap;">🌾 Crops</td><td><input type="number" id="set-cost-crop" min="10" step="10" /></td><td><input type="number" id="set-ret-crop" min="0" step="5" /></td><td><input type="number" id="set-jobs-crop" min="0" step="5" /></td><td><input type="number" id="set-mood-crop" step="1" /></td><td><input type="number" id="set-food-crop-item" step="5" /></td><td><input type="number" id="set-prod-crop" step="5" /></td><td><input type="number" id="set-smog-crop" step="1" /></td><td><input type="number" id="set-torn-crop" min="0" max="100" step="5" /></td><td><input type="number" id="set-storm-crop" min="0" max="100" step="5" /></td><td><input type="number" id="set-air-crop" min="0" max="100" step="5" /></td><td style="white-space:nowrap;">Per turn (*2 fertile)</td></tr>
+        <tr><td style="white-space:nowrap;">🐄 Cows</td><td><input type="number" id="set-cost-cow" min="10" step="10" /></td><td><input type="number" id="set-ret-cow" min="0" step="5" /></td><td><input type="number" id="set-jobs-cow" min="0" step="5" /></td><td><input type="number" id="set-mood-cow" step="1" /></td><td><input type="number" id="set-food-cow" step="5" /></td><td><input type="number" id="set-prod-cow" step="5" /></td><td><input type="number" id="set-smog-cow" step="1" /></td><td><input type="number" id="set-torn-cow" min="0" max="100" step="5" /></td><td><input type="number" id="set-storm-cow" min="0" max="100" step="5" /></td><td><input type="number" id="set-air-cow" min="0" max="100" step="5" /></td><td style="white-space:nowrap;">Per turn</td></tr>
+        <tr><td style="white-space:nowrap;"><svg width="18" height="14" viewBox="-14 -13 29 23" style="vertical-align:middle;margin-right:4px;" aria-hidden="true"><path d="M-2 -1 V-12 M-2 -10 L-12 -5 L-11 4" stroke="#cbd5e1" stroke-width="1.5" fill="none"/><rect x="-5" y="-6" width="3" height="6" fill="#f59e0b"/><rect x="-5" y="-6" width="3" height="1.8" fill="#1e293b"/><rect x="0" y="-6.5" width="7.5" height="7" fill="#f8fafc" stroke="#334155" stroke-width="1"/><rect x="3.2" y="-5" width="3.2" height="2.5" fill="#0ea5e9"/><polygon points="-12,0.5 13,-0.5 10,7.2 -10.5,7.2" fill="#b91c1c" stroke="#0f172a" stroke-width="1.1"/><polygon points="-12,0.5 13,-0.5 12,2.6 -11.4,2.6" fill="#1e293b"/></svg>Trawler</td><td><input type="number" id="set-cost-trawler" min="10" step="10" /></td><td><input type="number" id="set-ret-trawler" min="0" step="5" /></td><td><input type="number" id="set-jobs-trawler" min="0" step="5" /></td><td><input type="number" id="set-mood-trawler" step="1" /></td><td><input type="number" id="set-food-trawler" step="5" /></td><td><input type="number" id="set-prod-trawler" step="5" /></td><td><input type="number" id="set-smog-trawler" step="1" /></td><td><input type="number" id="set-torn-trawler" min="0" max="100" step="5" /></td><td><input type="number" id="set-storm-trawler" min="0" max="100" step="5" /></td><td><input type="number" id="set-air-trawler" min="0" max="100" step="5" /></td><td style="white-space:nowrap;">Per fish caught</td></tr>
+        <tr><td style="white-space:nowrap;"><svg width="20" height="14" viewBox="-16 -12 34 21" style="vertical-align:middle;margin-right:4px;" aria-hidden="true"><path d="M-1 -4 L-2.5 -11.5 M-4.5 -9.5 L0 -9.5" stroke="#cbd5e1" stroke-width="1.3" fill="none"/><rect x="-11.5" y="-3.5" width="4" height="3" fill="#334155"/><path d="M-10.5 -2.5 L-15 -4.5 M8 -1.2 L13.5 -3.2" stroke="#cbd5e1" stroke-width="1.2" fill="none"/><polygon points="-6,0 -4.5,-5.5 3.5,-5.5 6.5,0" fill="#64748b" stroke="#1e293b" stroke-width="1"/><rect x="1.5" y="-4.2" width="3.2" height="2" fill="#0f172a"/><polygon points="-14.5,0 16.5,-1 12.5,5.8 -13.5,5.8" fill="#475569" stroke="#0f172a" stroke-width="1.1"/><polygon points="-14,3.2 14.2,2.8 12.5,5.8 -13.5,5.8" fill="#1e293b"/><rect x="-7.5" y="0.2" width="7" height="1.9" fill="#94a3b8" stroke="#0f172a" stroke-width="0.7"/><rect x="1.5" y="0.2" width="6" height="1.9" fill="#94a3b8" stroke="#0f172a" stroke-width="0.7"/></svg>PT Boat</td><td><input type="number" id="set-cost-ptboat" min="10" step="10" /></td><td><input type="number" id="set-ret-ptboat" min="0" step="10" /></td><td><input type="number" id="set-jobs-ptboat" min="0" step="5" /></td><td><input type="number" id="set-mood-ptboat" step="1" /></td><td><input type="number" id="set-food-ptboat" step="5" /></td><td><input type="number" id="set-prod-ptboat" step="5" /></td><td><input type="number" id="set-smog-ptboat" step="1" /></td><td><input type="number" id="set-torn-ptboat" min="0" max="100" step="5" /></td><td><input type="number" id="set-storm-ptboat" min="0" max="100" step="5" /></td><td><input type="number" id="set-air-ptboat" min="0" max="100" step="5" /></td><td style="white-space:nowrap;">Per pirate sunk</td></tr>
+        <tr><td style="white-space:nowrap;"><svg width="20" height="16" viewBox="-12 -12 24 24" style="vertical-align:middle;margin-right:4px;" aria-hidden="true"><circle cx="0" cy="4" r="7" fill="#334155" stroke="#0f172a" stroke-width="1.2"/><rect x="-5" y="0" width="10" height="5" rx="1" fill="#475569" stroke="#0f172a" stroke-width="1"/><line x1="-2" y1="0" x2="-5" y2="-9" stroke="#e2e8f0" stroke-width="2" stroke-linecap="round"/><line x1="2" y1="0" x2="5" y2="-9" stroke="#e2e8f0" stroke-width="2" stroke-linecap="round"/><circle cx="0" cy="-2" r="2.2" fill="#38bdf8"/></svg>Defense</td><td><input type="number" id="set-cost-defense" min="10" step="10" /></td><td><input type="number" id="set-ret-defense" min="0" step="5" /></td><td><input type="number" id="set-jobs-defense" min="0" step="5" /></td><td><input type="number" id="set-mood-defense" step="1" /></td><td><input type="number" id="set-food-defense" step="5" /></td><td><input type="number" id="set-prod-defense" step="5" /></td><td><input type="number" id="set-smog-defense" step="1" /></td><td><input type="number" id="set-torn-defense" min="0" max="100" step="5" /></td><td><input type="number" id="set-storm-defense" min="0" max="100" step="5" /></td><td><input type="number" id="set-air-defense" min="0" max="100" step="5" /></td><td style="white-space:nowrap;">Air defense</td></tr>
+        <tr><td style="white-space:nowrap;">☢️ Reactor</td><td><input type="number" id="set-cost-reactor" min="10" step="100" /></td><td><input type="number" id="set-ret-reactor" min="0" step="10" /></td><td><input type="number" id="set-jobs-reactor" min="0" step="5" /></td><td><input type="number" id="set-mood-reactor" step="1" /></td><td><input type="number" id="set-food-reactor" step="5" /></td><td><input type="number" id="set-prod-reactor" step="5" /></td><td><input type="number" id="set-smog-reactor" step="1" /></td><td><input type="number" id="set-torn-reactor" min="0" max="100" step="5" /></td><td><input type="number" id="set-storm-reactor" min="0" max="100" step="5" /></td><td><input type="number" id="set-air-reactor" min="0" max="100" step="5" /></td><td style="white-space:nowrap;">Clean power</td></tr>
+        <tr><td style="white-space:nowrap;">💧 Water Plant</td><td><input type="number" id="set-cost-waterplant" min="10" step="100" /></td><td><input type="number" id="set-ret-waterplant" min="0" step="10" /></td><td><input type="number" id="set-jobs-waterplant" min="0" step="5" /></td><td><input type="number" id="set-mood-waterplant" step="1" /></td><td><input type="number" id="set-food-waterplant" step="5" /></td><td><input type="number" id="set-prod-waterplant" step="5" /></td><td><input type="number" id="set-smog-waterplant" step="1" /></td><td><input type="number" id="set-torn-waterplant" min="0" max="100" step="5" /></td><td><input type="number" id="set-storm-waterplant" min="0" max="100" step="5" /></td><td><input type="number" id="set-air-waterplant" min="0" max="100" step="5" /></td><td style="white-space:nowrap;">Water supply</td></tr>
       </tbody>
     </table>
 
     <div class="modal-section">Turn Pace, Food &amp; Weather</div>
     <div class="settings-grid">
-      <label class="field-row">Auto-Turn Interval (sec)<input type="number" id="set-autoturn-sec" min="3" max="300" step="1" /></label>
       <label class="field-row">Unemployment Benefit / 100 ($)<input type="number" id="set-unemp-benefit" min="0" step="5" /></label>
       <label class="field-row">Wages / 100 Employed ($)<input type="number" id="set-wages-per-100" min="0" step="2" /></label>
       <label class="field-row">Crop Food / Turn<input type="number" id="set-food-crop" min="0" step="10" /></label>
@@ -509,42 +519,30 @@
       <label class="field-row">PT Boat Speed<input type="number" id="set-ptboat-speed" min="5" max="150" step="2" /></label>
       <label class="field-row">Trawler Speed<input type="number" id="set-trawler-speed" min="5" max="150" step="2" /></label>
       <label class="field-row">Enable Turn Logging<input type="checkbox" id="set-enable-turn-log" /></label>
-      <label class="field-row">Products Produced / Factory<input type="number" id="set-prod-per-factory" step="5" /></label>
       <label class="field-row">Products Consumed / 100 Pop<input type="number" id="set-prod-consumed-per-100" step="1" /></label>
       <label class="field-row">Max Pop / Town &amp; House<input type="number" id="set-pop-per-town" min="50" max="5000" step="50" /></label>
+      <label class="field-row">Power / Reactor (MW)<input type="number" id="set-power-reactor" min="100" max="10000" step="100" /></label>
+      <label class="field-row">Base Island Power (MW)<input type="number" id="set-power-base" min="0" max="2000" step="25" /></label>
+      <label class="field-row">Water / Plant<input type="number" id="set-water-plant" min="100" max="10000" step="100" /></label>
+      <label class="field-row">Base Island Water<input type="number" id="set-water-base" min="0" max="2000" step="25" /></label>
       <label class="field-row">Airplane Raid Chance / Turn (%)<input type="number" id="set-plane-chance" min="0" max="100" step="5" /></label>
       <label class="field-row">Defense Shootdown Chance (%)<input type="number" id="set-defense-intercept" min="5" max="100" step="5" /></label>
       <label class="field-row">Missile Cost / Shot ($)<input type="number" id="set-ballistic-cost" min="0" step="5" /></label>
+      <label class="field-row">Annual Inflation (%)<input type="number" id="set-annual-inflation" min="0" max="100" step="1" /></label>
       <label class="field-row">Max Active Attack Planes<input type="number" id="set-max-planes" min="1" max="12" step="1" /></label>
       <label class="field-row">Rebel Mood Threshold (%)<input type="number" id="set-rebel-mood" min="0" max="100" step="5" /></label>
-      <label class="field-row">Sound Volume (<span id="set-sound-volume-val">50</span>%)<input type="range" id="set-sound-volume" min="0" max="100" step="5" oninput="document.getElementById('set-sound-volume-val').textContent=this.value" /></label>
-      <label class="field-row">Popup Transparency (<span id="set-panel-trans-val">60</span>%)<input type="range" id="set-panel-trans" min="0" max="90" step="5" oninput="document.getElementById('set-panel-trans-val').textContent=this.value;if(window.__UTOPIA_APPLY_PANEL_ALPHA__)window.__UTOPIA_APPLY_PANEL_ALPHA__(this.value);" /></label>
+      <label class="field-row"><span>Sound Volume (<span id="set-sound-volume-val">50</span>%)</span><input type="range" id="set-sound-volume" min="0" max="100" step="5" oninput="document.getElementById('set-sound-volume-val').textContent=this.value;if(window.__UTOPIA_SETTINGS__)window.__UTOPIA_SETTINGS__.soundVolume=Number(this.value);" /></label>
+      <label class="field-row"><span>Popup Transparency (<span id="set-panel-trans-val">60</span>%)</span><input type="range" id="set-panel-trans" min="0" max="90" step="5" oninput="document.getElementById('set-panel-trans-val').textContent=this.value;if(window.__UTOPIA_APPLY_PANEL_ALPHA__)window.__UTOPIA_APPLY_PANEL_ALPHA__(this.value);" /></label>
     </div>
 
     <div class="modal-footer">
       <button id="btn-defaults-settings">↩ Defaults</button>
-      <div style="margin-top:12px; margin-bottom:6px; font-weight:700; font-size:12px; color:#93c5fd; text-transform:uppercase; letter-spacing:0.05em;">Jobs Employed per Item</div>
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;">
-        <label class="field-row">🏙️ Town Jobs (Auto)<input type="number" id="set-jobs-subdivision" readonly style="opacity:0.75;background:#0b1f33;cursor:not-allowed;" /></label>
-        <label class="field-row">🏘️ House Jobs<input type="number" id="set-jobs-house" min="0" step="5" /></label>
-        <label class="field-row">🏫 School Jobs<input type="number" id="set-jobs-school" min="0" step="5" /></label>
-        <label class="field-row">🏥 Hospital Jobs<input type="number" id="set-jobs-hospital" min="0" step="5" /></label>
-        <label class="field-row">🚓 Police Jobs<input type="number" id="set-jobs-police" min="0" step="5" /></label>
-        <label class="field-row">🌳 Park Jobs<input type="number" id="set-jobs-park" min="0" step="5" /></label>
-        <label class="field-row">🏭 Factory Jobs<input type="number" id="set-jobs-factory" min="0" step="5" /></label>
-        <label class="field-row">🏖️ Resort Jobs<input type="number" id="set-jobs-resort" min="0" step="5" /></label>
-        <label class="field-row">🌾 Crops Jobs<input type="number" id="set-jobs-crop" min="0" step="5" /></label>
-        <label class="field-row">🐄 Cows Jobs<input type="number" id="set-jobs-cow" min="0" step="5" /></label>
-        <label class="field-row"><svg width="18" height="14" viewBox="-14 -13 29 23" style="vertical-align:middle;margin-right:4px;" aria-hidden="true"><path d="M-2 -1 V-12 M-2 -10 L-12 -5 L-11 4" stroke="#cbd5e1" stroke-width="1.5" fill="none"/><rect x="-5" y="-6" width="3" height="6" fill="#f59e0b"/><rect x="-5" y="-6" width="3" height="1.8" fill="#1e293b"/><rect x="0" y="-6.5" width="7.5" height="7" fill="#f8fafc" stroke="#334155" stroke-width="1"/><rect x="3.2" y="-5" width="3.2" height="2.5" fill="#0ea5e9"/><polygon points="-12,0.5 13,-0.5 10,7.2 -10.5,7.2" fill="#b91c1c" stroke="#0f172a" stroke-width="1.1"/><polygon points="-12,0.5 13,-0.5 12,2.6 -11.4,2.6" fill="#1e293b"/></svg>Trawler Jobs<input type="number" id="set-jobs-trawler" min="0" step="5" /></label>
-        <label class="field-row"><svg width="20" height="14" viewBox="-16 -12 34 21" style="vertical-align:middle;margin-right:4px;" aria-hidden="true"><path d="M-1 -4 L-2.5 -11.5 M-4.5 -9.5 L0 -9.5" stroke="#cbd5e1" stroke-width="1.3" fill="none"/><rect x="-11.5" y="-3.5" width="4" height="3" fill="#334155"/><path d="M-10.5 -2.5 L-15 -4.5 M8 -1.2 L13.5 -3.2" stroke="#cbd5e1" stroke-width="1.2" fill="none"/><polygon points="-6,0 -4.5,-5.5 3.5,-5.5 6.5,0" fill="#64748b" stroke="#1e293b" stroke-width="1"/><rect x="1.5" y="-4.2" width="3.2" height="2" fill="#0f172a"/><polygon points="-14.5,0 16.5,-1 12.5,5.8 -13.5,5.8" fill="#475569" stroke="#0f172a" stroke-width="1.1"/><polygon points="-14,3.2 14.2,2.8 12.5,5.8 -13.5,5.8" fill="#1e293b"/><rect x="-7.5" y="0.2" width="7" height="1.9" fill="#94a3b8" stroke="#0f172a" stroke-width="0.7"/><rect x="1.5" y="0.2" width="6" height="1.9" fill="#94a3b8" stroke="#0f172a" stroke-width="0.7"/></svg>PT Boat Jobs<input type="number" id="set-jobs-ptboat" min="0" step="5" /></label>
-        <label class="field-row"><svg width="20" height="16" viewBox="-12 -12 24 24" style="vertical-align:middle;margin-right:4px;" aria-hidden="true"><circle cx="0" cy="4" r="7" fill="#334155" stroke="#0f172a" stroke-width="1.2"/><rect x="-5" y="0" width="10" height="5" rx="1" fill="#475569" stroke="#0f172a" stroke-width="1"/><line x1="-2" y1="0" x2="-5" y2="-9" stroke="#e2e8f0" stroke-width="2" stroke-linecap="round"/><line x1="2" y1="0" x2="5" y2="-9" stroke="#e2e8f0" stroke-width="2" stroke-linecap="round"/><circle cx="0" cy="-2" r="2.2" fill="#38bdf8"/></svg>Defense Jobs<input type="number" id="set-jobs-defense" min="0" step="5" /></label>
-      </div>
       <button id="btn-save-settings" class="active">💾 Save Settings</button>
     </div>
   </div>
 </div>
 
-<script src="utopia_fleet_ai.js?v=155">  (function bindSaveLoadButtons() {
+<script src="utopia_fleet_ai.js?v=156">  (function bindSaveLoadButtons() {
     const allBtns = Array.from(document.querySelectorAll('button'));
     allBtns.forEach(btn => {
       const id = (btn.id || '').toLowerCase();
@@ -564,6 +562,7 @@
 </script>
 <script src="utopia_advisor_ui.js?v=159"></script>
 <script src="utopia_sound.js"></script>
+<script src="utopia_help.js?v=1"></script>
 <script>
 (function attachSoftPlaneWhoosh() {
   function getUtopiaVolume() {
@@ -576,7 +575,9 @@
   function playSoftWhoosh() {
     if (!window.__UTOPIA_AUDIO_UNLOCKED__ || !window.UtopiaSound) return;
     if (typeof window.UtopiaSound.isMuted === 'function' && window.UtopiaSound.isMuted()) return;
-    const ctx = window.UtopiaSound.ctx || window.UtopiaSound._ctx || window._utopiaAudioCtx || window._utopiaFallbackCtx;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    let ctx = window.UtopiaSound.ctx || window.UtopiaSound._ctx || window._utopiaAudioCtx || window._utopiaFallbackCtx;
+    if (!ctx && AC) { ctx = window._utopiaFallbackCtx = new AC(); }
     if (!ctx || typeof ctx.createBuffer !== 'function') return;
     if (ctx.state === 'suspended' && typeof ctx.resume === 'function') {
       ctx.resume().catch(() => {});
@@ -695,48 +696,140 @@
 
   window.__UTOPIA_PLAY_EXPLOSION__ = playDramaticExplosion;
 
+  function playSmallExplosion() {
+    if (!window.__UTOPIA_AUDIO_UNLOCKED__ || !window.UtopiaSound) return;
+    if (typeof window.UtopiaSound.isMuted === 'function' && window.UtopiaSound.isMuted()) return;
+    const ctx = window.UtopiaSound.ctx || window.UtopiaSound._ctx || window._utopiaAudioCtx || window._utopiaFallbackCtx;
+    if (!ctx || typeof ctx.createBuffer !== 'function') return;
+    if (ctx.state === 'suspended' && typeof ctx.resume === 'function') {
+      ctx.resume().catch(() => {});
+    }
+    const vol = getUtopiaVolume();
+    if (vol <= 0) return;
+    const t0 = ctx.currentTime;
+
+    // Short bass thump
+    const osc = ctx.createOscillator();
+    const oscGain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(110, t0);
+    osc.frequency.exponentialRampToValueAtTime(36, t0 + 0.24);
+    oscGain.gain.setValueAtTime(0.001, t0);
+    oscGain.gain.linearRampToValueAtTime(0.22 * vol, t0 + 0.012);
+    oscGain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.28);
+    osc.connect(oscGain);
+    oscGain.connect(ctx.destination);
+    osc.start(t0);
+    osc.stop(t0 + 0.30);
+
+    // Compact filtered noise pop
+    const dur = 0.38;
+    const len = Math.max(1, Math.floor(ctx.sampleRate * dur));
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.0);
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const lpf = ctx.createBiquadFilter();
+    lpf.type = 'lowpass';
+    lpf.frequency.setValueAtTime(950, t0);
+    lpf.frequency.exponentialRampToValueAtTime(160, t0 + dur);
+    const nGain = ctx.createGain();
+    nGain.gain.setValueAtTime(0.001, t0);
+    nGain.gain.linearRampToValueAtTime(0.18 * vol, t0 + 0.015);
+    nGain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    src.connect(lpf);
+    lpf.connect(nGain);
+    nGain.connect(ctx.destination);
+    src.start(t0);
+    src.stop(t0 + dur + 0.02);
+  }
+  window.__UTOPIA_PLAY_SMALL_EXPLOSION__ = playSmallExplosion;
+
   function playFaintAirSiren() {
     if (!window.__UTOPIA_AUDIO_UNLOCKED__ || !window.UtopiaSound) return;
     if (typeof window.UtopiaSound.isMuted === 'function' && window.UtopiaSound.isMuted()) return;
     const nowMs = Date.now();
-    if (window.__UTOPIA_LAST_SIREN_TS__ && (nowMs - window.__UTOPIA_LAST_SIREN_TS__) < 4000) return;
+    if (window.__UTOPIA_LAST_SIREN_TS__ && (nowMs - window.__UTOPIA_LAST_SIREN_TS__) < 3500) return;
     window.__UTOPIA_LAST_SIREN_TS__ = nowMs;
 
     const vol = getUtopiaVolume();
     if (vol <= 0) return;
 
-    const ctx = window.UtopiaSound.ctx || window.UtopiaSound._ctx || window._utopiaAudioCtx || window._utopiaFallbackCtx;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    let ctx = window._utopiaFallbackCtx || window._utopiaAudioCtx;
+    if (!ctx && AC) { ctx = window._utopiaFallbackCtx = new AC(); }
     if (!ctx || typeof ctx.createOscillator !== 'function') return;
     if (ctx.state === 'suspended' && typeof ctx.resume === 'function') {
       ctx.resume().catch(() => {});
     }
 
     const t0 = ctx.currentTime;
-    const dur = 1.9;
+    const upDur = 0.85;
+    const holdDur = 0.15;
+    const downDur = 0.80;
+    const totalDur = upDur + holdDur + downDur;
 
-    const osc = ctx.createOscillator();
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(420, t0);
-    osc.frequency.linearRampToValueAtTime(640, t0 + 0.95);
-    osc.frequency.linearRampToValueAtTime(420, t0 + dur);
+    // Short, unmistakable WWII dual-rotor war siren
+    const osc1 = ctx.createOscillator();
+    const osc2 = ctx.createOscillator();
+    osc1.type = 'sawtooth';
+    osc2.type = 'sawtooth';
 
-    // Low-pass filter to make it sound distant and non-intrusive
+    const fStart = 190, fPeak = 690, fEnd = 175;
+    osc1.frequency.setValueAtTime(fStart, t0);
+    osc1.frequency.exponentialRampToValueAtTime(fPeak, t0 + upDur);
+    osc1.frequency.setValueAtTime(fPeak, t0 + upDur + holdDur);
+    osc1.frequency.exponentialRampToValueAtTime(fEnd, t0 + totalDur);
+
+    osc2.frequency.setValueAtTime(fStart * 1.19, t0);
+    osc2.frequency.exponentialRampToValueAtTime(fPeak * 1.19, t0 + upDur);
+    osc2.frequency.setValueAtTime(fPeak * 1.19, t0 + upDur + holdDur);
+    osc2.frequency.exponentialRampToValueAtTime(fEnd * 1.19, t0 + totalDur);
+
+    const g1 = ctx.createGain(); g1.gain.value = 0.60;
+    const g2 = ctx.createGain(); g2.gain.value = 0.32;
+
     const lpf = ctx.createBiquadFilter();
     lpf.type = 'lowpass';
-    lpf.frequency.setValueAtTime(900, t0);
+    lpf.Q.value = 2.8;
+    lpf.frequency.setValueAtTime(520, t0);
+    lpf.frequency.exponentialRampToValueAtTime(1850, t0 + upDur);
+    lpf.frequency.setValueAtTime(1850, t0 + upDur + holdDur);
+    lpf.frequency.exponentialRampToValueAtTime(460, t0 + totalDur);
 
-    const gain = ctx.createGain();
-    gain.gain.setValueAtTime(0.0001, t0);
-    gain.gain.linearRampToValueAtTime(0.055 * vol, t0 + 0.35);
-    gain.gain.setValueAtTime(0.055 * vol, t0 + 1.25);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    const master = ctx.createGain();
+    const peakVol = 0.12 * vol;
+    master.gain.setValueAtTime(0.0001, t0);
+    master.gain.exponentialRampToValueAtTime(peakVol * 0.55, t0 + 0.25);
+    master.gain.linearRampToValueAtTime(peakVol, t0 + upDur);
+    master.gain.setValueAtTime(peakVol, t0 + upDur + holdDur);
+    master.gain.exponentialRampToValueAtTime(0.0001, t0 + totalDur);
 
-    osc.connect(lpf);
-    lpf.connect(gain);
-    gain.connect(ctx.destination);
+    // Tight outdoor echo
+    const delay = ctx.createDelay(0.4);
+    delay.delayTime.value = 0.16;
+    const fb = ctx.createGain();
+    fb.gain.value = 0.20;
+    const wet = ctx.createGain();
+    wet.gain.value = 0.28;
 
-    osc.start(t0);
-    osc.stop(t0 + dur + 0.03);
+    osc1.connect(g1); g1.connect(lpf);
+    osc2.connect(g2); g2.connect(lpf);
+    lpf.connect(master);
+
+    master.connect(ctx.destination);
+    master.connect(delay);
+    delay.connect(fb);
+    fb.connect(delay);
+    delay.connect(wet);
+    wet.connect(ctx.destination);
+
+    osc1.start(t0); osc2.start(t0);
+    const stopAt = t0 + totalDur + 0.40;
+    osc1.stop(stopAt); osc2.stop(stopAt);
   }
 
   window.__UTOPIA_PLAY_AIR_SIREN__ = playFaintAirSiren;
@@ -757,7 +850,7 @@
 
   const ITEM_KEYS = [
     'house', 'subdivision', 'crop', 'cow', 'factory', 'park',
-    'school', 'hospital', 'police', 'resort', 'trawler', 'ptboat', 'defense'
+    'school', 'hospital', 'police', 'resort', 'trawler', 'ptboat', 'defense', 'reactor', 'waterplant'
   ];
 
   const DEFAULT_SETTINGS = {
@@ -779,7 +872,9 @@
       resort: 20000,
       trawler: 200,
       ptboat: 180,
-      defense: 600
+      defense: 600,
+      reactor: 3500,
+      waterplant: 2000
     },
     returns: {
       house: 25,
@@ -794,7 +889,9 @@
       resort: 650,
       trawler: 25,
       ptboat: 100,
-      defense: 0
+      defense: 0,
+      reactor: 0,
+      waterplant: 0
     },
     moods: {
       house: 0,
@@ -809,7 +906,9 @@
       resort: 10,
       trawler: 0,
       ptboat: 0,
-      defense: 2
+      defense: 2,
+      reactor: -1,
+      waterplant: 0
     },
     foods: {
       house: 0,
@@ -823,7 +922,10 @@
       police: 0,
       resort: -15,
       trawler: 0,
-      ptboat: 0
+      ptboat: 0,
+      defense: 0,
+      reactor: 0,
+      waterplant: 0
     },
     products: {
       house: 0,
@@ -838,7 +940,26 @@
       resort: 0,
       trawler: 0,
       ptboat: 0,
-      defense: -5
+      defense: -5,
+      reactor: 0,
+      waterplant: 0
+    },
+    smogs: {
+      house: 1,
+      subdivision: 3,
+      crop: -2,
+      cow: 0,
+      factory: 12,
+      park: -8,
+      school: 1,
+      hospital: 0,
+      police: 1,
+      resort: 0,
+      trawler: 0,
+      ptboat: 0,
+      defense: 0,
+      reactor: 0,
+      waterplant: 0
     },
     autoTurnEnabled: true,
     autoTurnSec: 120,
@@ -857,7 +978,9 @@
       resort: 30,
       trawler: 15,
       ptboat: 15,
-      defense: 20
+      defense: 20,
+      reactor: 40,
+      waterplant: 25
     },
     foodCrop: 120,
     rainChance: 30,
@@ -873,6 +996,10 @@
     prodPerFactory: 60,
     prodConsumedPer100: -4,
     popPerTown: 500,
+    powerPerReactor: 1000,
+    basePower: 150,
+    waterPerPlant: 1000,
+    baseWater: 150,
     tornadoRisk: {
       subdivision: 0,
       house: 25,
@@ -886,7 +1013,9 @@
       cow: 20,
       trawler: 40,
       ptboat: 10,
-      defense: 5
+      defense: 5,
+      reactor: 5,
+      waterplant: 10
     },
     stormRisk: {
       subdivision: 0,
@@ -901,11 +1030,31 @@
       cow: 0,
       trawler: 5,
       ptboat: 0,
-      defense: 0
+      defense: 0,
+      reactor: 0,
+      waterplant: 0
+    },
+    airRisk: {
+      subdivision: 35,
+      house: 40,
+      school: 30,
+      hospital: 25,
+      police: 20,
+      park: 10,
+      factory: 65,
+      resort: 45,
+      crop: 30,
+      cow: 25,
+      trawler: 0,
+      ptboat: 0,
+      defense: 0,
+      reactor: 50,
+      waterplant: 50
     },
     planeAttackChance: 35,
     defenseInterceptPct: 75,
-    ballisticCostPerShot: 10
+    ballisticCostPerShot: 10,
+    annualInflationPct: 8
   };
 
   let settings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
@@ -923,7 +1072,9 @@
     trawler:     { icon: '🛥️', label: 'Trawler',  cost: 200, sea: true,  resilient: false },
     ptboat:      { icon: '🚢', label: 'PT Boat',  cost: 180, sea: true,  resilient: false },
     defense:     { icon: '🛡️', label: 'Defense',  cost: 600, sea: false, resilient: true },
-    resort:      { icon: '🏖️', label: 'Resort',   cost: 20000, sea: false, resilient: true }
+    resort:      { icon: '🏖️', label: 'Resort',   cost: 20000, sea: false, resilient: true },
+    reactor:     { icon: '☢️', label: 'Reactor',  cost: 3500, sea: false, resilient: true },
+    waterplant:  { icon: '💧', label: 'Water Plant', cost: 2000, sea: false, resilient: true }
   };
 
   function updateAutoTurnButton(remainingSec) {
@@ -931,10 +1082,7 @@
     if (!btn) return;
     btn.classList.toggle('active', Boolean(settings.autoTurnEnabled));
     if (settings.autoTurnEnabled) {
-      const shown = typeof remainingSec === 'number'
-        ? Math.max(1, Math.ceil(remainingSec))
-        : settings.autoTurnSec;
-      btn.textContent = `⏱️ Auto: ${shown}s`;
+      btn.textContent = '⏱️ Auto: On';
     } else {
       btn.textContent = '⏸️ Auto: Off';
     }
@@ -943,7 +1091,7 @@
   const SUBDIV_PARTS = ['house', 'school', 'hospital', 'police'];
   function syncSubdivisionTotals(cfg) {
     if (!cfg) return;
-    ['costs', 'returns', 'moods', 'foods', 'products', 'jobs'].forEach(group => {
+    ['costs', 'returns', 'moods', 'foods', 'products', 'smogs', 'jobs'].forEach(group => {
       if (!cfg[group]) cfg[group] = Object.assign({}, DEFAULT_SETTINGS[group]);
       cfg[group].subdivision = SUBDIV_PARTS.reduce((sum, part) => {
         const v = Number(cfg[group][part]);
@@ -966,13 +1114,196 @@
   function applyPanelTransparency(transPct) {
     const alpha = getPanelAlpha(transPct);
     const bg = `rgba(10, 26, 44, ${alpha.toFixed(2)})`;
-    ['utopia-report-panel', 'utopia-counsel-panel'].forEach(id => {
+    ['utopia-report-panel', 'utopia-counsel-panel', 'utopia-item-info'].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.style.background = bg;
     });
   }
   window.__UTOPIA_GET_PANEL_ALPHA__ = () => getPanelAlpha();
   window.__UTOPIA_APPLY_PANEL_ALPHA__ = applyPanelTransparency;
+
+
+  const POWER_DEMAND = {
+    house: 25,
+    subdivision: 120,
+    school: 25,
+    hospital: 40,
+    police: 30,
+    defense: 60,
+    waterplant: 40,
+    factory: 100
+  };
+  function computePowerGrid() {
+    const bldgs = Array.isArray(state.buildings) ? state.buildings : [];
+    const perReactor = Math.max(100, Number(settings.powerPerReactor ?? 1000));
+    const baseMw = Math.max(0, Number(settings.basePower ?? 150));
+    const reactors = bldgs.filter(b => b && b.type === 'reactor').length;
+    const capacity = baseMw + reactors * perReactor;
+
+    let civicDemand = 0;
+    const defenses = [];
+    const factories = [];
+    for (const b of bldgs) {
+      if (!b || !b.type) continue;
+      if (b.type === 'defense') defenses.push(b);
+      else if (b.type === 'factory') factories.push(b);
+      else if (POWER_DEMAND[b.type]) civicDemand += POWER_DEMAND[b.type];
+    }
+
+    const totalDemand = civicDemand + defenses.length * POWER_DEMAND.defense + factories.length * POWER_DEMAND.factory;
+    let remaining = Math.max(0, capacity - civicDemand);
+
+    let poweredDefenses = 0;
+    for (const d of defenses) {
+      if (remaining >= POWER_DEMAND.defense) {
+        d._powered = true;
+        remaining -= POWER_DEMAND.defense;
+        poweredDefenses++;
+      } else {
+        d._powered = false;
+      }
+    }
+
+    let poweredFactories = 0;
+    for (const f of factories) {
+      if (remaining >= POWER_DEMAND.factory) {
+        f._powered = true;
+        remaining -= POWER_DEMAND.factory;
+        poweredFactories++;
+      } else {
+        f._powered = false;
+      }
+    }
+
+    const summary = {
+      capacity,
+      demand: totalDemand,
+      civicDemand,
+      reactors,
+      poweredDefenses,
+      totalDefenses: defenses.length,
+      poweredFactories,
+      totalFactories: factories.length,
+      deficit: Math.max(0, totalDemand - capacity)
+    };
+    state._power = summary;
+    return summary;
+  }
+
+
+  const WATER_DEMAND = {
+    house: 25,
+    subdivision: 120,
+    school: 20,
+    hospital: 40,
+    police: 20,
+    resort: 60,
+    factory: 80
+  };
+  function computeWaterGrid() {
+    const pwr = computePowerGrid();
+    const bldgs = Array.isArray(state.buildings) ? state.buildings : [];
+    const perPlant = Math.max(100, Number(settings.waterPerPlant ?? 1000));
+    const baseW = Math.max(0, Number(settings.baseWater ?? 150));
+    const plants = bldgs.filter(b => b && b.type === 'waterplant');
+    const capacity = baseW + plants.length * perPlant;
+
+    let civicWater = 0;
+    const factories = [];
+    for (const b of bldgs) {
+      if (!b || !b.type) continue;
+      if (b.type === 'factory') factories.push(b);
+      else if (WATER_DEMAND[b.type]) civicWater += WATER_DEMAND[b.type];
+    }
+
+    const totalDemand = civicWater + factories.length * WATER_DEMAND.factory;
+    let remaining = Math.max(0, capacity - civicWater);
+    let wateredFactories = 0;
+    let activeFactories = 0;
+    for (const f of factories) {
+      if (remaining >= WATER_DEMAND.factory) {
+        f._watered = true;
+        remaining -= WATER_DEMAND.factory;
+        wateredFactories++;
+      } else {
+        f._watered = false;
+      }
+      if (f._powered && f._watered) activeFactories++;
+    }
+
+    const summary = {
+      capacity,
+      demand: totalDemand,
+      plants: plants.length,
+      wateredFactories,
+      activeFactories,
+      totalFactories: factories.length,
+      deficit: Math.max(0, totalDemand - capacity)
+    };
+    state._water = summary;
+    return summary;
+  }
+
+
+  function computeSmogLevel() {
+    const smogsCfg = (settings && settings.smogs) || {};
+    const defSmogs = DEFAULT_SETTINGS.smogs || {};
+    let total = 0;
+    let parkCleared = 0;
+    let cropCleared = 0;
+    let factoryAdded = 0;
+    for (const b of (state.buildings || [])) {
+      if (!b || !b.type) continue;
+      if (b.type === 'factory' && (b._powered === false || b._watered === false)) continue;
+      const rawVal = smogsCfg[b.type];
+      const val = Number((rawVal !== undefined && rawVal !== null && rawVal !== '') ? rawVal : (defSmogs[b.type] ?? 0));
+      const num = Number.isFinite(val) ? val : 0;
+      total += num;
+      if (b.type === 'park' && num < 0) parkCleared += Math.abs(num);
+      if (b.type === 'crop' && num < 0) cropCleared += Math.abs(num);
+      if (b.type === 'factory' && num > 0) factoryAdded += num;
+    }
+    for (const v of (state.boats || [])) {
+      if (!v || !v.type) continue;
+      const rawVal = smogsCfg[v.type];
+      const val = Number((rawVal !== undefined && rawVal !== null && rawVal !== '') ? rawVal : (defSmogs[v.type] ?? 0));
+      if (Number.isFinite(val)) total += val;
+    }
+    const rainCleared = state.raining ? 10 : 0;
+    total -= rainCleared;
+    state._smogBreakdown = { factoryAdded, parkCleared, cropCleared, rainCleared };
+    return Math.max(0, Math.min(100, Math.round(total)));
+  }
+
+
+  function getInflationMult() {
+    const idx = Number(state && state.inflationIndex);
+    return (Number.isFinite(idx) && idx >= 1) ? idx : 1.0;
+  }
+
+  function getInflatedCost(key) {
+    const base = Math.max(10, Number(settings?.costs?.[key] ?? SPECS[key]?.cost ?? DEFAULT_SETTINGS.costs[key] ?? 100));
+    return Math.round(base * getInflationMult());
+  }
+
+  function getInflatedShotCost() {
+    const base = Math.max(0, Number(settings?.ballisticCostPerShot ?? 10));
+    return Math.round(base * getInflationMult());
+  }
+
+  function updateInflatedCostLabels() {
+    ITEM_KEYS.forEach(k => {
+      const lbl = document.getElementById(`cost-${k}`);
+      if (lbl) lbl.textContent = `$${getInflatedCost(k).toLocaleString()}`;
+    });
+    const infoBox = document.getElementById('utopia-item-info');
+    if (infoBox && infoBox.classList.contains('visible') && typeof showItemInfo === 'function' && tool) {
+      showItemInfo(tool);
+    }
+  }
+
+  window.__UTOPIA_GET_INFLATION__ = getInflationMult;
+  window.__UTOPIA_GET_SHOT_COST__ = getInflatedShotCost;
 
   function applySettingsToSpecs() {
     syncSubdivisionTotals(settings);
@@ -983,7 +1314,7 @@
       settings.returns[k] = rVal;
       if (SPECS[k]) SPECS[k].cost = cVal;
       const lbl = document.getElementById(`cost-${k}`);
-      if (lbl) lbl.textContent = `$${cVal}`;
+      if (lbl) lbl.textContent = `$${getInflatedCost(k).toLocaleString()}`;
     });
     settings.autoTurnSec = Math.min(300, Math.max(3, Number(settings.autoTurnSec) || 15));
     updateAutoTurnButton();
@@ -1157,6 +1488,7 @@
   let state = {
     year: 1,
     turn: 1,
+    day: 1,
     gold: 1250,
     pop: 1000,
     food: 0,
@@ -1167,6 +1499,8 @@
     pirates: [],
     planes: [],
     airShots: [],
+    inflationIndex: 1.0,
+    _defenseStats: { shots: 0, ammoSpent: 0, kills: 0, bounty: 0, raidLosses: 0, raidLossCost: 0 },
     clouds: [
       {
         x: 640, y: 310, vx: 12, vy: 4, scale: 1.05,
@@ -1283,7 +1617,7 @@
   async function persistGameplayToDb(force = false) {
     try {
       const cleanState = Object.assign({}, state);
-      Object.keys(cleanState).forEach(k => { if (k.startsWith('_') && k !== '_exportShip') delete cleanState[k]; });
+      Object.keys(cleanState).forEach(k => { if (k.startsWith('_') && k !== '_exportShip' && k !== '_lastAirRaid' && k !== '_defenseStats') delete cleanState[k]; });
       window.__UTOPIA_STATE__ = state;
       window.__UTOPIA_SETTINGS__ = settings;
       try {
@@ -1325,8 +1659,10 @@
             moods: Object.assign({}, baseCopy.moods, saved.settings.moods || {}),
             foods: Object.assign({}, baseCopy.foods, saved.settings.foods || {}),
             products: Object.assign({}, baseCopy.products, saved.settings.products || {}),
+            smogs: Object.assign({}, baseCopy.smogs, saved.settings.smogs || {}),
             tornadoRisk: Object.assign({}, baseCopy.tornadoRisk, saved.settings.tornadoRisk || {}),
             stormRisk: Object.assign({}, baseCopy.stormRisk, saved.settings.stormRisk || {}),
+            airRisk: Object.assign({}, baseCopy.airRisk, saved.settings.airRisk || {}),
             jobs: Object.assign({}, baseCopy.jobs, saved.settings.jobs || {})
           });
         }
@@ -1342,8 +1678,14 @@
       }
       window.__UTOPIA_STATE__ = state;
       window.__UTOPIA_SETTINGS__ = settings;
+      if (typeof applySettingsToSpecs === 'function') {
+        try { applySettingsToSpecs(); } catch (e) {}
+      }
       if (typeof updateHud === 'function') {
         try { updateHud(); } catch (e) {}
+      }
+      if (typeof applyPanelTransparency === 'function') {
+        try { applyPanelTransparency(); } catch (e) {}
       }
     } catch (e) {}
   }
@@ -1782,18 +2124,21 @@
   }
 
   function drawDefenseStation(b, now) {
+    const isPowered = b._powered !== false;
     const pulse = 0.5 + 0.5 * Math.sin((now || 0) * 0.005 + (b.x || 0));
     ctx.save();
     ctx.translate(b.x, b.y);
 
-    // Subtle radar range ring
-    ctx.beginPath();
-    ctx.arc(0, 0, 280, 0, Math.PI * 2);
-    ctx.strokeStyle = `rgba(56, 189, 248, ${(0.08 + pulse * 0.06).toFixed(3)})`;
-    ctx.lineWidth = 1;
-    ctx.setLineDash([5, 6]);
-    ctx.stroke();
-    ctx.setLineDash([]);
+    // Subtle radar range ring only when powered
+    if (isPowered) {
+      ctx.beginPath();
+      ctx.arc(0, 0, 280, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(56, 189, 248, ${(0.08 + pulse * 0.06).toFixed(3)})`;
+      ctx.lineWidth = 1;
+      ctx.setLineDash([5, 6]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
 
     // Base bunker
     ctx.beginPath();
@@ -1807,7 +2152,7 @@
     // Rotating twin anti-air mount
     const aimAngle = typeof b._aimAngle === 'number' ? b._aimAngle : -Math.PI * 0.35;
     ctx.rotate(aimAngle);
-    ctx.strokeStyle = '#f8fafc';
+    ctx.strokeStyle = isPowered ? '#f8fafc' : '#64748b';
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(0, -2.2);
@@ -1818,11 +2163,22 @@
 
     ctx.beginPath();
     ctx.arc(0, 0, 5.2, 0, Math.PI * 2);
-    ctx.fillStyle = '#0284c7';
+    ctx.fillStyle = isPowered ? '#0284c7' : '#1e293b';
     ctx.fill();
-    ctx.strokeStyle = '#e0f2fe';
+    ctx.strokeStyle = isPowered ? '#e0f2fe' : '#475569';
     ctx.lineWidth = 1;
     ctx.stroke();
+
+    // Green power status light when powered; no light when unpowered
+    if (isPowered) {
+      ctx.beginPath();
+      ctx.arc(0, 0, 2.6, 0, Math.PI * 2);
+      ctx.fillStyle = '#22c55e';
+      ctx.shadowColor = '#22c55e';
+      ctx.shadowBlur = 6;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+    }
 
     ctx.restore();
   }
@@ -1839,13 +2195,14 @@
 
       ctx.save();
       if (s.exploded) {
-        const maxLife = 0.65;
+        const maxLife = s.maxLife || 0.65;
+        const sc = s.scale || 1;
         const progress = Math.max(0, Math.min(1, 1 - ((s.burstLife || 0) / maxLife)));
         const fade = Math.max(0, 1 - progress);
 
         if (s.hit) {
           // Expanding shockwave ring
-          const ringRad = 6 + progress * 34;
+          const ringRad = (6 + progress * 34) * sc;
           ctx.beginPath();
           ctx.arc(sx, sy, ringRad, 0, Math.PI * 2);
           ctx.strokeStyle = `rgba(254, 240, 138, ${(fade * 0.75).toFixed(3)})`;
@@ -1853,14 +2210,14 @@
           ctx.stroke();
 
           // Dark smoke cloud behind fireball
-          const smokeRad = 8 + progress * 20;
+          const smokeRad = (8 + progress * 20) * sc;
           ctx.beginPath();
           ctx.arc(sx + 2, sy - 2, smokeRad, 0, Math.PI * 2);
           ctx.fillStyle = `rgba(51, 65, 85, ${(fade * 0.45).toFixed(3)})`;
           ctx.fill();
 
           // Radial orange/red fireball
-          const fireRad = Math.max(2, (10 + Math.sin(progress * Math.PI) * 16) * (0.45 + 0.55 * fade));
+          const fireRad = Math.max(2, (10 + Math.sin(progress * Math.PI) * 16) * (0.45 + 0.55 * fade) * sc);
           const grad = ctx.createRadialGradient(sx, sy, 1, sx, sy, fireRad);
           grad.addColorStop(0, `rgba(255, 255, 240, ${(Math.min(1, fade * 1.4)).toFixed(3)})`);
           grad.addColorStop(0.35, `rgba(253, 224, 71, ${(fade * 0.95).toFixed(3)})`);
@@ -1875,7 +2232,7 @@
           const seed = (sx * 0.13 + sy * 0.29);
           for (let k = 0; k < 10; k++) {
             const a = (k / 10) * Math.PI * 2 + Math.sin(seed + k) * 0.35;
-            const dist = (6 + (k % 3) * 4) + progress * (22 + (k % 4) * 7);
+            const dist = ((6 + (k % 3) * 4) + progress * (22 + (k % 4) * 7)) * sc;
             const px = sx + Math.cos(a) * dist;
             const py = sy + Math.sin(a) * dist;
             ctx.beginPath();
@@ -1934,6 +2291,44 @@
     });
   }
 
+
+  function ensureMonthRaidAccumulator() {
+    const ym = formatYearMonth(state.year, state.turn);
+    if (!state._lastAirRaid || typeof state._lastAirRaid !== 'object') {
+      state._lastAirRaid = {
+        id: 'raid-' + ym,
+        turnLabel: ym,
+        destroyedCounts: {},
+        destroyedCost: 0,
+        missileCost: 0,
+        shotsFired: 0,
+        shotDown: false
+      };
+    } else {
+      if (state._lastAirRaid.turnLabel && state._lastAirRaid.turnLabel !== ym) {
+        state._lastAirRaid = {
+          id: 'raid-' + ym,
+          turnLabel: ym,
+          destroyedCounts: {},
+          destroyedCost: 0,
+          missileCost: 0,
+          shotsFired: 0,
+          shotDown: false
+        };
+      } else {
+        state._lastAirRaid.turnLabel = ym;
+      }
+      if (!state._lastAirRaid.destroyedCounts || typeof state._lastAirRaid.destroyedCounts !== 'object') {
+        state._lastAirRaid.destroyedCounts = {};
+      }
+      state._lastAirRaid.destroyedCost = Number(state._lastAirRaid.destroyedCost) || 0;
+      state._lastAirRaid.missileCost = Number(state._lastAirRaid.missileCost) || 0;
+      state._lastAirRaid.shotsFired = Number(state._lastAirRaid.shotsFired) || 0;
+      state._lastAirRaid.shotDown = Boolean(state._lastAirRaid.shotDown);
+    }
+    return state._lastAirRaid;
+  }
+
   function spawnAttackPlaneFromBorder(isRebel = false) {
     if (!Array.isArray(state.planes)) state.planes = [];
     const edges = ['top', 'bottom', 'left', 'right'];
@@ -1943,20 +2338,18 @@
     else if (edge === 'bottom') { px = 120 + Math.random() * (WORLD_W - 240); py = WORLD_H - 65; }
     else if (edge === 'left') { px = 90; py = 100 + Math.random() * (WORLD_H - 200); }
     else { px = WORLD_W - 90; py = 100 + Math.random() * (WORLD_H - 200); }
-    const targetBldg = { x: 520 + Math.random() * 240, y: 260 + Math.random() * 180 };
+    const airCfg = (settings && settings.airRisk) || DEFAULT_SETTINGS.airRisk || {};
+    const destroyables = (state.buildings || []).filter(b => b && b.type !== 'defense' && Number(airCfg[b.type] ?? DEFAULT_SETTINGS.airRisk?.[b.type] ?? 0) > 0);
+    const chosen = destroyables.length > 0 ? destroyables[Math.floor(Math.random() * destroyables.length)] : null;
+    const targetBldg = chosen
+      ? { x: chosen.x, y: chosen.y }
+      : { x: 520 + Math.random() * 240, y: 260 + Math.random() * 180 };
     const ang = Math.atan2(targetBldg.y - py, targetBldg.x - px);
     const spd = 62 + Math.random() * 14;
     if (typeof window.__UTOPIA_PLAY_AIR_SIREN__ === 'function') window.__UTOPIA_PLAY_AIR_SIREN__();
     const raidId = 'raid-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5);
-    state._lastAirRaid = {
-      id: raidId,
-      turnLabel: formatYearMonth(state.year, state.turn),
-      destroyedCounts: {},
-      destroyedCost: 0,
-      missileCost: 0,
-      shotsFired: 0,
-      shotDown: false
-    };
+    const rAcc = ensureMonthRaidAccumulator();
+    rAcc.id = raidId;
     state.planes.push({
       id: 'pl-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
       raidId,
@@ -1967,7 +2360,6 @@
       fireCooldown: 0.45
     });
     addPopup(px, py - 14, isRebel ? '🏴‍☠️ Rebel plane inbound!' : '✈️ Hostile plane inbound!');
-    if (typeof sfx === 'function') sfx('alert');
   }
 
   function updateAirplanes(dt) {
@@ -1975,7 +2367,8 @@
     if (!Array.isArray(state.airShots)) state.airShots = [];
     let dirty = false;
 
-    const defenses = (state.buildings || []).filter(b => b && b.type === 'defense');
+    computePowerGrid();
+    const defenses = (state.buildings || []).filter(b => b && b.type === 'defense' && b._powered);
     const interceptPct = Math.min(100, Math.max(5, Number(settings.defenseInterceptPct ?? 75)));
 
     for (let i = state.planes.length - 1; i >= 0; i--) {
@@ -1996,7 +2389,7 @@
         if (dist <= 280) {
           d._aimAngle = Math.atan2(pl.y - d.y, pl.x - d.x);
           if ((d._reload || 0) <= 0) {
-            const ammoCost = Math.max(0, Number(settings.ballisticCostPerShot ?? 10));
+            const ammoCost = getInflatedShotCost();
             if (ammoCost > 0 && state.gold < ammoCost) {
               if ((d._outOfAmmoPopupCd || 0) <= 0) {
                 d._outOfAmmoPopupCd = 4.0;
@@ -2004,15 +2397,14 @@
               }
               continue;
             }
-            if (!state._defenseStats) state._defenseStats = { shots: 0, ammoSpent: 0, kills: 0, bounty: 0 };
+            if (!state._defenseStats) state._defenseStats = { shots: 0, ammoSpent: 0, kills: 0, bounty: 0, raidLosses: 0, raidLossCost: 0 };
             state._defenseStats.shots += 1;
             if (ammoCost > 0) {
               state.gold -= ammoCost;
               state._defenseStats.ammoSpent += ammoCost;
-              if (state._lastAirRaid) {
-                state._lastAirRaid.missileCost = (Number(state._lastAirRaid.missileCost) || 0) + ammoCost;
-                state._lastAirRaid.shotsFired = (Number(state._lastAirRaid.shotsFired) || 0) + 1;
-              }
+              const rAcc = ensureMonthRaidAccumulator();
+              rAcc.missileCost += ammoCost;
+              rAcc.shotsFired += 1;
               dirty = true;
             }
             d._reload = 0.65;
@@ -2034,34 +2426,42 @@
         }
       }
 
-      // Plane bombs a nearby building if unintercepted
-      if (pl.fireCooldown === 0 && isLand(pl.x, pl.y)) {
-        const targetIdx = state.buildings.findIndex(b => b && b.type !== 'defense' && Math.hypot(b.x - pl.x, b.y - pl.y) < 34);
+      // Plane bombs nearby destroyable buildings (airRisk > 0) if unintercepted
+      if (pl.fireCooldown <= 0) {
+        const airCfg = (settings && settings.airRisk) || DEFAULT_SETTINGS.airRisk || {};
+        if (!pl._triedIds) pl._triedIds = {};
+        const targetIdx = state.buildings.findIndex(b => {
+          if (!b || b.type === 'defense' || pl._triedIds[b.id]) return false;
+          const risk = Number(airCfg[b.type] ?? DEFAULT_SETTINGS.airRisk?.[b.type] ?? 0);
+          return risk > 0 && Math.hypot(b.x - pl.x, b.y - pl.y) < 44;
+        });
         if (targetIdx !== -1) {
           const bHit = state.buildings[targetIdx];
-          if (bHit && bHit.type) {
-            if (!state._lastAirRaid) {
-              state._lastAirRaid = {
-                turnLabel: formatYearMonth(state.year, state.turn),
-                destroyedCounts: {},
-                destroyedCost: 0,
-                missileCost: 0,
-                shotsFired: 0,
-                shotDown: false
-              };
-            }
-            const rObj = state._lastAirRaid;
-            rObj.destroyedCounts = rObj.destroyedCounts || {};
-            rObj.destroyedCounts[bHit.type] = (rObj.destroyedCounts[bHit.type] || 0) + 1;
-            const unitVal = Math.max(0, Number(bHit.purchaseCost ?? settings.costs?.[bHit.type] ?? SPECS[bHit.type]?.cost ?? 0));
-            rObj.destroyedCost = (Number(rObj.destroyedCost) || 0) + unitVal;
+          pl._triedIds[bHit.id] = true;
+          const airPct = Math.min(100, Math.max(0, Number(airCfg[bHit.type] ?? DEFAULT_SETTINGS.airRisk?.[bHit.type] ?? 0)));
+          if ((Math.random() * 100) < airPct) {
+            const rObj = ensureMonthRaidAccumulator();
+            rObj.destroyedCounts[bHit.type] = (Number(rObj.destroyedCounts[bHit.type]) || 0) + 1;
+            const unitVal = getInflatedCost(bHit.type);
+            state.gold -= unitVal;
+            rObj.destroyedCost += unitVal;
+            if (!state._defenseStats) state._defenseStats = { shots: 0, ammoSpent: 0, kills: 0, bounty: 0, raidLosses: 0, raidLossCost: 0 };
+            state._defenseStats.raidLosses = (Number(state._defenseStats.raidLosses) || 0) + 1;
+            state._defenseStats.raidLossCost = (Number(state._defenseStats.raidLossCost) || 0) + unitVal;
+            state.buildings.splice(targetIdx, 1);
+            pl.fireCooldown = 0.8;
+            state.airShots.push({
+              x: bHit.x, y: bHit.y,
+              exploded: true, hit: true,
+              burstLife: 0.45, maxLife: 0.45, scale: 0.58
+            });
+            addPopup(bHit.x, bHit.y - 18, `✈️💥 ${SPECS[bHit.type]?.label || 'Building'} bombed! -$${unitVal.toLocaleString()}`);
+            if (typeof window.__UTOPIA_PLAY_SMALL_EXPLOSION__ === 'function') window.__UTOPIA_PLAY_SMALL_EXPLOSION__();
+            else sfx('demolish');
+            dirty = true;
+          } else {
+            addPopup(bHit.x, bHit.y - 18, `🛡️ ${SPECS[bHit.type]?.label || 'Building'} survived air raid!`);
           }
-          state.buildings.splice(targetIdx, 1);
-          pl.fireCooldown = 2.5;
-          addPopup(bHit.x, bHit.y - 18, `✈️💥 ${SPECS[bHit.type]?.label || 'Building'} bombed!`);
-          sfx('demolish');
-          dirty = true;
-          continue;
         }
       }
 
@@ -2087,10 +2487,12 @@
 
       if (s.targetPlaneId) {
         const livePlane = state.planes.find(p => p && p.id === s.targetPlaneId);
-        if (livePlane) {
-          s.tx = livePlane.x;
-          s.ty = livePlane.y;
+        if (!livePlane) {
+          state.airShots.splice(j, 1);
+          continue;
         }
+        s.tx = livePlane.x;
+        s.ty = livePlane.y;
       }
 
       const dx = s.tx - s.x;
@@ -2101,23 +2503,28 @@
       if (dToTarget <= Math.max(8, step)) {
         s.x = s.tx;
         s.y = s.ty;
-        s.exploded = true;
-        s.burstLife = 0.65;
         if (s.hit && s.targetPlaneId) {
           const pIdx = state.planes.findIndex(p => p && p.id === s.targetPlaneId);
-          if (pIdx !== -1) state.planes.splice(pIdx, 1);
+          if (pIdx === -1) {
+            state.airShots.splice(j, 1);
+            continue;
+          }
+          state.planes.splice(pIdx, 1);
+          s.exploded = true;
+          s.burstLife = 0.65;
           const bounty = s.bounty || 75;
           state.gold += bounty;
           if (!state._defenseStats) state._defenseStats = { shots: 0, ammoSpent: 0, kills: 0, bounty: 0 };
           state._defenseStats.kills += 1;
           state._defenseStats.bounty += bounty;
-          if (state._lastAirRaid) {
-            state._lastAirRaid.shotDown = true;
-          }
+          ensureMonthRaidAccumulator().shotDown = true;
           addPopup(s.x, s.y - 16, `💥 Plane Shot Down! +$${bounty}`);
           if (typeof window.__UTOPIA_PLAY_EXPLOSION__ === 'function') window.__UTOPIA_PLAY_EXPLOSION__();
           else sfx('sunkPirate');
           dirty = true;
+        } else {
+          s.exploded = true;
+          s.burstLife = 0.65;
         }
       } else {
         s.x += (dx / dToTarget) * step;
@@ -2354,21 +2761,41 @@
     });
   }
 
+
+  const DAY_STEP_SEC = 1.5;
+  const MONTH_NAMES = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const MONTH_ABBRS = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+
+  function isLeapYear(yr) {
+    const y = Number(yr) || 1;
+    return (y % 4 === 0 && y % 100 !== 0) || (y % 400 === 0);
+  }
+
+  function getDaysInMonth(yr, mo) {
+    const m = Math.min(12, Math.max(1, Number(mo) || 1));
+    if (m === 2) return isLeapYear(yr) ? 29 : 28;
+    if (m === 4 || m === 6 || m === 9 || m === 11) return 30;
+    return 31;
+  }
+
+  function formatYear4(yr) {
+    const n = Math.max(1, Math.min(9999, Math.round(Number(yr) || 1)));
+    return String(n).padStart(4, '0');
+  }
+
+  function formatMonthDay(mo, day) {
+    const mIdx = Math.min(11, Math.max(0, (Number(mo) || 1) - 1));
+    const dNum = Math.max(1, Math.min(31, Math.round(Number(day) || 1)));
+    return `${MONTH_NAMES[mIdx]} ${String(dNum).padStart(2, '0')}`;
+  }
+
+  function formatYearMonthDay(yr, mo, day) {
+    return `Y${formatYear4(yr)} ${formatMonthDay(mo, day)}`;
+  }
+
   let _advancingTurnLock = false;
   let _lastAdvanceMs = 0;
   async function advanceTurn(isAuto = false) {
-    if (!Array.isArray(state.planes)) state.planes = [];
-    const maxPlanes = Math.min(12, Math.max(1, Math.round(Number(settings.maxAttackPlanes ?? 4))));
-    const rawPct = (typeof settings !== 'undefined' && settings) ? settings.planeAttackChance : 35;
-    const planePct = Math.min(100, Math.max(0, Number(rawPct ?? 35)));
-    const moodVal = Number(state.mood ?? 100);
-    const rebelThreshold = Math.min(100, Math.max(0, Number(settings.rebelMoodThreshold ?? 60)));
-    const isLowMoodRebel = moodVal < rebelThreshold;
-    const effectivePct = isLowMoodRebel ? Math.max(planePct, 55) : planePct;
-    const shouldSpawn = effectivePct >= 100 ? true : ((Math.random() * 100) < effectivePct);
-    if (effectivePct > 0 && state.planes.length < maxPlanes && shouldSpawn) {
-      spawnAttackPlaneFromBorder(isLowMoodRebel);
-    }
     const nowMs = Date.now();
     if (_advancingTurnLock || (nowMs - _lastAdvanceMs) < 250) return;
     _advancingTurnLock = true;
@@ -2377,8 +2804,37 @@
   try { if (typeof state !== 'undefined') window.__UTOPIA_STATE__ = state; if (typeof settings !== 'undefined') window.__UTOPIA_SETTINGS__ = settings; } catch (e) {}
 
     turnElapsed = 0;
+    const curDay = Math.max(1, Number(state.day) || 1);
+    const maxDays = getDaysInMonth(state.year, state.turn);
+    const isMonthRollover = curDay >= maxDays;
     const completedMonthLabel = formatYearMonth(state.year, state.turn);
+
+    if (!isMonthRollover) {
+      state.day = curDay + 1;
+      state.clouds.forEach(c => {
+        const rolled = rollCloudBehavior(Math.random() < 0.45);
+        c.mode = rolled.mode;
+        c.raining = rolled.raining;
+        c.tx = rolled.tx;
+        c.ty = rolled.ty;
+      });
+      const anyStorm = state.clouds.some(c => c.mode === 'darkStorm' && c.raining);
+      const anyRain = state.clouds.some(c => c.mode === 'whiteRain' && c.raining);
+      state.raining = anyStorm || anyRain;
+      updateHud();
+      await persistGameplayToDb(true);
+      return;
+    }
+
+    state.day = 1;
     if (state.turn >= 12) { state.turn = 1; state.year += 1; } else { state.turn += 1; }
+    const annInfl = Math.max(0, Number(settings.annualInflationPct ?? 8));
+    if (annInfl > 0) {
+      const moMult = Math.pow(1 + annInfl / 100, 1 / 12);
+      state.inflationIndex = Number((getInflationMult() * moMult).toFixed(4));
+    }
+    state._lastAirRaid = null;
+    ensureMonthRaidAccumulator();
     state.clouds.forEach((c, idx) => {
       const rolled = rollCloudBehavior(idx % 2 === 0);
       c.mode = rolled.mode;
@@ -2390,9 +2846,13 @@
     const anyRain = state.clouds.some(c => c.mode === 'whiteRain' && c.raining);
     state.raining = anyStorm || anyRain;
 
-    const buildingTypes = ['house', 'subdivision', 'cow', 'factory', 'park', 'school', 'hospital', 'police', 'resort'];
+    const powerNow = computePowerGrid();
+    const waterNow = computeWaterGrid();
+    const buildingTypes = ['house', 'subdivision', 'cow', 'factory', 'park', 'school', 'hospital', 'police', 'resort', 'reactor', 'waterplant'];
     const buildingGold = buildingTypes.reduce((sum, type) => {
-      const count = state.buildings.filter(b => b.type === type).length;
+      const count = type === 'factory'
+        ? waterNow.activeFactories
+        : state.buildings.filter(b => b.type === type).length;
       return sum + count * (Number(settings.returns[type]) || 0);
     }, 0);
 
@@ -2400,7 +2860,7 @@
     const labor = updateMoodFromJobs();
     sanitizeEconomyNumbers();
     const wageRatePer100 = Math.max(0, Number(settings.wagesPer100Employed ?? 12));
-    const rawWageCost = Math.round(((Number(labor.employed) || 0) / 100) * wageRatePer100);
+    const rawWageCost = Math.round(((Number(labor.employed) || 0) / 100) * wageRatePer100 * getInflationMult());
     if ((Number(labor.employmentRate) || 0) >= 0.70 && rawWageCost > 0) {
       state.mood = Math.min(100, (Number(state.mood) || 0) + 1);
     }
@@ -2442,7 +2902,7 @@
     const hospitals = state.buildings.filter(b => b.type === 'hospital').length;
     const houses = state.buildings.filter(b => b.type === 'house').length;
     const subdivs = state.buildings.filter(b => b.type === 'subdivision').length;
-    const factories = state.buildings.filter(b => b.type === 'factory').length;
+    const factories = waterNow.activeFactories;
 
     // Products economy: Factories produce 60/mo, population consumes 4 per 100 pop/mo
     // Export 50% of monthly net surplus when stock > 200, plus any overflow above warehouse cap (500 + factories * 250)
@@ -2453,6 +2913,7 @@
     let itemProdConsumed = 0;
     for (const item of [...(state.buildings || []), ...(state.boats || [])]) {
       if (!item || !item.type) continue;
+      if (item.type === 'factory' && (!item._powered || !item._watered)) continue;
       let pVal = Number(prodsCfg[item.type]);
       if (!Number.isFinite(pVal)) {
         pVal = item.type === 'factory'
@@ -2488,12 +2949,21 @@
     }
     let exportedFoodQty = 0;
     let exportedFoodGold = 0;
-    const parksCnt = state.buildings.filter(b => b.type === 'park').length;
-    const smogLevel = Math.max(0, Math.min(100, Math.round(factories * 12 + subdivs * 3 - parksCnt * 8 - crops.length * 2 - (state.raining ? 10 : 0))));
+    const smogLevel = computeSmogLevel();
     state.smog = smogLevel;
     if (smogLevel >= 50) {
       const smogPenalty = Math.min(6, Math.round((smogLevel - 40) / 10));
       state.mood = Math.max(0, (Number(state.mood) || 0) - smogPenalty);
+    }
+    if (powerNow && powerNow.deficit > 0) {
+      const powerMoodPenalty = Math.min(20, 8 + Math.floor(powerNow.deficit / 50) * 2);
+      state.mood = Math.max(0, Math.round((Number(state.mood) || 0) - powerMoodPenalty));
+      addPopup(600, 195, `⚡ Power Deficit! -${powerMoodPenalty}% Mood`);
+    }
+    if (waterNow && waterNow.deficit > 0) {
+      const waterMoodPenalty = Math.min(20, 8 + Math.floor(waterNow.deficit / 50) * 2);
+      state.mood = Math.max(0, Math.round((Number(state.mood) || 0) - waterMoodPenalty));
+      addPopup(600, 218, `💧 Water Shortage! -${waterMoodPenalty}% Mood`);
     }
     state._lastExports = {
       prodProduced,
@@ -2540,7 +3010,7 @@
 
     const popUnit = Math.max(50, Number(settings.popPerTown) || 500);
     const housingCap = 1000 + (houses + subdivs) * popUnit;
-    if (housingCap > state.pop && state.food > 150) {
+    if (housingCap > state.pop && state.food > 150 && (!waterNow || waterNow.deficit === 0)) {
       const baseGrowth = (hospitals + subdivs) > 0 ? 180 : 110;
       const moodBonus = state.mood >= 80 ? 40 : 0;
       const growth = Math.min(housingCap - state.pop, baseGrowth + moodBonus);
@@ -2551,7 +3021,7 @@
     }
 
     if (!isAuto) sfx('turn');
-    addPopup(600, 145, `${isAuto ? '⏱️' : '⏭️'} Year ${state.year} • Month ${state.turn} (${netGold >= 0 ? '+' : ''}$${netGold})`);
+    addPopup(600, 145, `${isAuto ? '⏱️' : '⏭️'} ${formatYearMonthDay(state.year, state.turn, state.day)} (${netGold >= 0 ? '+' : ''}$${netGold})`);
 
     if (!state.tornado && (Math.random() * 100) < settings.tornadoChance) {
       let tx = 580, ty = 320;
@@ -2575,6 +3045,33 @@
       };
       addPopup(tx, ty - 38, '🌪️ Rare Tornado Formed!');
       sfx('alert');
+    }
+
+    if (!Array.isArray(state.planes)) state.planes = [];
+    const maxPlanes = Math.min(12, Math.max(1, Math.round(Number(settings.maxAttackPlanes ?? 4))));
+    const rawPct = (typeof settings !== 'undefined' && settings) ? settings.planeAttackChance : 35;
+    const planePct = Math.min(100, Math.max(0, Number(rawPct ?? 35)));
+    const airCfgRoll = (settings && settings.airRisk) || DEFAULT_SETTINGS.airRisk || {};
+    const hasDestroyable = (state.buildings || []).some(b => b && b.type !== 'defense' && Number(airCfgRoll[b.type] ?? DEFAULT_SETTINGS.airRisk?.[b.type] ?? 0) > 0);
+    const infraVal = [...(state.buildings || []), ...(state.boats || [])].reduce((sum, item) => {
+      if (!item || !item.type) return sum;
+      return sum + Math.max(0, Number(item.purchaseCost ?? settings.costs?.[item.type] ?? SPECS[item.type]?.cost ?? 0));
+    }, 0);
+    const islandWealth = Math.max(0, Number(state.gold) || 0) + infraVal;
+
+    if (hasDestroyable && islandWealth >= 3000 && planePct > 0 && state.planes.length < maxPlanes) {
+      let wealthFactor = 0.10 + 0.90 * ((Math.min(islandWealth, 25000) - 3000) / 22000);
+      if (islandWealth > 25000) {
+        wealthFactor = Math.min(1.5, 1.0 + 0.5 * ((islandWealth - 25000) / 50000));
+      }
+      const moodVal = Number(state.mood ?? 100);
+      const rebelThreshold = Math.min(100, Math.max(0, Number(settings.rebelMoodThreshold ?? 60)));
+      const isLowMoodRebel = moodVal < rebelThreshold;
+      const wealthScaledPct = Math.min(100, planePct * wealthFactor);
+      const effectivePct = isLowMoodRebel ? Math.min(100, wealthScaledPct * 1.35) : wealthScaledPct;
+      if ((Math.random() * 100) < effectivePct) {
+        spawnAttackPlaneFromBorder(isLowMoodRebel);
+      }
     }
 
     if (state.pirates.length === 0 && Math.random() < 0.25) {
@@ -2622,16 +3119,18 @@
   function update(dt) {
     let hudDirty = false;
 
-    // Automatic turn progression when enabled
+    // Automatic day-by-day progression up to the last day of the month
     if (settings.autoTurnEnabled && !modal.classList.contains('open')) {
       turnElapsed += dt;
-      const remaining = Math.max(0, settings.autoTurnSec - turnElapsed);
-      const rounded = Math.ceil(remaining);
+      const dNow = Math.max(1, Number(state.day) || 1);
+      const dEnd = getDaysInMonth(state.year, state.turn);
+      const remDaySec = Math.max(0, DAY_STEP_SEC - turnElapsed);
+      const rounded = Math.ceil(remDaySec);
       if (rounded !== lastShownCountdown) {
         lastShownCountdown = rounded;
-        updateAutoTurnButton(remaining);
+        updateAutoTurnButton();
       }
-      if (turnElapsed >= settings.autoTurnSec) {
+      if (turnElapsed >= DAY_STEP_SEC) {
         advanceTurn(true);
       }
     }
@@ -2698,13 +3197,16 @@
           const hitRain = whiteRainClouds.find(c => Math.hypot(c.x - b.x, c.y - b.y) < 56);
           if (hitRain) {
             const mult = isInFertilePatch(b.x, b.y) ? 2 : 1;
-            const rainBaseFood = Math.max(5, Math.round((Number(settings.foodCrop) || 120) * 0.2));
+            const itemCropFood = Number(settings?.foods?.crop);
+            const rainBaseFood = (Number.isFinite(itemCropFood) && itemCropFood > 0)
+              ? Math.round(itemCropFood)
+              : Math.max(5, Math.round((Number(settings.foodCrop) || 120) * 0.2));
             const gainFood = rainBaseFood * mult;
-            const gainGold = (settings.returns.crop ?? 15) * mult;
+            const gainGold = Math.round((settings.returns.crop ?? 15) * mult * getInflationMult());
             state.food += gainFood;
             state.gold += gainGold;
             b.rainCooldown = 2.6;
-            addPopup(b.x, b.y - 16, `🌧️🌾 +${gainFood} Food, +$${gainGold}`);
+            addPopup(b.x, b.y - 16, `🌧️🌾 +${gainFood} Food, +$${gainGold.toLocaleString()}`);
             sfx('rainCrop');
             hudDirty = true;
           }
@@ -2879,7 +3381,7 @@
 
     state.fish.forEach(f => drawFishShape(f.x, f.y, f.vx, f.vy, now));
     state.buildings.forEach(b => {
-      const iconSize = b.type === 'resort' ? 22 : 14;
+      const iconSize = b.type === 'resort' ? 17 : 14;
       if (b.type === 'subdivision') {
         const off = 8;
         const cluster = [
@@ -3093,7 +3595,9 @@
     trawler: 15,
     ptboat: 15,
     resort: 30,
-    defense: 20
+    defense: 20,
+    reactor: 40,
+    waterplant: 25
   };
 
   function syncJobCountsFromSettings() {
@@ -3129,7 +3633,7 @@
     const employed = Math.min(jobs, laborForce);
     const unemployed = Math.max(0, laborForce - jobs);
     const ratePer100 = Number(settings.unemploymentBenefitPer100 ?? 15);
-    const benefitCost = Math.round((unemployed / 100) * ratePer100);
+    const benefitCost = Math.round((unemployed / 100) * ratePer100 * getInflationMult());
     const employmentRate = laborForce > 0 ? employed / laborForce : 1;
     return { jobs, laborForce, employed, unemployed, benefitCost, employmentRate };
   }
@@ -3153,7 +3657,7 @@
   async function explicitSaveGame() {
     syncJobCountsFromSettings();
     const cleanState = Object.assign({}, state);
-    Object.keys(cleanState).forEach(k => { if (k.startsWith('_')) delete cleanState[k]; });
+    Object.keys(cleanState).forEach(k => { if (k.startsWith('_') && k !== '_lastAirRaid' && k !== '_defenseStats') delete cleanState[k]; });
     const payload = { state: cleanState, settings };
 
     try {
@@ -3254,7 +3758,6 @@
     return Math.max(0, Math.round(s + h + p + ho));
   }
 
-  const MONTH_ABBRS = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
   function formatYearMonth(yr, mo) {
     const mIdx = Math.min(11, Math.max(0, (Number(mo) || 1) - 1));
     return `Y${Number(yr) || 1} ${MONTH_ABBRS[mIdx]}`;
@@ -3275,8 +3778,9 @@
   try { if (typeof state !== 'undefined') window.__UTOPIA_STATE__ = state; if (typeof settings !== 'undefined') window.__UTOPIA_SETTINGS__ = settings; } catch (e) {}
 
     sanitizeEconomyNumbers();
-    document.getElementById('hud-year').textContent = `${state.year}`;
-    document.getElementById('hud-turn').textContent = MONTH_ABBRS[Math.min(11, Math.max(0, (Number(state.turn) || 1) - 1))];
+    const curDayHud = Math.max(1, Math.min(getDaysInMonth(state.year, state.turn), Number(state.day) || 1));
+    document.getElementById('hud-year').textContent = formatYear4(state.year);
+    document.getElementById('hud-turn').textContent = formatMonthDay(state.turn, curDayHud);
     const gNum = Math.round(Number(state.gold) || 0);
     document.getElementById('hud-gold').textContent = gNum < 0
       ? `💰 -$${Math.abs(gNum).toLocaleString()}`
@@ -3284,20 +3788,33 @@
     document.getElementById('hud-pop').textContent = `👥 ${state.pop.toLocaleString()}`;
     document.getElementById('hud-food').textContent = `🌾 ${state.food.toLocaleString()}`;
     const hudProdEl = document.getElementById('hud-products');
-    if (hudProdEl) { const fc = Array.isArray(state.buildings) ? state.buildings.filter(b => b && b.type === 'factory').length : 0; if (typeof state.products !== 'number' || !Number.isFinite(state.products) || fc <= 0) state.products = 0; const sv = Math.max(0, Math.round(Number(state.products) || 0)); const mm = fc * 60; const nm = fc > 0 ? Math.round(((Number(state.pop) || 0) / 100) * 4) : 0; const em = state._lastExports && typeof state._lastExports.prodQtyMo === 'number' ? state._lastExports.prodQtyMo : Math.max(0, mm - nm); if (!state._lastExports && fc > 0) state._lastExports = { prodProduced: mm, prodConsumed: nm, prodQtyMo: em, prodGoldMo: em * 2 }; hudProdEl.textContent = (fc > 0 && sv === 0) ? (em > 0 ? `📦 0 (+${em.toLocaleString()}/mo exp)` : `📦 0 (${mm.toLocaleString()}/mo)`) : `📦 ${sv.toLocaleString()}`; }
+    if (hudProdEl) { const fc = Array.isArray(state.buildings) ? state.buildings.filter(b => b && b.type === 'factory').length : 0; if (typeof state.products !== 'number' || !Number.isFinite(state.products) || fc <= 0) state.products = 0; const sv = Math.max(0, Math.round(Number(state.products) || 0)); const mm = fc * (Number(settings?.products?.factory ?? 60)); const nm = fc > 0 ? Math.round(((Number(state.pop) || 0) / 100) * 4) : 0; const em = state._lastExports && typeof state._lastExports.prodQtyMo === 'number' ? state._lastExports.prodQtyMo : Math.max(0, mm - nm); if (!state._lastExports && fc > 0) state._lastExports = { prodProduced: mm, prodConsumed: nm, prodQtyMo: em, prodGoldMo: em * 2 }; hudProdEl.textContent = (fc > 0 && sv === 0) ? (em > 0 ? `📦 0 (+${em.toLocaleString()}/mo exp)` : `📦 0 (${mm.toLocaleString()}/mo)`) : `📦 ${sv.toLocaleString()}`; }
     const hudSmogEl = document.getElementById('hud-smog');
     if (hudSmogEl) {
-      const bldgs = Array.isArray(state.buildings) ? state.buildings : [];
-      const fCnt = bldgs.filter(b => b && b.type === 'factory').length;
-      const sCnt = bldgs.filter(b => b && b.type === 'subdivision').length;
-      const pCnt = bldgs.filter(b => b && b.type === 'park').length;
-      const cCnt = bldgs.filter(b => b && b.type === 'crop').length;
-      const rainClear = state.raining ? 10 : 0;
-      const smogVal = Math.max(0, Math.min(100, Math.round(fCnt * 12 + sCnt * 3 - pCnt * 8 - cCnt * 2 - rainClear)));
+      const smogVal = computeSmogLevel();
       state.smog = smogVal;
       hudSmogEl.textContent = `${smogVal}%`;
       hudSmogEl.style.color = smogVal >= 60 ? '#fca5a5' : (smogVal >= 30 ? '#fde047' : '#86efac');
     }
+    const pwr = computePowerGrid();
+    const hudPwrEl = document.getElementById('hud-power');
+    if (hudPwrEl) {
+      hudPwrEl.textContent = `⚡ ${pwr.demand}/${pwr.capacity}`;
+      hudPwrEl.style.color = pwr.demand > pwr.capacity ? '#fca5a5' : (pwr.capacity > 0 && pwr.demand / pwr.capacity >= 0.85 ? '#fde047' : '#86efac');
+    }
+    const wtr = computeWaterGrid();
+    const hudWtrEl = document.getElementById('hud-water');
+    if (hudWtrEl) {
+      hudWtrEl.textContent = `💧 ${wtr.demand}/${wtr.capacity}`;
+      hudWtrEl.style.color = wtr.demand > wtr.capacity ? '#fca5a5' : (wtr.capacity > 0 && wtr.demand / wtr.capacity >= 0.85 ? '#fde047' : '#86efac');
+    }
+    const hudInflEl = document.getElementById('hud-inflation');
+    if (hudInflEl) {
+      const inflMult = getInflationMult();
+      hudInflEl.textContent = `📈 ${inflMult.toFixed(2)}×`;
+      hudInflEl.style.color = inflMult >= 1.5 ? '#fca5a5' : (inflMult >= 1.2 ? '#fde047' : '#86efac');
+    }
+    updateInflatedCostLabels();
     document.getElementById('hud-mood').textContent = `😊 ${state.mood}%`;
     const hasStormCloud = state.clouds && state.clouds.some(c => c.mode === 'darkStorm' && c.raining);
     const hasRainCloud = state.clouds && state.clouds.some(c => c.mode === 'whiteRain' && c.raining);
@@ -3332,7 +3849,9 @@
     trawler:     { title: '<svg width="18" height="14" viewBox="-14 -13 29 23" style="vertical-align:middle;margin-right:4px;" aria-hidden="true"><path d="M-2 -1 V-12 M-2 -10 L-12 -5 L-11 4" stroke="#cbd5e1" stroke-width="1.5" fill="none"/><rect x="-5" y="-6" width="3" height="6" fill="#f59e0b"/><rect x="-5" y="-6" width="3" height="1.8" fill="#1e293b"/><rect x="0" y="-6.5" width="7.5" height="7" fill="#f8fafc" stroke="#334155" stroke-width="1"/><rect x="3.2" y="-5" width="3.2" height="2.5" fill="#0ea5e9"/><polygon points="-12,0.5 13,-0.5 10,7.2 -10.5,7.2" fill="#b91c1c" stroke="#0f172a" stroke-width="1.1"/><polygon points="-12,0.5 13,-0.5 12,2.6 -11.4,2.6" fill="#1e293b"/></svg>Trawler',        meta: 'Sea • Auto-hunts fish for Food & Gold', desc: 'Automatically hunts fish for food and gold return. Shelters in a bay when pirates approach.' },
     resort:      { title: '🏖️ Island Resort',   meta: 'Land • Coastal tourism', desc: 'Luxury coastal resort adjusting citizen mood and generating monthly tourism gold.' },
     ptboat:      { title: '<svg width="20" height="14" viewBox="-16 -12 34 21" style="vertical-align:middle;margin-right:4px;" aria-hidden="true"><path d="M-1 -4 L-2.5 -11.5 M-4.5 -9.5 L0 -9.5" stroke="#cbd5e1" stroke-width="1.3" fill="none"/><rect x="-11.5" y="-3.5" width="4" height="3" fill="#334155"/><path d="M-10.5 -2.5 L-15 -4.5 M8 -1.2 L13.5 -3.2" stroke="#cbd5e1" stroke-width="1.2" fill="none"/><polygon points="-6,0 -4.5,-5.5 3.5,-5.5 6.5,0" fill="#64748b" stroke="#1e293b" stroke-width="1"/><rect x="1.5" y="-4.2" width="3.2" height="2" fill="#0f172a"/><polygon points="-14.5,0 16.5,-1 12.5,5.8 -13.5,5.8" fill="#475569" stroke="#0f172a" stroke-width="1.1"/><polygon points="-14,3.2 14.2,2.8 12.5,5.8 -13.5,5.8" fill="#1e293b"/><rect x="-7.5" y="0.2" width="7" height="1.9" fill="#94a3b8" stroke="#0f172a" stroke-width="0.7"/><rect x="1.5" y="0.2" width="6" height="1.9" fill="#94a3b8" stroke="#0f172a" stroke-width="0.7"/></svg>PT Boat',        meta: 'Sea • Patrol & Pirate Bounty', desc: 'Sinks pirate ships for a gold bounty and patrols sea sectors when no pirates are active.' },
-    defense:     { title: '🛡️ Defense', meta: 'Land • Anti-Air Turret', desc: 'Shoots down attacking airplanes within radar range and earns a bounty per plane downed.' },
+    defense:     { title: '🛡️ Defense', meta: 'Land • Anti-Air Turret (60 MW)', desc: 'Shoots down attacking airplanes within radar range when powered (green light on turret).' },
+    reactor:     { title: '☢️ Nuclear Reactor', meta: 'Land • +1,000 MW Clean Power', desc: 'Generates clean nuclear power for Houses, Towns, Civic buildings, Factories, and Defense turrets.' },
+    waterplant:  { title: '💧 Water Plant', meta: 'Land • +1,000 Water (40 MW)', desc: 'Pumps clean water for Houses, Towns, Civic buildings, Resorts, and Factories. Requires 40 MW of power.' },
     demolish:    { title: '🧨 Demolish',       meta: 'Removes item & refunds Gold', desc: 'Removes a building or boat and refunds 50% of its purchase cost.' }
   };
 
@@ -3342,9 +3861,9 @@
     const info = ITEM_DESCRIPTIONS[key];
     if (!box || !info) return;
 
-    const costNum = (settings && settings.costs && typeof settings.costs[key] === 'number')
-      ? settings.costs[key]
-      : (SPECS[key] && typeof SPECS[key].cost === 'number' ? SPECS[key].cost : null);
+    const costNum = (key !== 'select' && key !== 'demolish' && SPECS[key])
+      ? getInflatedCost(key)
+      : null;
     const retNum = (settings && settings.returns && typeof settings.returns[key] === 'number')
       ? settings.returns[key]
       : 0;
@@ -3365,14 +3884,18 @@
     if (foodNum !== 0) parts.push(`Food/Mo: ${foodNum > 0 ? '+' : ''}${foodNum}`);
     const prodNum = Number(settings?.products?.[key] ?? 0);
     if (prodNum !== 0) parts.push(`Prod/Mo: ${prodNum > 0 ? '+' : ''}${prodNum}`);
+    const smogNum = Number(settings?.smogs?.[key] ?? DEFAULT_SETTINGS.smogs?.[key] ?? 0);
+    if (smogNum !== 0) parts.push(`Smog: ${smogNum > 0 ? '+' : ''}${smogNum}%`);
     if (key !== 'select' && key !== 'demolish') {
       const tRisk = Number(settings?.tornadoRisk?.[key] ?? DEFAULT_SETTINGS.tornadoRisk?.[key] ?? 0);
       const sRisk = Number(settings?.stormRisk?.[key] ?? DEFAULT_SETTINGS.stormRisk?.[key] ?? 0);
+      const aRisk = Number(settings?.airRisk?.[key] ?? DEFAULT_SETTINGS.airRisk?.[key] ?? 0);
       if (tRisk === 0 && sRisk === 0) parts.push('🛡️ Weather-safe');
       else {
         if (tRisk > 0) parts.push(`🌪️ ${tRisk}%`);
         if (sRisk > 0) parts.push(`⛈️ ${sRisk}%`);
       }
+      if (aRisk > 0) parts.push(`✈️ ${aRisk}%`);
     }
 
     const popUnitInfo = Math.max(50, Number(settings?.popPerTown) || 500);
@@ -3518,8 +4041,9 @@ function canvasCoords(e) {
       addPopup(x, y - 14, `⚠️ Unknown tool: ${tool}`);
       return;
     }
-    if (state.gold < spec.cost) {
-      addPopup(x, y - 14, `💰 Need $${spec.cost} for ${spec.label}`);
+    const buildCost = getInflatedCost(tool);
+    if (state.gold < buildCost) {
+      addPopup(x, y - 14, `💰 Need $${buildCost.toLocaleString()} for ${spec.label}`);
       return;
     }
     const land = isLand(x, y);
@@ -3532,19 +4056,19 @@ function canvasCoords(e) {
       return;
     }
 
-    state.gold -= spec.cost;
+    state.gold -= buildCost;
     if (spec.sea) {
-      state.boats.push({ id: 'v-' + Date.now(), type: tool, x, y, tx: x, ty: y, catchCooldown: 0, purchaseCost: spec.cost });
-      state.popups.push({ x, y: y - 12, text: `-$${spec.cost}`, life: 1.8, shipType: tool });
+      state.boats.push({ id: 'v-' + Date.now(), type: tool, x, y, tx: x, ty: y, catchCooldown: 0, purchaseCost: buildCost });
+      state.popups.push({ x, y: y - 12, text: `-$${buildCost.toLocaleString()}`, life: 1.8, shipType: tool });
     } else {
       const fertileNote = (tool === 'crop' && isInFertilePatch(x, y));
-      state.buildings.push({ id: 'b-' + Date.now(), type: tool, x, y, rainCooldown: 0, stormCooldown: 0, tornadoCooldown: 0, purchaseCost: spec.cost });
+      state.buildings.push({ id: 'b-' + Date.now(), type: tool, x, y, rainCooldown: 0, stormCooldown: 0, tornadoCooldown: 0, purchaseCost: buildCost });
       if (tool === 'hospital') state.mood = Math.min(100, state.mood + 6);
       if (tool === 'school') state.mood = Math.min(100, state.mood + 4);
       if (tool === 'park') state.mood = Math.min(100, state.mood + 8);
       if (tool === 'subdivision') state.mood = Math.min(100, state.mood + 10);
       if (fertileNote) addPopup(x, y - 28, '🌱 Fertile *2!');
-      addPopup(x, y - 12, `${spec.icon} -$${spec.cost}`);
+      addPopup(x, y - 12, `${spec.icon} -$${buildCost.toLocaleString()}`);
     }
     sfx('build');
     updateHud();
@@ -3570,10 +4094,9 @@ function canvasCoords(e) {
       if (cEl) cEl.value = settings.costs[k];
       if (rEl) rEl.value = settings.returns[k];
     });
-    document.getElementById('set-autoturn-sec').value = settings.autoTurnSec;
     document.getElementById('set-unemp-benefit').value = settings.unemploymentBenefitPer100 ?? 15;
     if (document.getElementById('set-wages-per-100')) document.getElementById('set-wages-per-100').value = settings.wagesPer100Employed ?? 12;
-    ['house','factory','hospital','school','police','crop','cow','subdivision','park','trawler','ptboat','resort','defense'].forEach(k => {
+    ['house','factory','hospital','school','police','crop','cow','subdivision','park','trawler','ptboat','resort','defense','reactor','waterplant'].forEach(k => {
       const el = document.getElementById('set-jobs-' + k);
       if (el) el.value = (settings.jobs && typeof settings.jobs[k] === 'number') ? settings.jobs[k] : (JOB_COUNTS[k] || 0);
     });
@@ -3597,20 +4120,30 @@ function canvasCoords(e) {
       if (!settings.products) settings.products = Object.assign({}, DEFAULT_SETTINGS.products);
       const pEl = document.getElementById(`set-prod-${k}`);
       if (pEl) pEl.value = Number(settings.products[k] ?? DEFAULT_SETTINGS.products[k] ?? 0);
+      if (!settings.smogs) settings.smogs = Object.assign({}, DEFAULT_SETTINGS.smogs);
+      const smEl = document.getElementById(`set-smog-${k}`);
+      if (smEl) smEl.value = Number(settings.smogs[k] ?? DEFAULT_SETTINGS.smogs[k] ?? 0);
       if (!settings.tornadoRisk) settings.tornadoRisk = Object.assign({}, DEFAULT_SETTINGS.tornadoRisk);
       if (!settings.stormRisk) settings.stormRisk = Object.assign({}, DEFAULT_SETTINGS.stormRisk);
       const tEl = document.getElementById(`set-torn-${k}`);
       if (tEl) tEl.value = Number(settings.tornadoRisk[k] ?? DEFAULT_SETTINGS.tornadoRisk[k] ?? 0);
       const sEl = document.getElementById(`set-storm-${k}`);
       if (sEl) sEl.value = Number(settings.stormRisk[k] ?? DEFAULT_SETTINGS.stormRisk[k] ?? 0);
+      if (!settings.airRisk) settings.airRisk = Object.assign({}, DEFAULT_SETTINGS.airRisk);
+      const aEl = document.getElementById(`set-air-${k}`);
+      if (aEl) aEl.value = Number(settings.airRisk[k] ?? DEFAULT_SETTINGS.airRisk[k] ?? 0);
     });
     document.getElementById('set-enable-turn-log').checked = settings.enableTurnLog !== false;
-    document.getElementById('set-prod-per-factory').value = settings.prodPerFactory ?? 60;
     document.getElementById('set-prod-consumed-per-100').value = settings.prodConsumedPer100 ?? -4;
     document.getElementById('set-pop-per-town').value = settings.popPerTown ?? 500;
+    if (document.getElementById('set-power-reactor')) document.getElementById('set-power-reactor').value = settings.powerPerReactor ?? 1000;
+    if (document.getElementById('set-power-base')) document.getElementById('set-power-base').value = settings.basePower ?? 150;
+    if (document.getElementById('set-water-plant')) document.getElementById('set-water-plant').value = settings.waterPerPlant ?? 1000;
+    if (document.getElementById('set-water-base')) document.getElementById('set-water-base').value = settings.baseWater ?? 150;
     document.getElementById('set-plane-chance').value = settings.planeAttackChance ?? 35;
     document.getElementById('set-defense-intercept').value = settings.defenseInterceptPct ?? 75;
     if (document.getElementById('set-ballistic-cost')) document.getElementById('set-ballistic-cost').value = settings.ballisticCostPerShot ?? 10;
+    if (document.getElementById('set-annual-inflation')) document.getElementById('set-annual-inflation').value = settings.annualInflationPct ?? 8;
     if (document.getElementById('set-max-planes')) document.getElementById('set-max-planes').value = settings.maxAttackPlanes ?? 4;
     if (document.getElementById('set-rebel-mood')) document.getElementById('set-rebel-mood').value = settings.rebelMoodThreshold ?? 60;
     const volEl = document.getElementById('set-sound-volume');
@@ -3634,6 +4167,7 @@ function canvasCoords(e) {
     setVal('set-mood-subdivision', sumIds('set-mood'));
     setVal('set-food-subdivision', sumIds('set-food'));
     setVal('set-prod-subdivision', sumIds('set-prod'));
+    setVal('set-smog-subdivision', sumIds('set-smog'));
     setVal('set-jobs-subdivision', sumIds('set-jobs'));
   }
   modal.addEventListener('input', (e) => {
@@ -3711,11 +4245,10 @@ function canvasCoords(e) {
       if (cEl) settings.costs[k] = Math.max(10, Number(cEl.value) || DEFAULT_SETTINGS.costs[k]);
       if (rEl) settings.returns[k] = Math.max(0, Number(rEl.value) ?? DEFAULT_SETTINGS.returns[k]);
     });
-    settings.autoTurnSec = Math.min(300, Math.max(3, Number(document.getElementById('set-autoturn-sec').value) || 15));
     settings.unemploymentBenefitPer100 = Math.max(0, Number(document.getElementById('set-unemp-benefit').value) ?? 15);
     if (document.getElementById('set-wages-per-100')) settings.wagesPer100Employed = Math.max(0, Number(document.getElementById('set-wages-per-100').value) ?? 12);
     settings.jobs = settings.jobs || {};
-    ['house','factory','hospital','school','police','crop','cow','subdivision','park','trawler','ptboat','resort','defense'].forEach(k => {
+    ['house','factory','hospital','school','police','crop','cow','subdivision','park','trawler','ptboat','resort','defense','reactor','waterplant'].forEach(k => {
       const el = document.getElementById('set-jobs-' + k);
       const val = el ? Math.max(0, Math.floor(Number(el.value) || 0)) : (JOB_COUNTS[k] || 0);
       settings.jobs[k] = val;
@@ -3741,22 +4274,32 @@ function canvasCoords(e) {
       if (!settings.products) settings.products = Object.assign({}, DEFAULT_SETTINGS.products);
       const pEl = document.getElementById(`set-prod-${k}`);
       if (pEl) settings.products[k] = Number(pEl.value) || 0;
+      if (!settings.smogs) settings.smogs = Object.assign({}, DEFAULT_SETTINGS.smogs);
+      const smEl = document.getElementById(`set-smog-${k}`);
+      if (smEl) settings.smogs[k] = Number(smEl.value) || 0;
       if (!settings.tornadoRisk) settings.tornadoRisk = Object.assign({}, DEFAULT_SETTINGS.tornadoRisk);
       if (!settings.stormRisk) settings.stormRisk = Object.assign({}, DEFAULT_SETTINGS.stormRisk);
       const tEl = document.getElementById(`set-torn-${k}`);
       if (tEl) settings.tornadoRisk[k] = Math.min(100, Math.max(0, Number(tEl.value) || 0));
       const sEl = document.getElementById(`set-storm-${k}`);
       if (sEl) settings.stormRisk[k] = Math.min(100, Math.max(0, Number(sEl.value) || 0));
+      if (!settings.airRisk) settings.airRisk = Object.assign({}, DEFAULT_SETTINGS.airRisk);
+      const aEl = document.getElementById(`set-air-${k}`);
+      if (aEl) settings.airRisk[k] = Math.min(100, Math.max(0, Number(aEl.value) || 0));
     });
     settings.enableTurnLog = document.getElementById('set-enable-turn-log').checked;
-    settings.prodPerFactory = Number(document.getElementById('set-prod-per-factory').value);
-    if (!Number.isFinite(settings.prodPerFactory)) settings.prodPerFactory = 60;
+    settings.prodPerFactory = Number(settings.products?.factory ?? 60);
     settings.prodConsumedPer100 = Number(document.getElementById('set-prod-consumed-per-100').value);
     if (!Number.isFinite(settings.prodConsumedPer100)) settings.prodConsumedPer100 = -4;
     settings.popPerTown = Math.min(5000, Math.max(50, Number(document.getElementById('set-pop-per-town').value) || 500));
+    if (document.getElementById('set-power-reactor')) settings.powerPerReactor = Math.min(10000, Math.max(100, Number(document.getElementById('set-power-reactor').value) || 1000));
+    if (document.getElementById('set-power-base')) settings.basePower = Math.min(2000, Math.max(0, Number(document.getElementById('set-power-base').value) ?? 150));
+    if (document.getElementById('set-water-plant')) settings.waterPerPlant = Math.min(10000, Math.max(100, Number(document.getElementById('set-water-plant').value) || 1000));
+    if (document.getElementById('set-water-base')) settings.baseWater = Math.min(2000, Math.max(0, Number(document.getElementById('set-water-base').value) ?? 150));
     settings.planeAttackChance = Math.min(100, Math.max(0, Number(document.getElementById('set-plane-chance').value) ?? 35));
     settings.defenseInterceptPct = Math.min(100, Math.max(5, Number(document.getElementById('set-defense-intercept').value) ?? 75));
     if (document.getElementById('set-ballistic-cost')) settings.ballisticCostPerShot = Math.max(0, Number(document.getElementById('set-ballistic-cost').value) ?? 10);
+    if (document.getElementById('set-annual-inflation')) settings.annualInflationPct = Math.min(100, Math.max(0, Number(document.getElementById('set-annual-inflation').value) ?? 8));
     if (document.getElementById('set-max-planes')) settings.maxAttackPlanes = Math.min(12, Math.max(1, Math.round(Number(document.getElementById('set-max-planes').value) || 4)));
     if (document.getElementById('set-rebel-mood')) settings.rebelMoodThreshold = Math.min(100, Math.max(0, Number(document.getElementById('set-rebel-mood').value) ?? 60));
     if (document.getElementById('set-sound-volume')) settings.soundVolume = Math.min(100, Math.max(0, Number(document.getElementById('set-sound-volume').value) ?? 50));
@@ -3811,6 +4354,7 @@ function canvasCoords(e) {
     turnElapsed = 0;
     state.turn = 1;
     state.year = 1;
+    state.day = 1;
     state.gold = 1250;
     state.pop = 1000;
     state.food = 0;
@@ -3818,7 +4362,11 @@ function canvasCoords(e) {
     state.raining = false;
     state.tornado = null;
     state.pirates = [];
-    state._defenseStats = { shots: 0, ammoSpent: 0, kills: 0, bounty: 0 };
+    state.planes = [];
+    state.airShots = [];
+    state.inflationIndex = 1.0;
+    state._defenseStats = { shots: 0, ammoSpent: 0, kills: 0, bounty: 0, raidLosses: 0, raidLossCost: 0 };
+    state._lastAirRaid = null;
     prevPirateCount = 0;
     state.buildings = [];
     state.boats = [];
@@ -3852,93 +4400,17 @@ function canvasCoords(e) {
 
   function buildHelpContent() {
     if (typeof syncJobCountsFromSettings === 'function') syncJobCountsFromSettings();
-    const ret = (settings && settings.returns) || {};
-    const popUnitHelp = Math.max(50, Number(settings?.popPerTown) || 500);
-    const shotCostHelp = Math.max(0, Number(settings?.ballisticCostPerShot ?? 10));
-    const interceptHelp = Math.min(100, Math.max(5, Number(settings?.defenseInterceptPct ?? 75)));
-    const wageRateHelp = Math.max(0, Number(settings?.wagesPer100Employed ?? 12));
-    const rows = [
-      { key: 'house',       name: '🏘️ House',          effect: `+${popUnitHelp.toLocaleString()} Housing capacity • Tornado resilient` },
-      { key: 'subdivision', name: '🏙️ Town',           effect: `+${popUnitHelp.toLocaleString()} Housing • House+School+Hosp+Police • +3% Smog` },
-      { key: 'crop',        name: '🌾 Crops',          effect: 'Produces Food/mo (×2 in fertile patch) • Rain bonus • -2% Smog • Storm vulnerable' },
-      { key: 'cow',         name: '🐄 Cows',           effect: 'Produces livestock Food/mo (×2 in fertile patch)' },
-      { key: 'factory',     name: '🏭 Factory',        effect: '+60 Products/mo • +250 Product warehouse cap • +12% Smog' },
-      { key: 'park',        name: '🌳 Park',           effect: 'Boosts Mood • Clears -8% Smog • Tornado resilient' },
-      { key: 'school',      name: '🏫 School',         effect: 'Education & Mood boost • Supports growth • Tornado resilient' },
-      { key: 'hospital',    name: '🏥 Hospital',       effect: 'Healthcare, Mood boost & faster population growth' },
-      { key: 'police',      name: '🚓 Police Station', effect: 'Civil order & security coverage • Tornado resilient' },
-      { key: 'resort',      name: '🏖️ Island Resort',  effect: 'Luxury coastal tourism • +10 Mood • High monthly gold return' },
-      { key: 'trawler',     name: '<svg width="18" height="14" viewBox="-14 -13 29 23" style="vertical-align:middle;margin-right:4px;" aria-hidden="true"><path d="M-2 -1 V-12 M-2 -10 L-12 -5 L-11 4" stroke="#cbd5e1" stroke-width="1.5" fill="none"/><rect x="-5" y="-6" width="3" height="6" fill="#f59e0b"/><rect x="-5" y="-6" width="3" height="1.8" fill="#1e293b"/><rect x="0" y="-6.5" width="7.5" height="7" fill="#f8fafc" stroke="#334155" stroke-width="1"/><rect x="3.2" y="-5" width="3.2" height="2.5" fill="#0ea5e9"/><polygon points="-12,0.5 13,-0.5 10,7.2 -10.5,7.2" fill="#b91c1c" stroke="#0f172a" stroke-width="1.1"/><polygon points="-12,0.5 13,-0.5 12,2.6 -11.4,2.6" fill="#1e293b"/></svg>Trawler',        effect: 'Sea • Closes onto school (14px), rests over fish (0.75s) to haul Food & Gold • Shelters in bay near pirates' },
-      { key: 'ptboat',      name: '<svg width="20" height="14" viewBox="-16 -12 34 21" style="vertical-align:middle;margin-right:4px;" aria-hidden="true"><path d="M-1 -4 L-2.5 -11.5 M-4.5 -9.5 L0 -9.5" stroke="#cbd5e1" stroke-width="1.3" fill="none"/><rect x="-11.5" y="-3.5" width="4" height="3" fill="#334155"/><path d="M-10.5 -2.5 L-15 -4.5 M8 -1.2 L13.5 -3.2" stroke="#cbd5e1" stroke-width="1.2" fill="none"/><polygon points="-6,0 -4.5,-5.5 3.5,-5.5 6.5,0" fill="#64748b" stroke="#1e293b" stroke-width="1"/><rect x="1.5" y="-4.2" width="3.2" height="2" fill="#0f172a"/><polygon points="-14.5,0 16.5,-1 12.5,5.8 -13.5,5.8" fill="#475569" stroke="#0f172a" stroke-width="1.1"/><polygon points="-14,3.2 14.2,2.8 12.5,5.8 -13.5,5.8" fill="#1e293b"/><rect x="-7.5" y="0.2" width="7" height="1.9" fill="#94a3b8" stroke="#0f172a" stroke-width="0.7"/><rect x="1.5" y="0.2" width="6" height="1.9" fill="#94a3b8" stroke="#0f172a" stroke-width="0.7"/></svg>PT Boat',        effect: 'Sea • Shadows assigned Trawler & sprints to intercept nearby pirates for gold bounty' },
-      { key: 'defense',     name: '🛡️ Defense',        effect: `Land • 280px radar & twin AA mount; fires missiles ($${shotCostHelp}/shot, ${interceptHelp}% hit) for +$75 bounty` },
-      { key: 'demolish',    name: '🧨 Demolish',       effect: 'Removes any building or boat and refunds 50% of its purchase cost' }
-    ];
-
-    const tableRows = rows.map(r => {
-      const costVal = (SPECS[r.key] && typeof SPECS[r.key].cost === 'number') ? `$${SPECS[r.key].cost.toLocaleString()}` : '—';
-      const retVal = (typeof ret[r.key] === 'number' && ret[r.key] > 0) ? `+$${ret[r.key].toLocaleString()}` : '—';
-      const jobsVal = (typeof JOB_COUNTS !== 'undefined' && JOB_COUNTS[r.key]) ? JOB_COUNTS[r.key].toLocaleString() : '—';
-      return `<tr>
-        <td><strong>${r.name}</strong></td>
-        <td>${costVal}</td>
-        <td>${retVal}</td>
-        <td>${jobsVal}</td>
-        <td>${r.effect}</td>
-      </tr>`;
-    }).join('');
-
-    return `
-      <div class="help-section">
-        <h3>Buildings, Fleet & Live Costs</h3>
-        <table class="help-table">
-          <thead>
-            <tr>
-              <th>Item</th>
-              <th>Cost</th>
-              <th>Return / Mo</th>
-              <th>Jobs</th>
-              <th>Contribution to Utopia</th>
-            </tr>
-          </thead>
-          <tbody>${tableRows}</tbody>
-        </table>
-      </div>
-
-      <div class="help-section">
-        <h3>Economy, Air Defense, Smog, Mood & Island Systems</h3>
-        <div class="help-grid">
-          <div class="help-card">
-            <strong>🌾 Food & Population</strong><br>
-            Citizens consume ~8% of population in Food each month. Crops and Cows produce double in the fertile green patch, and Trawlers add Food &amp; Gold per fish caught. Surplus Food exports automatically for Gold. Population grows when Housing capacity exceeds population and Food is above 150.
-          </div>
-          <div class="help-card">
-            <strong>📦 Products & Exports</strong><br>
-            Each Factory produces <strong>60 Products/mo</strong> and adds +250 warehouse capacity (base 500). Citizens consume <strong>4 Products per 100 pop/mo</strong>. Any monthly surplus not used by the island's population exports automatically at <strong>$2/unit</strong>.
-          </div>
-          <div class="help-card">
-            <strong>Smog & Air Quality</strong><br>
-            Smog is calculated live from your island:<br>
-            • Factory: <strong>+12%</strong> &nbsp;|&nbsp; Town: <strong>+3%</strong><br>
-            • Park: <strong>-8%</strong> &nbsp;|&nbsp; Crop: <strong>-2%</strong> &nbsp;|&nbsp; Rain: <strong>-10%</strong><br>
-            At <strong>50%+ Smog</strong>, pollution drags down citizen Mood every month (up to -6/mo).
-          </div>
-          <div class="help-card">
-            <strong>😊 Mood & Growth</strong><br>
-            Parks, Schools, Hospitals, and Island Resorts (+10 Mood) lift morale. Strong employment and higher wages also support citizen Mood; high Smog or shortages drag it down.
-          </div>
-          <div class="help-card">
-            <strong>💼 Wages, Workforce & Civic Costs</strong><br>
-            60% of your population is working-age. Employed workers earn <strong>$${wageRateHelp} per 100/mo</strong> in wages, unemployed citizens receive <strong>$15 per 100/mo</strong> in benefits, and general civic upkeep costs <strong>$60 per 1,000 pop/mo</strong>.
-          </div>
-          <div class="help-card">
-            <strong>🛡️ Air Defense, Fleet & Controls</strong><br>
-            • Attack planes trigger a faint air-raid siren on entry; <strong>Defense</strong> turrets fire missiles (<strong>$${shotCostHelp}/shot</strong>, <strong>${interceptHelp}%</strong> hit chance) for a <strong>+$75</strong> bounty.<br>
-            • <strong>PT Boats</strong> guard assigned Trawlers and sprint to intercept pirates; <strong>Trawlers</strong> rest over fish schools to haul.<br>
-            • Drag buildings to move them; click any boat to set a manual waypoint; press <strong>P</strong> to Pause or <strong>H</strong> for Help.
-          </div>
-        </div>
-      </div>
-    `;
+    if (window.UtopiaHelp && typeof window.UtopiaHelp.buildHtml === 'function') {
+      return window.UtopiaHelp.buildHtml({
+        settings,
+        SPECS,
+        JOB_COUNTS,
+        getInflatedCost,
+        getInflatedShotCost,
+        getInflationMult
+      });
+    }
+    return '<div class="help-section"><p>Help module (utopia_help.js) not loaded.</p></div>';
   }
 
   function openHelpModal() {
@@ -4019,7 +4491,7 @@ function canvasCoords(e) {
           'right:14px',
           'width:315px',
           'max-width:calc(100vw - 28px)',
-          'max-height:calc(100% - 95px)',
+          'max-height:calc(100% - 28px)',
           'overflow:auto',
           'z-index:25',
           `background:rgba(10, 26, 44, ${(window.__UTOPIA_GET_PANEL_ALPHA__ ? window.__UTOPIA_GET_PANEL_ALPHA__() : 0.40).toFixed(2)})`,
@@ -4045,7 +4517,7 @@ function canvasCoords(e) {
       const jobsCfg = Object.assign({
         house: 0, subdivision: 110, crop: 20, cow: 20, factory: 80,
         park: 10, school: 35, hospital: 45, police: 30, resort: 30,
-        trawler: 15, ptboat: 15
+        trawler: 15, ptboat: 15, defense: 20, reactor: 40, waterplant: 25
       }, cfg.jobs || {});
 
       if (cfg.jobs) {
@@ -4073,7 +4545,9 @@ function canvasCoords(e) {
         ['police', '🚓 Police', 'b', Number(ret.police) || 0, 0],
         ['trawler', '<svg width="18" height="14" viewBox="-14 -13 29 23" style="vertical-align:middle;margin-right:4px;" aria-hidden="true"><path d="M-2 -1 V-12 M-2 -10 L-12 -5 L-11 4" stroke="#cbd5e1" stroke-width="1.5" fill="none"/><rect x="-5" y="-6" width="3" height="6" fill="#f59e0b"/><rect x="-5" y="-6" width="3" height="1.8" fill="#1e293b"/><rect x="0" y="-6.5" width="7.5" height="7" fill="#f8fafc" stroke="#334155" stroke-width="1"/><rect x="3.2" y="-5" width="3.2" height="2.5" fill="#0ea5e9"/><polygon points="-12,0.5 13,-0.5 10,7.2 -10.5,7.2" fill="#b91c1c" stroke="#0f172a" stroke-width="1.1"/><polygon points="-12,0.5 13,-0.5 12,2.6 -11.4,2.6" fill="#1e293b"/></svg>Trawler', 'v', Number(ret.trawler) || 75, fTrawl],
         ['ptboat', '<svg width="20" height="14" viewBox="-16 -12 34 21" style="vertical-align:middle;margin-right:4px;" aria-hidden="true"><path d="M-1 -4 L-2.5 -11.5 M-4.5 -9.5 L0 -9.5" stroke="#cbd5e1" stroke-width="1.3" fill="none"/><rect x="-11.5" y="-3.5" width="4" height="3" fill="#334155"/><path d="M-10.5 -2.5 L-15 -4.5 M8 -1.2 L13.5 -3.2" stroke="#cbd5e1" stroke-width="1.2" fill="none"/><polygon points="-6,0 -4.5,-5.5 3.5,-5.5 6.5,0" fill="#64748b" stroke="#1e293b" stroke-width="1"/><rect x="1.5" y="-4.2" width="3.2" height="2" fill="#0f172a"/><polygon points="-14.5,0 16.5,-1 12.5,5.8 -13.5,5.8" fill="#475569" stroke="#0f172a" stroke-width="1.1"/><polygon points="-14,3.2 14.2,2.8 12.5,5.8 -13.5,5.8" fill="#1e293b"/><rect x="-7.5" y="0.2" width="7" height="1.9" fill="#94a3b8" stroke="#0f172a" stroke-width="0.7"/><rect x="1.5" y="0.2" width="6" height="1.9" fill="#94a3b8" stroke="#0f172a" stroke-width="0.7"/></svg>PT Boat', 'v', Number(ret.ptboat) || 0, 0],
-        ['defense', '<svg width="20" height="16" viewBox="-12 -12 24 24" style="vertical-align:middle;margin-right:4px;" aria-hidden="true"><circle cx="0" cy="4" r="7" fill="#334155" stroke="#0f172a" stroke-width="1.2"/><rect x="-5" y="0" width="10" height="5" rx="1" fill="#475569" stroke="#0f172a" stroke-width="1"/><line x1="-2" y1="0" x2="-5" y2="-9" stroke="#e2e8f0" stroke-width="2" stroke-linecap="round"/><line x1="2" y1="0" x2="5" y2="-9" stroke="#e2e8f0" stroke-width="2" stroke-linecap="round"/><circle cx="0" cy="-2" r="2.2" fill="#38bdf8"/></svg>Defense', 'b', Number(ret.defense) || 0, Number(cfg.foods?.defense) || 0]
+        ['defense', '<svg width="20" height="16" viewBox="-12 -12 24 24" style="vertical-align:middle;margin-right:4px;" aria-hidden="true"><circle cx="0" cy="4" r="7" fill="#334155" stroke="#0f172a" stroke-width="1.2"/><rect x="-5" y="0" width="10" height="5" rx="1" fill="#475569" stroke="#0f172a" stroke-width="1"/><line x1="-2" y1="0" x2="-5" y2="-9" stroke="#e2e8f0" stroke-width="2" stroke-linecap="round"/><line x1="2" y1="0" x2="5" y2="-9" stroke="#e2e8f0" stroke-width="2" stroke-linecap="round"/><circle cx="0" cy="-2" r="2.2" fill="#38bdf8"/></svg>Defense', 'b', Number(ret.defense) || 0, Number(cfg.foods?.defense) || 0],
+        ['reactor', '☢️ Reactor', 'b', Number(ret.reactor) || 0, 0],
+        ['waterplant', '💧 Water Plant', 'b', Number(ret.waterplant) || 0, 0]
       ];
 
       const buildings = Array.isArray(st.buildings) ? st.buildings : [];
@@ -4148,9 +4622,10 @@ function canvasCoords(e) {
     const unempPct = Math.max(0, (unempEst / popTotal) * 100).toFixed(1);
     const totalBenPct = Math.max(0, Number(childPct) + Number(seniorPct) + Number(unempPct)).toFixed(1);
 
-    const childPaidMo = Math.max(0, Math.round((childEst / 100) * 6));
-    const seniorPaidMo = Math.max(0, Math.round((seniorEst / 100) * 10));
-    const unempPaidMo = Math.max(0, Math.round((unempEst / 100) * (Number(cfg.unemploymentBenefitPer100) || 10)));
+    const inflRep = window.__UTOPIA_GET_INFLATION__ ? window.__UTOPIA_GET_INFLATION__() : 1.0;
+    const childPaidMo = Math.max(0, Math.round((childEst / 100) * 6 * inflRep));
+    const seniorPaidMo = Math.max(0, Math.round((seniorEst / 100) * 10 * inflRep));
+    const unempPaidMo = Math.max(0, Math.round((unempEst / 100) * (Number(cfg.unemploymentBenefitPer100) || 10) * inflRep));
     const totalPaidMo = Math.max(0, childPaidMo + seniorPaidMo + unempPaidMo);
 
     panel.innerHTML += `
@@ -4190,7 +4665,7 @@ function canvasCoords(e) {
 
     const factoriesCnt = (st.buildings || []).filter(b => b && b.type === 'factory').length;
     const expData = st._lastExports || {};
-    const prodProdMo = Number.isFinite(expData.prodProduced) ? expData.prodProduced : (factoriesCnt * 60);
+    const prodProdMo = Number.isFinite(expData.prodProduced) ? expData.prodProduced : (factoriesCnt * (Number(cfg?.products?.factory ?? 60)));
     const prodUseMo = Number.isFinite(expData.prodConsumed) ? expData.prodConsumed : Math.round((popTotal / 100) * 4);
     const prodExpMo = Number.isFinite(expData.prodQtyMo) ? expData.prodQtyMo : Math.max(0, prodProdMo - prodUseMo);
     const prodGoldMo = Number.isFinite(expData.prodGoldMo) ? expData.prodGoldMo : (prodExpMo * 2);
@@ -4235,9 +4710,11 @@ function canvasCoords(e) {
     const defCnt = (st.buildings || []).filter(b => b && b.type === 'defense').length;
     const defJobs = defCnt * (Number(jobsCfg.defense) || 20);
     const defProdUseMo = defCnt * Math.abs(Number(cfg.products?.defense ?? -5));
-    const defStats = st._defenseStats || { shots: 0, ammoSpent: 0, kills: 0, bounty: 0 };
-    const shotCostCfg = Math.max(0, Number(cfg.ballisticCostPerShot ?? 10));
-    const defNet = (Number(defStats.bounty) || 0) - (Number(defStats.ammoSpent) || 0);
+    const defStats = st._defenseStats || { shots: 0, ammoSpent: 0, kills: 0, bounty: 0, raidLosses: 0, raidLossCost: 0 };
+    const shotCostCfg = window.__UTOPIA_GET_SHOT_COST__ ? window.__UTOPIA_GET_SHOT_COST__() : Math.max(0, Number(cfg.ballisticCostPerShot ?? 10));
+    const raidLosses = Number(defStats.raidLosses) || 0;
+    const raidLossCost = Number(defStats.raidLossCost) || 0;
+    const defNet = (Number(defStats.bounty) || 0) - (Number(defStats.ammoSpent) || 0) - raidLossCost;
 
     panel.innerHTML += `
       <div style="margin-top:8px;padding-top:6px;border-top:1px solid rgba(148,163,184,0.3);">
@@ -4249,10 +4726,26 @@ function canvasCoords(e) {
           <div>Missiles Fired: <strong style="color:#f8fafc;">${(defStats.shots || 0).toLocaleString()}</strong></div>
           <div>Ammo Spent: <strong style="color:#fca5a5;">-$${(defStats.ammoSpent || 0).toLocaleString()}</strong></div>
           <div>Downed / Bounty: <strong style="color:#86efac;">${defStats.kills || 0} (+$${(defStats.bounty || 0).toLocaleString()})</strong></div>
+          <div>Raid Losses: <strong style="color:#fca5a5;">${raidLosses.toLocaleString()} item${raidLosses === 1 ? '' : 's'}</strong></div>
+          <div>Raid Damage: <strong style="color:#fca5a5;">-$${raidLossCost.toLocaleString()}</strong></div>
         </div>
         <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;padding:2px 2px 0;">
           <span style="color:#cbd5e1;">Net Combat Balance</span>
           <span style="color:${defNet >= 0 ? '#86efac' : '#fca5a5'};">${defNet >= 0 ? '+' : '-'}$${Math.abs(defNet).toLocaleString()}</span>
+        </div>
+      </div>`;
+
+    const pwrRep = st._power || { demand: 0, capacity: 150 };
+    const wtrRep = st._water || { demand: 0, capacity: 150 };
+    const wagesMo = Math.max(0, Number(st._wageCost) || 0);
+    panel.innerHTML += `
+      <div style="margin-top:8px;padding-top:6px;border-top:1px solid rgba(148,163,184,0.3);">
+        <div style="font-weight:700;font-size:11px;color:#86efac;margin-bottom:4px;">⚡ Utilities &amp; Payroll</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;background:rgba(15,23,42,0.4);padding:5px 7px;border-radius:6px;font-size:10px;color:#cbd5e1;">
+          <div>⚡ Power: <strong style="color:${pwrRep.demand > pwrRep.capacity ? '#fca5a5' : '#86efac'};">${pwrRep.demand}/${pwrRep.capacity} MW</strong></div>
+          <div>💧 Water: <strong style="color:${wtrRep.demand > wtrRep.capacity ? '#fca5a5' : '#86efac'};">${wtrRep.demand}/${wtrRep.capacity}</strong></div>
+          <div>👷 Wages/Mo: <strong style="color:#fca5a5;">-$${wagesMo.toLocaleString()}</strong></div>
+          <div>👷 Wages/Yr: <strong style="color:#fca5a5;">-$${(wagesMo * 12).toLocaleString()}</strong></div>
         </div>
       </div>`;
 

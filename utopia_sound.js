@@ -1,3 +1,18 @@
+function __utopiaMasterOut(c) {
+  if (!c || !c.destination) return c && c.destination;
+  const raw = (window.__UTOPIA_SETTINGS__ && typeof window.__UTOPIA_SETTINGS__.soundVolume === 'number')
+    ? window.__UTOPIA_SETTINGS__.soundVolume : 50;
+  const vol = Math.min(1, Math.max(0, raw / 100));
+  if (!c.__utopiaMasterGain) {
+    const g = c.createGain();
+    g.gain.value = vol;
+    g.connect(c.destination);
+    c.__utopiaMasterGain = g;
+  } else {
+    c.__utopiaMasterGain.gain.value = vol;
+  }
+  return c.__utopiaMasterGain;
+}
 
 (function() {
   window.__UTOPIA_AUDIO_UNLOCKED__ = false;
@@ -55,7 +70,7 @@
     gain.gain.exponentialRampToValueAtTime(0.0001, end);
 
     osc.connect(gain);
-    gain.connect(ac.destination);
+    gain.connect(__utopiaMasterOut(ac));
 
     osc.start(start);
     osc.stop(end + 0.02);

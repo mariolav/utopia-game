@@ -692,7 +692,10 @@ function updateFleetAndFish({ state, dt, safeBays, selectedBoat, isClearWater, a
   // stepTrawlerCargoAndPort disabled: trawlers now use the same smooth steerWaterStep as PT boats
     let hudDirty = false;
     const returns = (settings && settings.returns) || {};
-    const trawlerGold = Number(returns.trawler ?? 25);
+    const inflMult = (typeof window !== 'undefined' && typeof window.__UTOPIA_GET_INFLATION__ === 'function')
+      ? window.__UTOPIA_GET_INFLATION__()
+      : Math.max(1, Number(state.inflationIndex) || 1);
+    const trawlerGold = Math.round(Number(returns.trawler ?? 25) * inflMult);
     const ptBoatGold = Number(returns.ptboat ?? 100);
     const desiredFish = Math.max(3, state.boats.filter(b => b.type === 'trawler').length + 2);
     const pirateSpeed = Math.max(5, Number((settings && settings.pirateSpeed) ?? 28) || 28);
@@ -873,7 +876,7 @@ function updateFleetAndFish({ state, dt, safeBays, selectedBoat, isClearWater, a
               state.gold += trawlerGold;
               state._fishFoodMo = (state._fishFoodMo || 0) + fishFoodAmt;
               state._fishGoldMo = (state._fishGoldMo || 0) + trawlerGold;
-              addPopup(caught.x, caught.y - 14, `🕸️🐟 +${fishFoodAmt} Food, +$${trawlerGold}`);
+              addPopup(caught.x, caught.y - 14, `🕸️🐟 +${fishFoodAmt} Food, +$${trawlerGold.toLocaleString()}`);
               hudDirty = true;
             }
             v._haulingFishId = null;

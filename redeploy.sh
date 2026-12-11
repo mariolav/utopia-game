@@ -3,7 +3,7 @@ set -e
 
 cd /Volume1/public/docker/utopia
 
-for f in utopia_game.html utopia_terrain_sprites.js utopia_fleet_ai.js utopia_advisor_ui.js utopia_sound.js; do
+for f in utopia_game.html utopia_terrain_sprites.js utopia_fleet_ai.js utopia_advisor_ui.js utopia_sound.js utopia_help.js; do
   if [ ! -f "$f" ]; then
     echo "ERROR: $f not found in $(pwd)"
     exit 1
@@ -19,6 +19,7 @@ COPY utopia_game.html /usr/share/nginx/html/index.html
 COPY utopia_fleet_ai.js /usr/share/nginx/html/utopia_fleet_ai.js
 COPY utopia_advisor_ui.js /usr/share/nginx/html/utopia_advisor_ui.js
 COPY utopia_sound.js /usr/share/nginx/html/utopia_sound.js
+COPY utopia_help.js /usr/share/nginx/html/utopia_help.js
 COPY utopia_terrain_sprites.js /usr/share/nginx/html/utopia_terrain_sprites.js
 EXPOSE 80
 CMD ["nginx", "-g", "daemon off;"]

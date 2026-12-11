@@ -152,6 +152,7 @@
     const unemployed = typeof state._unemployed === 'number' ? state._unemployed : Math.max(0, laborForce - jobs);
     const benefitCost = typeof state._benefitCost === 'number' ? state._benefitCost : Math.round((unemployed / 100) * 15);
     const financeCost = typeof state._financeCost === 'number' ? state._financeCost : Math.round((state.pop / 1000) * 60);
+    const wageCost = typeof state._wageCost === 'number' ? state._wageCost : 0;
     const empPct = laborForce > 0 ? Math.round((Math.min(jobs, laborForce) / laborForce) * 100) : 100;
     const unempPct = Math.max(0, 100 - empPct);
 
@@ -161,21 +162,21 @@
         icon: '🚨',
         tone: '#fca5a5',
         title: `Danger: ${unempPct}% Unemployed (${unemployed.toLocaleString()} out of work)`,
-        detail: `${jobs.toLocaleString()} jobs for ${laborForce.toLocaleString()} working-age. Benefits: -$${benefitCost.toLocaleString()}/mo • Civic: -$${financeCost.toLocaleString()}/mo.`
+        detail: `${jobs.toLocaleString()} jobs for ${laborForce.toLocaleString()} working-age. Wages: -$${wageCost.toLocaleString()} • Ben: -$${benefitCost.toLocaleString()} • Civic: -$${financeCost.toLocaleString()}/mo.`
       };
     } else if (unempPct >= 25) {
       empCard = {
         icon: '⚠️',
         tone: '#fde047',
         title: `Unemployment ${unempPct}% (${unemployed.toLocaleString()} out of work)`,
-        detail: `${jobs.toLocaleString()} jobs for ${laborForce.toLocaleString()} working-age. Benefits: -$${benefitCost.toLocaleString()}/mo • Civic: -$${financeCost.toLocaleString()}/mo.`
+        detail: `${jobs.toLocaleString()} jobs for ${laborForce.toLocaleString()} working-age. Wages: -$${wageCost.toLocaleString()} • Ben: -$${benefitCost.toLocaleString()} • Civic: -$${financeCost.toLocaleString()}/mo.`
       };
     } else {
       empCard = {
         icon: '💼',
         tone: '#86efac',
         title: `Unemployment ${unempPct}% (${unemployed.toLocaleString()} out of work)`,
-        detail: `${jobs.toLocaleString()} jobs for ${laborForce.toLocaleString()} working-age. Benefits: -$${benefitCost.toLocaleString()}/mo • Civic: -$${financeCost.toLocaleString()}/mo.`
+        detail: `${jobs.toLocaleString()} jobs for ${laborForce.toLocaleString()} working-age. Wages: -$${wageCost.toLocaleString()} • Ben: -$${benefitCost.toLocaleString()} • Civic: -$${financeCost.toLocaleString()}/mo.`
       };
     }
 
@@ -212,7 +213,7 @@
     const factoriesCnt = Array.isArray(state.buildings)
       ? state.buildings.filter(b => b && b.type === 'factory').length
       : 0;
-    const prodMadeMo = factoriesCnt * 60;
+    const prodMadeMo = factoriesCnt * (Number(global.__UTOPIA_SETTINGS__?.products?.factory ?? 60));
     const prodNeedMo = Math.max(1, Math.round((popVal / 100) * 4));
     const expObj = state._lastExports || {};
     const estNeedMo = factoriesCnt > 0 ? Math.max(1, Math.round((popVal / 100) * 4)) : 0;
@@ -282,9 +283,68 @@
       };
     }
 
-    // Pin Workforce at top, and Food + Products + Smog at the bottom
+    // Power Grid card
+    const pwr = state._power || { capacity: 150, demand: 0, poweredDefenses: 0, totalDefenses: 0, poweredFactories: 0, totalFactories: 0, deficit: 0 };
+    const offlineDef = Math.max(0, (pwr.totalDefenses || 0) - (pwr.poweredDefenses || 0));
+    const offlineFac = Math.max(0, (pwr.totalFactories || 0) - (pwr.poweredFactories || 0));
+    let powerCard;
+    if (pwr.demand > pwr.capacity) {
+      const offParts = [];
+      if (offlineDef > 0) offParts.push(`${offlineDef} Defense`);
+      if (offlineFac > 0) offParts.push(`${offlineFac} Factory`);
+      const offText = offParts.length ? ` Offline: ${offParts.join(', ')}.` : '';
+      powerCard = {
+        icon: '⚡',
+        tone: '#fca5a5',
+        title: `Power Deficit (${pwr.demand}/${pwr.capacity} MW)`,
+        detail: `Short ${pwr.deficit} MW — Mood dropping sharply!${offText} Build a Nuclear Reactor.`
+      };
+    } else if (pwr.capacity > 0 && pwr.demand / pwr.capacity >= 0.85) {
+      powerCard = {
+        icon: '⚡',
+        tone: '#fde047',
+        title: `Power Tight (${pwr.demand}/${pwr.capacity} MW)`,
+        detail: `Grid near capacity (${pwr.capacity - pwr.demand} MW spare). Plan a Nuclear Reactor.`
+      };
+    } else {
+      powerCard = {
+        icon: '⚡',
+        tone: '#86efac',
+        title: `Power Grid Stable (${pwr.demand}/${pwr.capacity} MW)`,
+        detail: `All ${pwr.totalFactories} Factories & ${pwr.totalDefenses} Defense turrets powered.`
+      };
+    }
+
+    // Pin Workforce & Power at top, and Food + Products + Smog at the bottom
     const otherItems = items.slice(0, 3);
-    return [empCard, ...otherItems, foodCard, prodCard, smogCard];
+    const wtr = state._water || { capacity: 150, demand: 0, wateredFactories: 0, totalFactories: 0, deficit: 0 };
+    const dryFac = Math.max(0, (wtr.totalFactories || 0) - (wtr.wateredFactories || 0));
+    let waterCard;
+    if (wtr.demand > wtr.capacity) {
+      const dryTxt = dryFac > 0 ? ` ${dryFac} Factory offline.` : '';
+      waterCard = {
+        icon: '💧',
+        tone: '#fca5a5',
+        title: `Water Shortage (${wtr.demand}/${wtr.capacity})`,
+        detail: `Short ${wtr.deficit} — Mood dropping & growth paused!${dryTxt} Build a Water Plant.`
+      };
+    } else if (wtr.capacity > 0 && wtr.demand / wtr.capacity >= 0.85) {
+      waterCard = {
+        icon: '💧',
+        tone: '#fde047',
+        title: `Water Tight (${wtr.demand}/${wtr.capacity})`,
+        detail: `Supply near capacity (${wtr.capacity - wtr.demand} spare). Plan a Water Plant.`
+      };
+    } else {
+      waterCard = {
+        icon: '💧',
+        tone: '#86efac',
+        title: `Water Supply Stable (${wtr.demand}/${wtr.capacity})`,
+        detail: `Towns & all ${wtr.totalFactories} Factories supplied.`
+      };
+    }
+
+    return [empCard, powerCard, waterCard, ...otherItems, foodCard, prodCard, smogCard];
   }
 
   function ensurePanel(container) {
@@ -307,7 +367,9 @@
       'border:1px solid rgba(125, 211, 252, 0.22)',
       'box-shadow:0 6px 18px rgba(0, 0, 0, 0.22)',
       'color:#f8fafc',
-      'pointer-events:none',
+      'max-height:calc(100% - 28px)',
+      'overflow-y:auto',
+      'pointer-events:auto',
       'z-index:10',
       'font-family:system-ui,-apple-system,sans-serif'
     ].join(';');
@@ -323,7 +385,7 @@
     const items = buildCounsel(state);
 
     const rowsHtml = items.map(item => `
-      <div style="margin-top:8px;padding-top:7px;border-top:1px solid rgba(148,163,184,0.16);">
+      <div style="margin-top:6px;padding-top:5px;border-top:1px solid rgba(148,163,184,0.16);">
         <div style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:${item.tone};text-shadow:0 1px 3px rgba(0,0,0,0.85);">
           <span>${item.icon}</span>
           <span>${item.title}</span>
@@ -334,49 +396,52 @@
       </div>
     `).join('');
 
-    const raid = state._lastAirRaid || null;
-    const labels = {
-      house: 'House', subdivision: 'Town', crop: 'Crops', cow: 'Cows',
-      factory: 'Factory', park: 'Park', school: 'School', hospital: 'Hospital',
-      police: 'Police', resort: 'Resort', defense: 'Defense'
-    };
-    let raidHtml = '';
-    if (raid) {
-      const counts = raid.destroyedCounts || {};
-      const parts = Object.entries(counts)
-        .filter(([, n]) => Number(n) > 0)
-        .map(([k, n]) => `${n}× ${labels[k] || k}`);
-      const propText = parts.length
-        ? `${parts.join(', ')} ($${Math.round(Number(raid.destroyedCost) || 0).toLocaleString()})`
-        : 'None ($0)';
-      const mCost = Math.round(Number(raid.missileCost) || 0);
-      const shotYesNo = raid.shotDown ? 'Yes' : 'No';
-      const shotTone = raid.shotDown ? '#86efac' : '#fca5a5';
-      raidHtml = `
-        <div style="margin-top:9px;padding-top:8px;border-top:1px solid rgba(125,211,252,0.28);">
-          <div style="display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:800;letter-spacing:0.04em;color:#fde047;text-shadow:0 1px 3px rgba(0,0,0,0.85);">
-            <span>✈️ LAST AIR RAID</span>
-            <span style="font-size:10px;color:rgba(224,242,254,0.8);">${raid.turnLabel || ''}</span>
-          </div>
-          <div style="margin-top:4px;font-size:11px;line-height:1.35;color:rgba(248,250,252,0.94);text-shadow:0 1px 3px rgba(0,0,0,0.85);">
-            <strong>Destroyed:</strong> ${propText}
-          </div>
-          <div style="margin-top:4px;padding-top:4px;border-top:1px dashed rgba(148,163,184,0.22);display:flex;justify-content:space-between;font-size:11px;font-weight:700;text-shadow:0 1px 3px rgba(0,0,0,0.85);">
-            <span style="color:#fcd34d;">Missile Cost: $${mCost.toLocaleString()}</span>
-            <span style="color:${shotTone};">Shot Down: ${shotYesNo}</span>
-          </div>
+    const stLive = global.__UTOPIA_STATE__ || state || {};
+    const cfgLive = global.__UTOPIA_SETTINGS__ || {};
+    const defCnt = (stLive.buildings || []).filter(b => b && b.type === 'defense').length;
+    const defJobs = defCnt * (Number(cfgLive.jobs?.defense) || 20);
+    const defProdUseMo = defCnt * Math.abs(Number(cfgLive.products?.defense ?? -5));
+    const defStats = stLive._defenseStats || { shots: 0, ammoSpent: 0, kills: 0, bounty: 0, raidLosses: 0, raidLossCost: 0 };
+    const shotCostCfg = global.__UTOPIA_GET_SHOT_COST__
+      ? global.__UTOPIA_GET_SHOT_COST__()
+      : Math.max(0, Number(cfgLive.ballisticCostPerShot ?? 10));
+    const raidLosses = Number(defStats.raidLosses) || 0;
+    const raidLossCost = Number(defStats.raidLossCost) || 0;
+    const defNet = (Number(defStats.bounty) || 0) - (Number(defStats.ammoSpent) || 0) - raidLossCost;
+    const raidHtml = `
+      <div style="margin-top:9px;padding-top:8px;border-top:1px solid rgba(125,211,252,0.28);">
+        <div style="font-weight:700;font-size:11px;color:#38bdf8;margin-bottom:4px;text-shadow:0 1px 3px rgba(0,0,0,0.85);">🛡️ Defense Department</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;background:rgba(15,23,42,0.4);padding:5px 7px;border-radius:6px;margin-bottom:5px;font-size:10px;color:#cbd5e1;">
+          <div>Stations: <strong style="color:#f8fafc;">${defCnt}</strong> (${defJobs} jobs)</div>
+          <div>Prod Use: <strong style="color:#fca5a5;">-${defProdUseMo}/mo</strong></div>
+          <div>Cost / Shot: <strong style="color:#fde047;">$${shotCostCfg.toLocaleString()}</strong></div>
+          <div>Missiles Fired: <strong style="color:#f8fafc;">${(defStats.shots || 0).toLocaleString()}</strong></div>
+          <div>Ammo Spent: <strong style="color:#fca5a5;">-$${(defStats.ammoSpent || 0).toLocaleString()}</strong></div>
+          <div>Downed / Bounty: <strong style="color:#86efac;">${defStats.kills || 0} (+$${(defStats.bounty || 0).toLocaleString()})</strong></div>
+          <div>Raid Losses: <strong style="color:#fca5a5;">${raidLosses.toLocaleString()} item${raidLosses === 1 ? '' : 's'}</strong></div>
+          <div>Raid Damage: <strong style="color:#fca5a5;">-$${raidLossCost.toLocaleString()}</strong></div>
         </div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;padding:2px 2px 0;text-shadow:0 1px 3px rgba(0,0,0,0.85);">
+          <span style="color:#cbd5e1;">Net Combat Balance</span>
+          <span style="color:${defNet >= 0 ? '#86efac' : '#fca5a5'};">${defNet >= 0 ? '+' : '-'}$${Math.abs(defNet).toLocaleString()}</span>
+        </div>
+      </div>
+    `;
+
+    if (!panel.querySelector('#utopia-counsel-header')) {
+      panel.innerHTML = `
+        <div id="utopia-counsel-header" style="display:flex;align-items:center;justify-content:space-between;">
+          <span style="font-size:11px;font-weight:800;letter-spacing:0.06em;color:#7dd3fc;text-shadow:0 1px 3px rgba(0,0,0,0.85);">🧠 ISLAND COUNSEL</span>
+          <span style="font-size:10px;color:rgba(224,242,254,0.82);text-shadow:0 1px 2px rgba(0,0,0,0.85);">LIVE BRIEFING</span>
+        </div>
+        <div id="utopia-counsel-rows"></div>
+        <div id="utopia-counsel-raid"></div>
       `;
     }
-
-    panel.innerHTML = `
-      <div style="display:flex;align-items:center;justify-content:space-between;">
-        <span style="font-size:11px;font-weight:800;letter-spacing:0.06em;color:#7dd3fc;text-shadow:0 1px 3px rgba(0,0,0,0.85);">🧠 ISLAND COUNSEL</span>
-        <span style="font-size:10px;color:rgba(224,242,254,0.82);text-shadow:0 1px 2px rgba(0,0,0,0.85);">LIVE BRIEFING</span>
-      </div>
-      ${rowsHtml}
-      ${raidHtml}
-    `;
+    const rowsEl = panel.querySelector('#utopia-counsel-rows');
+    const raidEl = panel.querySelector('#utopia-counsel-raid');
+    if (rowsEl && rowsEl.innerHTML !== rowsHtml) rowsEl.innerHTML = rowsHtml;
+    if (raidEl && raidEl.innerHTML !== raidHtml) raidEl.innerHTML = raidHtml;
   }
 
   global.UtopiaAdvisorUI = Object.freeze({
