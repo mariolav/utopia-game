@@ -692,6 +692,52 @@
   }
 
   window.__UTOPIA_PLAY_EXPLOSION__ = playDramaticExplosion;
+
+  function playFaintAirSiren() {
+    if (!window.__UTOPIA_AUDIO_UNLOCKED__ || !window.UtopiaSound) return;
+    if (typeof window.UtopiaSound.isMuted === 'function' && window.UtopiaSound.isMuted()) return;
+    const nowMs = Date.now();
+    if (window.__UTOPIA_LAST_SIREN_TS__ && (nowMs - window.__UTOPIA_LAST_SIREN_TS__) < 4000) return;
+    window.__UTOPIA_LAST_SIREN_TS__ = nowMs;
+
+    const vol = getUtopiaVolume();
+    if (vol <= 0) return;
+
+    const ctx = window.UtopiaSound.ctx || window.UtopiaSound._ctx || window._utopiaAudioCtx || window._utopiaFallbackCtx;
+    if (!ctx || typeof ctx.createOscillator !== 'function') return;
+    if (ctx.state === 'suspended' && typeof ctx.resume === 'function') {
+      ctx.resume().catch(() => {});
+    }
+
+    const t0 = ctx.currentTime;
+    const dur = 1.9;
+
+    const osc = ctx.createOscillator();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(420, t0);
+    osc.frequency.linearRampToValueAtTime(640, t0 + 0.95);
+    osc.frequency.linearRampToValueAtTime(420, t0 + dur);
+
+    // Low-pass filter to make it sound distant and non-intrusive
+    const lpf = ctx.createBiquadFilter();
+    lpf.type = 'lowpass';
+    lpf.frequency.setValueAtTime(900, t0);
+
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.linearRampToValueAtTime(0.055 * vol, t0 + 0.35);
+    gain.gain.setValueAtTime(0.055 * vol, t0 + 1.25);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+
+    osc.connect(lpf);
+    lpf.connect(gain);
+    gain.connect(ctx.destination);
+
+    osc.start(t0);
+    osc.stop(t0 + dur + 0.03);
+  }
+
+  window.__UTOPIA_PLAY_AIR_SIREN__ = playFaintAirSiren;
 })();
 </script>
 <script>
@@ -1848,6 +1894,7 @@
     const targetBldg = { x: 520 + Math.random() * 240, y: 260 + Math.random() * 180 };
     const ang = Math.atan2(targetBldg.y - py, targetBldg.x - px);
     const spd = 62 + Math.random() * 14;
+    if (typeof window.__UTOPIA_PLAY_AIR_SIREN__ === 'function') window.__UTOPIA_PLAY_AIR_SIREN__();
     state.planes.push({
       id: 'pl-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
       isRebel: Boolean(isRebel),
