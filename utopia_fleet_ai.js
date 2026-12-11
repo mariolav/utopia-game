@@ -294,27 +294,44 @@ function stepTrawlerCargoAndPort(stateObj, dt, extraCtx) {
       }
     }
 
-    if (targetFish && bestFishDist > 14) {
+    if (typeof boat._catchPause !== 'number' || !Number.isFinite(boat._catchPause)) boat._catchPause = 0;
+    if (boat._catchPause > 0) {
+      boat._catchPause = Math.max(0, boat._catchPause - safeDt);
+      boat.vx = 0;
+      boat.vy = 0;
+      return;
+    }
+
+    if (targetFish && bestFishDist > 6) {
       const moved = tryMoveWater(targetFish.x, targetFish.y, 36, 20);
       if (!moved && boat._stuckTimer > 1.2) {
         boat._lastBlockedFishId = targetFish.id;
         boat._stuckTimer = 0;
       }
-    } else {
+    } else if (!targetFish) {
       const patrolX = boat.x + Math.cos(boat._heading) * 90;
       const patrolY = boat.y + Math.sin(boat._heading) * 90;
       tryMoveWater(patrolX, patrolY, 22, 22);
     }
 
-    if (targetFish && bestFishDist <= 38 && boat._fishCooldown <= 0) {
-      boat._fishCooldown = 0.85;
+    if (targetFish && bestFishDist <= 16 && boat._fishCooldown <= 0) {
+      boat._fishCooldown = 1.2;
+      boat._catchPause = 0.4;
       boat._stuckTimer = 0;
+      boat.vx = 0;
+      boat.vy = 0;
       stateObj.food = (Number(stateObj.food) || 0) + 15;
       stateObj.gold = (Number(stateObj.gold) || 0) + 20;
       stateObj._fishFoodMo = (stateObj._fishFoodMo || 0) + 15;
       stateObj._fishGoldMo = (stateObj._fishGoldMo || 0) + 20;
+      // Scatter the fish school away from the trawler on contact
+      const fleeAngle = Math.atan2(targetFish.y - boat.y, targetFish.x - boat.x) + (Math.random() - 0.5) * 0.7;
+      targetFish._swimAngle = fleeAngle;
+      targetFish._swimTimer = 1.2;
       if (typeof addPopup === 'function') {
-        addPopup(boat.x, boat.y - 12, '🐟 +15 Food • +$20');
+        const cx = (boat.x + targetFish.x) * 0.5;
+        const cy = (boat.y + targetFish.y) * 0.5;
+        addPopup(cx, cy - 14, '🕸️🐟 Catch! +15 Food • +$20');
       }
     }
   });
