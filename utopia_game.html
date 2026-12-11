@@ -1925,8 +1925,19 @@
     const ang = Math.atan2(targetBldg.y - py, targetBldg.x - px);
     const spd = 62 + Math.random() * 14;
     if (typeof window.__UTOPIA_PLAY_AIR_SIREN__ === 'function') window.__UTOPIA_PLAY_AIR_SIREN__();
+    const raidId = 'raid-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5);
+    state._lastAirRaid = {
+      id: raidId,
+      turnLabel: formatYearMonth(state.year, state.turn),
+      destroyedCounts: {},
+      destroyedCost: 0,
+      missileCost: 0,
+      shotsFired: 0,
+      shotDown: false
+    };
     state.planes.push({
       id: 'pl-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+      raidId,
       isRebel: Boolean(isRebel),
       x: px, y: py,
       vx: Math.cos(ang) * spd,
@@ -1976,6 +1987,10 @@
             if (ammoCost > 0) {
               state.gold -= ammoCost;
               state._defenseStats.ammoSpent += ammoCost;
+              if (state._lastAirRaid) {
+                state._lastAirRaid.missileCost = (Number(state._lastAirRaid.missileCost) || 0) + ammoCost;
+                state._lastAirRaid.shotsFired = (Number(state._lastAirRaid.shotsFired) || 0) + 1;
+              }
               dirty = true;
             }
             d._reload = 0.65;
@@ -2002,6 +2017,23 @@
         const targetIdx = state.buildings.findIndex(b => b && b.type !== 'defense' && Math.hypot(b.x - pl.x, b.y - pl.y) < 34);
         if (targetIdx !== -1) {
           const bHit = state.buildings[targetIdx];
+          if (bHit && bHit.type) {
+            if (!state._lastAirRaid) {
+              state._lastAirRaid = {
+                turnLabel: formatYearMonth(state.year, state.turn),
+                destroyedCounts: {},
+                destroyedCost: 0,
+                missileCost: 0,
+                shotsFired: 0,
+                shotDown: false
+              };
+            }
+            const rObj = state._lastAirRaid;
+            rObj.destroyedCounts = rObj.destroyedCounts || {};
+            rObj.destroyedCounts[bHit.type] = (rObj.destroyedCounts[bHit.type] || 0) + 1;
+            const unitVal = Math.max(0, Number(bHit.purchaseCost ?? settings.costs?.[bHit.type] ?? SPECS[bHit.type]?.cost ?? 0));
+            rObj.destroyedCost = (Number(rObj.destroyedCost) || 0) + unitVal;
+          }
           state.buildings.splice(targetIdx, 1);
           pl.fireCooldown = 2.5;
           addPopup(bHit.x, bHit.y - 18, `✈️💥 ${SPECS[bHit.type]?.label || 'Building'} bombed!`);
@@ -2057,6 +2089,9 @@
           if (!state._defenseStats) state._defenseStats = { shots: 0, ammoSpent: 0, kills: 0, bounty: 0 };
           state._defenseStats.kills += 1;
           state._defenseStats.bounty += bounty;
+          if (state._lastAirRaid) {
+            state._lastAirRaid.shotDown = true;
+          }
           addPopup(s.x, s.y - 16, `💥 Plane Shot Down! +$${bounty}`);
           if (typeof window.__UTOPIA_PLAY_EXPLOSION__ === 'function') window.__UTOPIA_PLAY_EXPLOSION__();
           else sfx('sunkPirate');

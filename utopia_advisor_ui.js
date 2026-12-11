@@ -334,12 +334,48 @@
       </div>
     `).join('');
 
+    const raid = state._lastAirRaid || null;
+    const labels = {
+      house: 'House', subdivision: 'Town', crop: 'Crops', cow: 'Cows',
+      factory: 'Factory', park: 'Park', school: 'School', hospital: 'Hospital',
+      police: 'Police', resort: 'Resort', defense: 'Defense'
+    };
+    let raidHtml = '';
+    if (raid) {
+      const counts = raid.destroyedCounts || {};
+      const parts = Object.entries(counts)
+        .filter(([, n]) => Number(n) > 0)
+        .map(([k, n]) => `${n}× ${labels[k] || k}`);
+      const propText = parts.length
+        ? `${parts.join(', ')} ($${Math.round(Number(raid.destroyedCost) || 0).toLocaleString()})`
+        : 'None ($0)';
+      const mCost = Math.round(Number(raid.missileCost) || 0);
+      const shotYesNo = raid.shotDown ? 'Yes' : 'No';
+      const shotTone = raid.shotDown ? '#86efac' : '#fca5a5';
+      raidHtml = `
+        <div style="margin-top:9px;padding-top:8px;border-top:1px solid rgba(125,211,252,0.28);">
+          <div style="display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:800;letter-spacing:0.04em;color:#fde047;text-shadow:0 1px 3px rgba(0,0,0,0.85);">
+            <span>✈️ LAST AIR RAID</span>
+            <span style="font-size:10px;color:rgba(224,242,254,0.8);">${raid.turnLabel || ''}</span>
+          </div>
+          <div style="margin-top:4px;font-size:11px;line-height:1.35;color:rgba(248,250,252,0.94);text-shadow:0 1px 3px rgba(0,0,0,0.85);">
+            <strong>Destroyed:</strong> ${propText}
+          </div>
+          <div style="margin-top:4px;padding-top:4px;border-top:1px dashed rgba(148,163,184,0.22);display:flex;justify-content:space-between;font-size:11px;font-weight:700;text-shadow:0 1px 3px rgba(0,0,0,0.85);">
+            <span style="color:#fcd34d;">Missile Cost: $${mCost.toLocaleString()}</span>
+            <span style="color:${shotTone};">Shot Down: ${shotYesNo}</span>
+          </div>
+        </div>
+      `;
+    }
+
     panel.innerHTML = `
       <div style="display:flex;align-items:center;justify-content:space-between;">
         <span style="font-size:11px;font-weight:800;letter-spacing:0.06em;color:#7dd3fc;text-shadow:0 1px 3px rgba(0,0,0,0.85);">🧠 ISLAND COUNSEL</span>
         <span style="font-size:10px;color:rgba(224,242,254,0.82);text-shadow:0 1px 2px rgba(0,0,0,0.85);">LIVE BRIEFING</span>
       </div>
       ${rowsHtml}
+      ${raidHtml}
     `;
   }
 
