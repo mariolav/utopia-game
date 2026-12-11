@@ -856,24 +856,45 @@ function updateFleetAndFish({ state, dt, safeBays, selectedBoat, isClearWater, a
           v.tx = v.x;
           v.ty = v.y;
         }
-        if (Math.hypot((v.tx ?? v.x) - v.x, (v.ty ?? v.y) - v.y) > 4) {
-          steerWaterStep(v, v.tx, v.ty, trawlerSpeed, dt, isClearWater);
-        }
-        if (v.catchCooldown === 0) {
-          const fIdx = state.fish.findIndex(f => Math.hypot(f.x - v.x, f.y - v.y) < 42);
-          if (fIdx !== -1) {
-            const caught = state.fish[fIdx];
-            state.fish.splice(fIdx, 1);
-            const fishFoodAmt = Number.isFinite(Number(settings && settings.foods && settings.foods.trawler)) && Number(settings.foods.trawler) > 0 ? Number(settings.foods.trawler) : 40;
-            state.food += fishFoodAmt;
-            state.gold += trawlerGold;
-            state._fishFoodMo = (state._fishFoodMo || 0) + fishFoodAmt;
-            state._fishGoldMo = (state._fishGoldMo || 0) + trawlerGold;
-            v.catchCooldown = 0.35;
+        if (v._haulTimer > 0) {
+          v._haulTimer = Math.max(0, v._haulTimer - dt);
+          const haulingIdx = state.fish.findIndex(f => f && f.id === v._haulingFishId);
+          if (haulingIdx !== -1) {
+            const hf = state.fish[haulingIdx];
+            // Keep the school visibly netted right under the trawler during the haul
+            hf.x += (v.x - hf.x) * Math.min(1, 6 * dt);
+            hf.y += (v.y - hf.y) * Math.min(1, 6 * dt);
+            hf.vx *= 0.85;
+            hf.vy *= 0.85;
+          }
+          if (v._haulTimer <= 0) {
+            const doneIdx = state.fish.findIndex(f => f && f.id === v._haulingFishId);
+            if (doneIdx !== -1) {
+              const caught = state.fish[doneIdx];
+              state.fish.splice(doneIdx, 1);
+              const fishFoodAmt = Number.isFinite(Number(settings && settings.foods && settings.foods.trawler)) && Number(settings.foods.trawler) > 0 ? Number(settings.foods.trawler) : 40;
+              state.food += fishFoodAmt;
+              state.gold += trawlerGold;
+              state._fishFoodMo = (state._fishFoodMo || 0) + fishFoodAmt;
+              state._fishGoldMo = (state._fishGoldMo || 0) + trawlerGold;
+              addPopup(caught.x, caught.y - 14, `🕸️🐟 +${fishFoodAmt} Food, +$${trawlerGold}`);
+              hudDirty = true;
+            }
+            v._haulingFishId = null;
+            v.catchCooldown = 0.8;
             v.manualOrder = false;
             v.deflectTimer = 0;
-            addPopup(caught.x, caught.y - 12, `🐟 +${fishFoodAmt} Food, +$${trawlerGold}`);
-            hudDirty = true;
+          }
+        } else {
+          if (Math.hypot((v.tx ?? v.x) - v.x, (v.ty ?? v.y) - v.y) > 4) {
+            steerWaterStep(v, v.tx, v.ty, trawlerSpeed, dt, isClearWater);
+          }
+          if (v.catchCooldown === 0) {
+            const fIdx = state.fish.findIndex(f => Math.hypot(f.x - v.x, f.y - v.y) < 14);
+            if (fIdx !== -1) {
+              v._haulingFishId = state.fish[fIdx].id;
+              v._haulTimer = 0.75;
+            }
           }
         }
       } else {
