@@ -518,6 +518,7 @@
       <label class="field-row">Max Active Attack Planes<input type="number" id="set-max-planes" min="1" max="12" step="1" /></label>
       <label class="field-row">Rebel Mood Threshold (%)<input type="number" id="set-rebel-mood" min="0" max="100" step="5" /></label>
       <label class="field-row">Sound Volume (<span id="set-sound-volume-val">50</span>%)<input type="range" id="set-sound-volume" min="0" max="100" step="5" oninput="document.getElementById('set-sound-volume-val').textContent=this.value" /></label>
+      <label class="field-row">Popup Transparency (<span id="set-panel-trans-val">60</span>%)<input type="range" id="set-panel-trans" min="0" max="90" step="5" oninput="document.getElementById('set-panel-trans-val').textContent=this.value;if(window.__UTOPIA_APPLY_PANEL_ALPHA__)window.__UTOPIA_APPLY_PANEL_ALPHA__(this.value);" /></label>
     </div>
 
     <div class="modal-footer">
@@ -761,6 +762,7 @@
 
   const DEFAULT_SETTINGS = {
     soundVolume: 50,
+    panelTransparency: 60,
     maxAttackPlanes: 4,
     rebelMoodThreshold: 60,
     badgesEnabled: true,
@@ -966,6 +968,7 @@
     });
     settings.autoTurnSec = Math.min(300, Math.max(3, Number(settings.autoTurnSec) || 15));
     updateAutoTurnButton();
+    applyPanelTransparency();
   }
 
   const islandPts = [
@@ -3595,6 +3598,10 @@ function canvasCoords(e) {
     const volValEl = document.getElementById('set-sound-volume-val');
     if (volEl) volEl.value = settings.soundVolume ?? 50;
     if (volValEl) volValEl.textContent = String(settings.soundVolume ?? 50);
+    const ptEl = document.getElementById('set-panel-trans');
+    const ptValEl = document.getElementById('set-panel-trans-val');
+    if (ptEl) ptEl.value = settings.panelTransparency ?? 60;
+    if (ptValEl) ptValEl.textContent = String(settings.panelTransparency ?? 60);
   }
 
   function refreshSubdivisionModalInputs() {
@@ -3625,6 +3632,7 @@ function canvasCoords(e) {
 
   document.getElementById('btn-close-settings').addEventListener('click', () => {
     modal.classList.remove('open');
+    applyPanelTransparency();
     sfx('select');
   });
 
@@ -3733,6 +3741,7 @@ function canvasCoords(e) {
     if (document.getElementById('set-max-planes')) settings.maxAttackPlanes = Math.min(12, Math.max(1, Math.round(Number(document.getElementById('set-max-planes').value) || 4)));
     if (document.getElementById('set-rebel-mood')) settings.rebelMoodThreshold = Math.min(100, Math.max(0, Number(document.getElementById('set-rebel-mood').value) ?? 60));
     if (document.getElementById('set-sound-volume')) settings.soundVolume = Math.min(100, Math.max(0, Number(document.getElementById('set-sound-volume').value) ?? 50));
+    if (document.getElementById('set-panel-trans')) settings.panelTransparency = Math.min(90, Math.max(0, Number(document.getElementById('set-panel-trans').value) ?? 60));
     window.__UTOPIA_SETTINGS__ = settings;
     turnElapsed = 0;
 
@@ -3994,7 +4003,7 @@ function canvasCoords(e) {
           'max-height:calc(100% - 95px)',
           'overflow:auto',
           'z-index:25',
-          'background:rgba(10, 26, 44, 0.42)',
+          `background:rgba(10, 26, 44, ${(window.__UTOPIA_GET_PANEL_ALPHA__ ? window.__UTOPIA_GET_PANEL_ALPHA__() : 0.40).toFixed(2)})`,
           'backdrop-filter:blur(4px)',
           '-webkit-backdrop-filter:blur(4px)',
           'border:1px solid rgba(125, 211, 252, 0.28)',

@@ -301,7 +301,7 @@
       'max-width:calc(100vw - 28px)',
       'padding:11px 13px',
       'border-radius:10px',
-      'background:rgba(10, 26, 44, 0.34)',
+      `background:rgba(10, 26, 44, ${(global.__UTOPIA_GET_PANEL_ALPHA__ ? global.__UTOPIA_GET_PANEL_ALPHA__() : 0.40).toFixed(2)})`,
       'backdrop-filter:blur(3px)',
       '-webkit-backdrop-filter:blur(3px)',
       'border:1px solid rgba(125, 211, 252, 0.22)',
