@@ -497,6 +497,7 @@
     <div class="settings-grid">
       <label class="field-row">Auto-Turn Interval (sec)<input type="number" id="set-autoturn-sec" min="3" max="300" step="1" /></label>
       <label class="field-row">Unemployment Benefit / 100 ($)<input type="number" id="set-unemp-benefit" min="0" step="5" /></label>
+      <label class="field-row">Wages / 100 Employed ($)<input type="number" id="set-wages-per-100" min="0" step="2" /></label>
       <label class="field-row">Crop Food / Turn<input type="number" id="set-food-crop" min="0" step="10" /></label>
       <label class="field-row">Rain Chance / Turn (%)<input type="number" id="set-rain-chance" min="0" max="100" step="5" /></label>
       <label class="field-row">Storm Chance / Turn (%)<input type="number" id="set-storm-chance" min="0" max="100" step="5" /></label>
@@ -840,6 +841,7 @@
     autoTurnEnabled: true,
     autoTurnSec: 120,
     unemploymentBenefitPer100: 15,
+    wagesPer100Employed: 12,
     jobs: {
       house: 0,
       subdivision: 25,
@@ -2312,23 +2314,32 @@
     const financeCost = getPopFinanceCost(state.pop);
     const labor = updateMoodFromJobs();
     sanitizeEconomyNumbers();
+    const wageRatePer100 = Math.max(0, Number(settings.wagesPer100Employed ?? 12));
+    const rawWageCost = Math.round(((Number(labor.employed) || 0) / 100) * wageRatePer100);
+    if ((Number(labor.employmentRate) || 0) >= 0.70 && rawWageCost > 0) {
+      state.mood = Math.min(100, (Number(state.mood) || 0) + 1);
+    }
     const safeBuildingGold = Number.isFinite(Number(buildingGold)) ? Number(buildingGold) : 0;
     const safeFinance = Number.isFinite(Number(financeCost)) ? Number(financeCost) : 0;
     const safeBenefit = Number.isFinite(Number(labor.benefitCost)) ? Number(labor.benefitCost) : 0;
+    const safeWages = Number.isFinite(Number(rawWageCost)) ? Number(rawWageCost) : 0;
     const availableFunds = Math.max(0, state.gold + 100 + safeBuildingGold);
     const maxSupport = Math.round(availableFunds * ((settings.supportCapPct ?? 25) / 100));
-    const fullSupport = safeFinance + safeBenefit;
+    const fullSupport = safeFinance + safeBenefit + safeWages;
     let paidFinance = safeFinance;
     let paidBenefit = safeBenefit;
+    let paidWages = safeWages;
     if (fullSupport > maxSupport) {
       const ratio = fullSupport > 0 ? (maxSupport / fullSupport) : 0;
       paidFinance = Math.round(safeFinance * ratio);
       paidBenefit = Math.round(safeBenefit * ratio);
+      paidWages = Math.round(safeWages * ratio);
       state.mood = Math.max(0, state.mood - 3);
     }
     state._financeCost = paidFinance;
     state._benefitCost = paidBenefit;
-    const netGold = 100 + safeBuildingGold - paidFinance - paidBenefit;
+    state._wageCost = paidWages;
+    const netGold = 100 + safeBuildingGold - paidFinance - paidBenefit - paidWages;
     state.gold += netGold;
 
     const moodsCfg = (settings && settings.moods) || {};
@@ -3471,6 +3482,7 @@ function canvasCoords(e) {
     });
     document.getElementById('set-autoturn-sec').value = settings.autoTurnSec;
     document.getElementById('set-unemp-benefit').value = settings.unemploymentBenefitPer100 ?? 15;
+    if (document.getElementById('set-wages-per-100')) document.getElementById('set-wages-per-100').value = settings.wagesPer100Employed ?? 12;
     ['house','factory','hospital','school','police','crop','cow','subdivision','park','trawler','ptboat','resort','defense'].forEach(k => {
       const el = document.getElementById('set-jobs-' + k);
       if (el) el.value = (settings.jobs && typeof settings.jobs[k] === 'number') ? settings.jobs[k] : (JOB_COUNTS[k] || 0);
@@ -3606,6 +3618,7 @@ function canvasCoords(e) {
     });
     settings.autoTurnSec = Math.min(300, Math.max(3, Number(document.getElementById('set-autoturn-sec').value) || 15));
     settings.unemploymentBenefitPer100 = Math.max(0, Number(document.getElementById('set-unemp-benefit').value) ?? 15);
+    if (document.getElementById('set-wages-per-100')) settings.wagesPer100Employed = Math.max(0, Number(document.getElementById('set-wages-per-100').value) ?? 12);
     settings.jobs = settings.jobs || {};
     ['house','factory','hospital','school','police','crop','cow','subdivision','park','trawler','ptboat','resort','defense'].forEach(k => {
       const el = document.getElementById('set-jobs-' + k);
