@@ -858,14 +858,10 @@ function updateFleetAndFish({ state, dt, safeBays, selectedBoat, isClearWater, a
         }
         if (v._haulTimer > 0) {
           v._haulTimer = Math.max(0, v._haulTimer - dt);
-          const haulingIdx = state.fish.findIndex(f => f && f.id === v._haulingFishId);
-          if (haulingIdx !== -1) {
-            const hf = state.fish[haulingIdx];
-            // Keep the school visibly netted right under the trawler during the haul
-            hf.x += (v.x - hf.x) * Math.min(1, 6 * dt);
-            hf.y += (v.y - hf.y) * Math.min(1, 6 * dt);
-            hf.vx *= 0.85;
-            hf.vy *= 0.85;
+          const haulingSchool = state.fish.find(f => f && f.id === v._haulingFishId);
+          // Rest right over the school while consuming/hauling without pulling the fish
+          if (haulingSchool) {
+            steerWaterStep(v, haulingSchool.x, haulingSchool.y, Math.min(trawlerSpeed * 0.45, 18), dt, isClearWater);
           }
           if (v._haulTimer <= 0) {
             const doneIdx = state.fish.findIndex(f => f && f.id === v._haulingFishId);
