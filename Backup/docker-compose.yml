@@ -1,0 +1,7 @@
+services:
+  utopia-game:
+    build: .
+    container_name: utopia-island-sovereignty
+    ports:
+      - "8187:80"
+    restart: unless-stopped

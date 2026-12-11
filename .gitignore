@@ -1,0 +1,7 @@
+*.db
+*.sqlite
+*.sqlite3
+*.log
+*.bak
+.DS_Store
+__pycache__/

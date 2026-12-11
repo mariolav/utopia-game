@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Utopia — Annual Production & Workforce Report</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0b192c;
+      color: #e2e8f0;
+    }
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+    }
+    h1 {
+      margin: 0;
+      font-size: 22px;
+      color: #f8fafc;
+    }
+    .sub {
+      color: #94a3b8;
+      font-size: 13px;
+      margin-top: 4px;
+    }
+    .actions {
+      display: flex;
+      gap: 8px;
+    }
+    button {
+      background: #1d4ed8;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: #1e293b;
+      border: 1px solid #475569;
+    }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .card {
+      background: #11223a;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 8px;
+      padding: 14px;
+    }
+    .card .k {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #94a3b8;
+    }
+    .card .v {
+      font-size: 22px;
+      font-weight: 700;
+      margin-top: 4px;
+      color: #f8fafc;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #11223a;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+      font-size: 13px;
+    }
+    th {
+      background: #162b49;
+      color: #93c5fd;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    td.num, th.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    tfoot td {
+      font-weight: 700;
+      background: #162b49;
+      color: #fde047;
+    }
+    @media print {
+      body { background: #fff; color: #0f172a; padding: 0; }
+      .actions { display: none; }
+      .card, table, th, td { background: #fff !important; color: #0f172a !important; border-color: #cbd5e1 !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>📊 Utopia — Annual Summary Report</h1>
+        <div class="sub" id="meta-line">Loading live island data...</div>
+      </div>
+      <div class="actions">
+        <button class="secondary" onclick="window.location.reload()">🔄 Refresh</button>
+        <button onclick="window.print()">🖨️ Print / Save PDF</button>
+        <button class="secondary" onclick="window.close()">✖ Close</button>
+      </div>
+    </div>
+
+    <div class="cards" id="summary-cards"></div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Item / Facility</th>
+          <th class="num">Count</th>
+          <th class="num">Jobs / Item</th>
+          <th class="num">Total Employees</th>
+          <th class="num">Annual Gold Output</th>
+          <th class="num">Annual Food Output</th>
+        </tr>
+      </thead>
+      <tbody id="report-rows"></tbody>
+      <tfoot id="report-foot"></tfoot>
+    </table>
+  </div>
+
+  <script>
+    (function () {
+      let payload = null;
+      if (window.opener && window.opener.__UTOPIA_REPORT_DATA__) {
+        payload = window.opener.__UTOPIA_REPORT_DATA__;
+      }
+      if (!payload) {
+        try {
+          const raw = localStorage.getItem('utopia_save_v1');
+          if (raw) payload = JSON.parse(raw);
+        } catch (e) {}
+      }
+
+      const st = (payload && payload.state) ? payload.state : { year: 1, turn: 1, pop: 0, gold: 0, food: 0, mood: 75, buildings: [], boats: [] };
+      const cfg = (payload && payload.settings) ? payload.settings : {};
+      const ret = cfg.returns || {};
+      const jobsMap = Object.assign({
+        house: 0, subdivision: 25, crop: 20, cow: 20, factory: 80,
+        park: 10, school: 35, hospital: 45, police: 30, port: 30,
+        trawler: 15, ptboat: 15
+      }, cfg.jobs || {});
+
+      const foodCropMo = typeof cfg.foodCrop === 'number' ? cfg.foodCrop : 120;
+      const foodCowMo = typeof cfg.foodCow === 'number' ? cfg.foodCow : 95;
+      const foodTrawlerMo = typeof cfg.foodTrawler === 'number' ? cfg.foodTrawler : 140;
+
+      const itemsMeta = [
+        { key: 'house', label: '🏠 House', kind: 'b', goldMo: ret.house || 0, foodMo: 0 },
+        { key: 'subdivision', label: '🏙️ Subdivision', kind: 'b', goldMo: ret.subdivision || 0, foodMo: 0 },
+        { key: 'crop', label: '🌾 Crops', kind: 'b', goldMo: ret.crop || 0, foodMo: foodCropMo },
+        { key: 'cow', label: '🐄 Cows', kind: 'b', goldMo: ret.cow || 0, foodMo: foodCowMo },
+        { key: 'factory', label: '🏭 Factory', kind: 'b', goldMo: ret.factory || 220, foodMo: 0 },
+        { key: 'port', label: '⚓ Coastal Port', kind: 'b', goldMo: ret.port || 160, foodMo: 0 },
+        { key: 'park', label: '🌳 Park', kind: 'b', goldMo: ret.park || 0, foodMo: 0 },
+        { key: 'school', label: '🏫 School', kind: 'b', goldMo: ret.school || 0, foodMo: 0 },
+        { key: 'hospital', label: '🏥 Hospital', kind: 'b', goldMo: ret.hospital || 0, foodMo: 0 },
+        { key: 'police', label: '🚓 Police Station', kind: 'b', goldMo: ret.police || 0, foodMo: 0 },
+        { key: 'trawler', label: '⛵ Trawler', kind: 'v', goldMo: ret.trawler || 75, foodMo: foodTrawlerMo },
+        { key: 'ptboat', label: '🚢 PT Boat', kind: 'v', goldMo: ret.ptboat || 0, foodMo: 0 }
+      ];
+
+      const buildings = Array.isArray(st.buildings) ? st.buildings : [];
+      const boats = Array.isArray(st.boats) ? st.boats : [];
+
+      let totalItems = 0;
+      let totalEmployees = 0;
+      let annualGold = 0;
+      let annualFood = 0;
+
+      const tbody = document.getElementById('report-rows');
+      tbody.innerHTML = '';
+
+      itemsMeta.forEach(m => {
+        const count = m.kind === 'b'
+          ? buildings.filter(x => x.type === m.key).length
+          : boats.filter(x => x.type === m.key).length;
+        const perJob = jobsMap[m.key] || 0;
+        const emp = count * perJob;
+        const yrGold = count * m.goldMo * 12;
+        const yrFood = count * m.foodMo * 12;
+
+        totalItems += count;
+        totalEmployees += emp;
+        annualGold += yrGold;
+        annualFood += yrFood;
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${m.label}</td>
+          <td class="num">${count.toLocaleString()}</td>
+          <td class="num">${perJob.toLocaleString()}</td>
+          <td class="num">${emp.toLocaleString()}</td>
+          <td class="num">+$${yrGold.toLocaleString()}/yr</td>
+          <td class="num">+${yrFood.toLocaleString()}/yr</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById('report-foot').innerHTML = `
+        <tr>
+          <td>Total Annualized Output & Workforce</td>
+          <td class="num">${totalItems.toLocaleString()}</td>
+          <td class="num">—</td>
+          <td class="num">${totalEmployees.toLocaleString()}</td>
+          <td class="num">+$${annualGold.toLocaleString()}/yr</td>
+          <td class="num">+${annualFood.toLocaleString()}/yr</td>
+        </tr>
+      `;
+
+      const laborForce = Math.round((st.pop || 0) * 0.60);
+      const unemployed = Math.max(0, laborForce - totalEmployees);
+
+      document.getElementById('summary-cards').innerHTML = `
+        <div class="card"><div class="k">Total Items Built</div><div class="v">${totalItems.toLocaleString()}</div></div>
+        <div class="card"><div class="k">Total Employees</div><div class="v">${totalEmployees.toLocaleString()}</div></div>
+        <div class="card"><div class="k">Est. Annual Gold</div><div class="v">+$${annualGold.toLocaleString()}</div></div>
+        <div class="card"><div class="k">Est. Annual Food</div><div class="v">+${annualFood.toLocaleString()}</div></div>
+        <div class="card"><div class="k">Working-Age / Unemp.</div><div class="v">${laborForce.toLocaleString()} / ${unemployed.toLocaleString()}</div></div>
+      `;
+
+      document.getElementById('meta-line').textContent =
+        `Year ${st.year || 1}, Month ${st.turn || 1} • Population: ${(st.pop || 0).toLocaleString()} • Treasury: $${(st.gold || 0).toLocaleString()} • Food Stock: ${(st.food || 0).toLocaleString()}`;
+    })();
+  </script>
+</body>
+</html>

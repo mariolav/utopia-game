@@ -1,0 +1,2210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Utopia — Island Strategy Simulation</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #071b2c;
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    #layout {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+    }
+    #top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 6px 14px;
+      background: #0f243a;
+      border-bottom: 2px solid #1e3f66;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .brand-title {
+      font-size: 15px;
+      letter-spacing: 0.04em;
+      color: #7dd3fc;
+      white-space: nowrap;
+    }
+    .hud-center {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+    .stat-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1.15;
+    }
+    .stat-label {
+      font-size: 9px;
+      letter-spacing: 0.06em;
+      color: #93c5fd;
+      text-transform: uppercase;
+    }
+    .stat-val {
+      font-size: 13px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+    .hud-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    button {
+      background: #1b3654;
+      color: #f8fafc;
+      border: 1.5px solid #3b6998;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:hover { background: #264b75; }
+    button.active {
+      border-color: #facc15;
+      background: #1e4620;
+    }
+    #stage {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      min-height: 240px;
+    }
+    #utopia-item-info {
+      display: none;
+      position: absolute;
+      bottom: 14px;
+      right: 14px;
+      width: 300px;
+      max-width: calc(100vw - 28px);
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(10, 26, 44, 0.42);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+      border: 1px solid rgba(125, 211, 252, 0.28);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+      color: #f8fafc;
+      z-index: 12;
+      pointer-events: none;
+      font-size: 11px;
+      line-height: 1.38;
+    }
+    #utopia-item-info.visible { display: block; }
+    #utopia-item-info .info-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: #fde047;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.85);
+      margin-bottom: 3px;
+    }
+    #utopia-item-info .info-meta {
+      font-size: 10px;
+      color: #86efac;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.85);
+      margin-bottom: 4px;
+    }
+    #utopia-item-info .info-desc {
+      color: rgba(248,250,252,0.95);
+      text-shadow: 0 1px 3px rgba(0,0,0,0.85);
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    #bottom-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 10px;
+      background: #0f243a;
+      border-top: 2px solid #1e3f66;
+    }
+    .tool-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 64px;
+      padding: 5px 6px;
+    }
+    .tool-icon { font-size: 18px; line-height: 1.1; }
+    .tool-label { font-size: 10px; margin-top: 2px; }
+    .tool-cost { font-size: 9px; color: #86efac; }
+
+    /* Settings Modal */
+    #settings-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 12, 22, 0.72);
+      z-index: 50;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    #settings-modal.open { display: flex; }
+    .modal-card {
+      width: 560px;
+      max-width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: #0f243a;
+      border: 1.5px solid #38bdf8;
+      border-radius: 10px;
+      padding: 16px 18px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #1e3f66;
+    }
+    .modal-section {
+      margin-top: 12px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #7dd3fc;
+    }
+    .item-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 6px;
+      font-size: 12px;
+    }
+    .item-table th {
+      text-align: left;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #93c5fd;
+      padding: 4px 6px;
+      border-bottom: 1px solid #1e3f66;
+    }
+    .item-table td {
+      padding: 4px 6px;
+      border-bottom: 1px solid rgba(30, 63, 102, 0.45);
+    }
+    .item-table input {
+      width: 100%;
+      background: #081828;
+      color: #f8fafc;
+      border: 1px solid #3b6998;
+      border-radius: 5px;
+      padding: 4px 7px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 12px;
+      margin-top: 8px;
+    }
+    .field-row {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 11px;
+      color: #cbd5e1;
+    }
+    .field-row input {
+      background: #081828;
+      color: #f8fafc;
+      border: 1px solid #3b6998;
+      border-radius: 5px;
+      padding: 5px 8px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .modal-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px solid #1e3f66;
+    }
+  </style>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Ctext y=%2724%27 font-size=%2724%27%3E%F0%9F%8F%9D%3C/text%3E%3C/svg%3E" />
+</head>
+<body>
+<div id="layout">
+  <div id="top-bar">
+    <span class="brand-title">🏝️ UTOPIA</span>
+
+    <div class="hud-center">
+      <div class="stat-box"><span class="stat-label">Year</span><span class="stat-val" id="hud-year">1</span></div>
+      <div class="stat-box"><span class="stat-label">Month</span><span class="stat-val" id="hud-turn">1</span></div>
+      <div class="stat-box"><span class="stat-label">Gold</span><span class="stat-val" id="hud-gold">💰 $1,250</span></div>
+      <div class="stat-box"><span class="stat-label">Population</span><span class="stat-val" id="hud-pop">👥 1,000</span></div>
+      <div class="stat-box"><span class="stat-label">Food</span><span class="stat-val" id="hud-food">🌾 680</span></div>
+      <div class="stat-box"><span class="stat-label">Mood</span><span class="stat-val" id="hud-mood">😊 80%</span></div>
+      <div class="stat-box"><span class="stat-label">Weather</span><span class="stat-val" id="hud-weather">⛅ Partly Cloudy</span></div>
+      <span id="hud-mode" style="color:#facc15;font-size:12px;"></span>
+    </div>
+
+    <div class="hud-actions">
+      <button id="btn-autoturn" class="active">⏱️ Auto: 120s</button>
+      <button id="btn-settings">⚙️ Settings</button>
+      <button id="btn-sound">🔊 Sound</button>
+      <button id="btn-save">💾 Save</button>
+      <button id="btn-annual-report" title="Open Annual Production & Workforce Report">📊 Annual Report</button>
+      <button id="btn-load">📂 Load</button>
+      <button id="btn-turn">⏭️ Next Month</button>
+      <button id="btn-reset">🌱 Reset Island</button>
+    </div>
+  </div>
+
+  <div id="stage">
+    <canvas id="map"></canvas>
+    <div id="utopia-item-info"></div>
+  </div>
+
+  <div id="bottom-bar">
+    <button class="tool-btn active" data-tool="select"><span class="tool-icon">✋</span><span class="tool-label">Move / Sel</span><span class="tool-cost">Drag</span></button>
+    <button class="tool-btn" data-tool="house"><span class="tool-icon">🏘️</span><span class="tool-label">House</span><span class="tool-cost" id="cost-house">$300</span></button>
+    <button class="tool-btn" data-tool="subdivision"><span class="tool-icon">🏙️</span><span class="tool-label">Subdiv</span><span class="tool-cost" id="cost-subdivision">$650</span></button>
+    <button class="tool-btn" data-tool="crop"><span class="tool-icon">🌾</span><span class="tool-label">Crops</span><span class="tool-cost" id="cost-crop">$150</span></button>
+    <button class="tool-btn" data-tool="cow"><span class="tool-icon">🐄</span><span class="tool-label">Cows</span><span class="tool-cost" id="cost-cow">$250</span></button>
+    <button class="tool-btn" data-tool="factory"><span class="tool-icon">🏭</span><span class="tool-label">Factory</span><span class="tool-cost" id="cost-factory">$800</span></button>
+    <button class="tool-btn" data-tool="park"><span class="tool-icon">🌳</span><span class="tool-label">Park</span><span class="tool-cost" id="cost-park">$750</span></button>
+    <button class="tool-btn" data-tool="school"><span class="tool-icon">🏫</span><span class="tool-label">School</span><span class="tool-cost" id="cost-school">$500</span></button>
+    <button class="tool-btn" data-tool="hospital"><span class="tool-icon">🏥</span><span class="tool-label">Hospital</span><span class="tool-cost" id="cost-hospital">$700</span></button>
+    <button class="tool-btn" data-tool="police"><span class="tool-icon">🚓</span><span class="tool-label">Police</span><span class="tool-cost" id="cost-police">$450</span></button>
+    <button class="tool-btn" data-tool="trawler"><span class="tool-icon">⛵</span><span class="tool-label">Trawler</span><span class="tool-cost" id="cost-trawler">$200</span></button>
+    <button class="tool-btn" data-tool="ptboat"><span class="tool-icon">🚢</span><span class="tool-label">PT Boat</span><span class="tool-cost" id="cost-ptboat">$180</span></button>
+      <button class="tool-btn" data-tool="port"><span class="tool-icon">⚓</span><span class="tool-label">Port</span><span class="tool-cost" id="cost-port">$450</span></button>
+    <button class="tool-btn" data-tool="demolish"><span class="tool-icon">🧨</span><span class="tool-label">Demolish</span><span class="tool-cost">+$50</span></button>
+  </div>
+</div>
+
+<!-- Settings Modal -->
+<div id="settings-modal" aria-hidden="true">
+  <div class="modal-card">
+    <div class="modal-head">
+      <strong>⚙️ Utopia Settings — Cost &amp; Gold Return (SQLite)</strong>
+      <button id="btn-close-settings">✕</button>
+    </div>
+
+    <div class="modal-section">Item Build Cost &amp; Gold Return</div>
+    <table class="item-table">
+      <thead>
+        <tr>
+          <th>Item</th>
+          <th style="width:120px;">Cost ($)</th>
+          <th style="width:140px;">Gold Return (+$)</th>
+          <th>When Earned</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>🏘️ House</td><td><input type="number" id="set-cost-house" min="10" step="10" /></td><td><input type="number" id="set-ret-house" min="0" step="5" /></td><td>Per turn</td></tr>
+        <tr><td>🏙️ Subdivision</td><td><input type="number" id="set-cost-subdivision" min="10" step="10" /></td><td><input type="number" id="set-ret-subdivision" min="0" step="5" /></td><td>Per turn</td></tr>
+        <tr><td>🌾 Crops</td><td><input type="number" id="set-cost-crop" min="10" step="10" /></td><td><input type="number" id="set-ret-crop" min="0" step="5" /></td><td>White rain pass (*2 fertile)</td></tr>
+        <tr><td>🐄 Cows</td><td><input type="number" id="set-cost-cow" min="10" step="10" /></td><td><input type="number" id="set-ret-cow" min="0" step="5" /></td><td>Per turn</td></tr>
+        <tr><td>🏭 Factory</td><td><input type="number" id="set-cost-factory" min="10" step="10" /></td><td><input type="number" id="set-ret-factory" min="0" step="10" /></td><td>Per turn</td></tr>
+        <tr><td>🌳 Park</td><td><input type="number" id="set-cost-park" min="10" step="10" /></td><td><input type="number" id="set-ret-park" min="0" step="5" /></td><td>Per turn</td></tr>
+        <tr><td>🏫 School</td><td><input type="number" id="set-cost-school" min="10" step="10" /></td><td><input type="number" id="set-ret-school" min="0" step="5" /></td><td>Per turn</td></tr>
+        <tr><td>🏥 Hospital</td><td><input type="number" id="set-cost-hospital" min="10" step="10" /></td><td><input type="number" id="set-ret-hospital" min="0" step="5" /></td><td>Per turn</td></tr>
+        <tr><td>🚓 Police</td><td><input type="number" id="set-cost-police" min="10" step="10" /></td><td><input type="number" id="set-ret-police" min="0" step="5" /></td><td>Per turn</td></tr>
+        <tr><td>⛵ Trawler</td><td><input type="number" id="set-cost-trawler" min="10" step="10" /></td><td><input type="number" id="set-ret-trawler" min="0" step="5" /></td><td>Per fish caught</td></tr>
+        <tr><td>🚢 PT Boat</td><td><input type="number" id="set-cost-ptboat" min="10" step="10" /></td><td><input type="number" id="set-ret-ptboat" min="0" step="10" /></td><td>Per pirate sunk</td></tr>
+      </tbody>
+    </table>
+
+    <div class="modal-section">Turn Pace, Food &amp; Weather</div>
+    <div class="settings-grid">
+      <label class="field-row">Auto-Turn Interval (sec)<input type="number" id="set-autoturn-sec" min="3" max="300" step="1" /></label>
+      <label class="field-row">Unemployment Benefit / 100 ($)<input type="number" id="set-unemp-benefit" min="0" step="5" /></label>
+      <label class="field-row">Crop Food / Turn<input type="number" id="set-food-crop" min="0" step="10" /></label>
+      <label class="field-row">Rain Chance / Turn (%)<input type="number" id="set-rain-chance" min="0" max="100" step="5" /></label>
+      <label class="field-row">Storm Chance / Turn (%)<input type="number" id="set-storm-chance" min="0" max="100" step="5" /></label>
+      <label class="field-row">Rare Tornado / Turn (%)<input type="number" id="set-tornado-chance" min="0" max="100" step="1" /></label>
+    </div>
+
+    <div class="modal-footer">
+      <button id="btn-defaults-settings">↩ Defaults</button>
+      <div style="margin-top:12px; margin-bottom:6px; font-weight:700; font-size:12px; color:#93c5fd; text-transform:uppercase; letter-spacing:0.05em;">Jobs Employed per Item</div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;">
+        <label class="field-row">🏭 Factory Jobs<input type="number" id="set-jobs-factory" min="0" step="5" /></label>
+        <label class="field-row">🏥 Hospital Jobs<input type="number" id="set-jobs-hospital" min="0" step="5" /></label>
+        <label class="field-row">🏫 School Jobs<input type="number" id="set-jobs-school" min="0" step="5" /></label>
+        <label class="field-row">🚓 Police Jobs<input type="number" id="set-jobs-police" min="0" step="5" /></label>
+        <label class="field-row">🌾 Crops Jobs<input type="number" id="set-jobs-crop" min="0" step="5" /></label>
+        <label class="field-row">🐄 Cows Jobs<input type="number" id="set-jobs-cow" min="0" step="5" /></label>
+        <label class="field-row">🏙️ Subdivision Jobs<input type="number" id="set-jobs-subdivision" min="0" step="5" /></label>
+        <label class="field-row">🌳 Park Jobs<input type="number" id="set-jobs-park" min="0" step="5" /></label>
+        <label class="field-row">⛵ Trawler Jobs<input type="number" id="set-jobs-trawler" min="0" step="5" /></label>
+        <label class="field-row">🚢 PT Boat Jobs<input type="number" id="set-jobs-ptboat" min="0" step="5" /></label>
+        <label class="field-row">⚓ Port Jobs<input type="number" id="set-jobs-port" min="0" step="5" /></label>
+      </div>
+      <button id="btn-save-settings" class="active">💾 Save Settings</button>
+    </div>
+  </div>
+</div>
+
+<script src="utopia_fleet_ai.js?v=16">  (function bindSaveLoadButtons() {
+    const allBtns = Array.from(document.querySelectorAll('button'));
+    allBtns.forEach(btn => {
+      const id = (btn.id || '').toLowerCase();
+      const txt = (btn.textContent || '').trim().toLowerCase();
+      if (id === 'btn-save-settings') return;
+      if (id === 'btn-save' || id === 'btn-save-game' || txt === 'save' || txt === '💾 save') {
+        const clone = btn.cloneNode(true);
+        btn.parentNode.replaceChild(clone, btn);
+        clone.addEventListener('click', () => explicitSaveGame());
+      } else if (id === 'btn-load' || id === 'btn-load-game' || txt === 'load' || txt === '📂 load') {
+        const clone = btn.cloneNode(true);
+        btn.parentNode.replaceChild(clone, btn);
+        clone.addEventListener('click', () => explicitLoadGame());
+      }
+    });
+  })();
+</script>
+<script src="utopia_advisor_ui.js?v=17"></script>
+<script src="utopia_sound.js"></script>
+<script>
+(function () {
+  const WORLD_W = 1200;
+  const WORLD_H = 700;
+  const SAVE_KEY = 'utopia_island_save_v1';
+  const SETTINGS_KEY = 'utopia_island_settings_v2';
+  const API_BASE = (window.location.port === '8188')
+    ? ''
+    : `http://${window.location.hostname}`;
+
+  const canvas = document.getElementById('map');
+  const ctx = canvas.getContext('2d');
+
+  const ITEM_KEYS = [
+    'house', 'subdivision', 'crop', 'cow', 'factory', 'park',
+    'school', 'hospital', 'police', 'port', 'trawler', 'ptboat'
+  ];
+
+  const DEFAULT_SETTINGS = {
+    costs: {
+      house: 300,
+      subdivision: 650,
+      crop: 150,
+      cow: 250,
+      factory: 800,
+      park: 750,
+      school: 500,
+      hospital: 700,
+      police: 450,
+      trawler: 200,
+      ptboat: 180
+    },
+    returns: {
+      house: 25,
+      subdivision: 65,
+      crop: 15,
+      cow: 20,
+      factory: 120,
+      park: 10,
+      school: 10,
+      hospital: 15,
+      police: 10,
+      trawler: 25,
+      ptboat: 100
+    },
+    autoTurnEnabled: true,
+    autoTurnSec: 120,
+    unemploymentBenefitPer100: 15,
+    jobs: {
+      house: 0,
+      subdivision: 25,
+      crop: 20,
+      cow: 20,
+      factory: 80,
+      park: 10,
+      school: 35,
+      hospital: 45,
+      police: 30,
+      port: 30,
+    port: 30,
+      trawler: 15,
+      ptboat: 15
+    },
+    foodCrop: 120,
+    rainChance: 30,
+    stormChance: 20,
+    tornadoChance: 5
+  };
+
+  let settings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+
+  const SPECS = {
+    house:       { icon: '🏘️', label: 'House',    cost: 300, sea: false, resilient: true },
+    subdivision: { icon: '🏙️', label: 'Subdiv',   cost: 650, sea: false, resilient: true },
+    crop:        { icon: '🌾', label: 'Crops',    cost: 150, sea: false, resilient: false },
+    cow:         { icon: '🐄', label: 'Cows',     cost: 250, sea: false, resilient: false },
+    factory:     { icon: '🏭', label: 'Factory',  cost: 800, sea: false, resilient: false },
+    park:        { icon: '🌳', label: 'Park',     cost: 750, sea: false, resilient: true },
+    school:      { icon: '🏫', label: 'School',   cost: 500, sea: false, resilient: true },
+    hospital:    { icon: '🏥', label: 'Hospital', cost: 700, sea: false, resilient: true },
+    police:      { icon: '🚓', label: 'Police',   cost: 450, sea: false, resilient: true },
+    trawler:     { icon: '⛵', label: 'Trawler',  cost: 200, sea: true,  resilient: false },
+    ptboat:      { icon: '🚢', label: 'PT Boat',  cost: 180, sea: true,  resilient: false },
+    port:        { icon: '⚓', label: 'Port',     cost: 450, sea: true,  resilient: true }
+  };
+
+  function updateAutoTurnButton(remainingSec) {
+    const btn = document.getElementById('btn-autoturn');
+    if (!btn) return;
+    btn.classList.toggle('active', Boolean(settings.autoTurnEnabled));
+    if (settings.autoTurnEnabled) {
+      const shown = typeof remainingSec === 'number'
+        ? Math.max(1, Math.ceil(remainingSec))
+        : settings.autoTurnSec;
+      btn.textContent = `⏱️ Auto: ${shown}s`;
+    } else {
+      btn.textContent = '⏸️ Auto: Off';
+    }
+  }
+
+  function applySettingsToSpecs() {
+    ITEM_KEYS.forEach(k => {
+      const cVal = Math.max(10, Number(settings.costs[k]) || DEFAULT_SETTINGS.costs[k]);
+      const rVal = Math.max(0, Number(settings.returns[k] ?? DEFAULT_SETTINGS.returns[k]));
+      settings.costs[k] = cVal;
+      settings.returns[k] = rVal;
+      if (SPECS[k]) SPECS[k].cost = cVal;
+      const lbl = document.getElementById(`cost-${k}`);
+      if (lbl) lbl.textContent = `$${cVal}`;
+    });
+    settings.autoTurnSec = Math.min(300, Math.max(3, Number(settings.autoTurnSec) || 15));
+    updateAutoTurnButton();
+  }
+
+  const islandPts = [
+    [245, 330], [355, 305], [315, 210], [240, 170], [360, 120],
+    [530, 118], [725, 128], [805, 162], [750, 255], [855, 265],
+    [945, 210], [990, 315], [965, 445], [880, 545], [730, 575],
+    [675, 455], [600, 435], [525, 455], [470, 575], [320, 550],
+    [240, 440]
+  ];
+
+  const fertilePatch = { cx: 705, cy: 335, rx: 105, ry: 62 };
+
+  function isInFertilePatch(x, y) {
+    const dx = (x - fertilePatch.cx) / fertilePatch.rx;
+    const dy = (y - fertilePatch.cy) / fertilePatch.ry;
+    return (dx * dx + dy * dy) <= 1;
+  }
+
+  const safeBays = [
+    { x: 600, y: 525 },
+    { x: 810, y: 195 },
+    { x: 270, y: 220 }
+  ];
+
+  function buildSmoothContour(pts, samplesPerSeg = 12) {
+    const out = [];
+    const n = pts.length;
+    for (let i = 0; i < n; i++) {
+      const prev = pts[(i - 1 + n) % n];
+      const curr = pts[i];
+      const next = pts[(i + 1) % n];
+      const p0x = (prev[0] + curr[0]) * 0.5;
+      const p0y = (prev[1] + curr[1]) * 0.5;
+      const p1x = curr[0];
+      const p1y = curr[1];
+      const p2x = (curr[0] + next[0]) * 0.5;
+      const p2y = (curr[1] + next[1]) * 0.5;
+      for (let s = 0; s < samplesPerSeg; s++) {
+        const t = s / samplesPerSeg;
+        const inv = 1 - t;
+        out.push([
+          inv * inv * p0x + 2 * inv * t * p1x + t * t * p2x,
+          inv * inv * p0y + 2 * inv * t * p1y + t * t * p2y
+        ]);
+      }
+    }
+    return out;
+  }
+
+  const smoothIsland = buildSmoothContour(islandPts, 12);
+
+  function isLand(x, y) {
+    let inside = false;
+    for (let i = 0, j = smoothIsland.length - 1; i < smoothIsland.length; j = i++) {
+      const xi = smoothIsland[i][0], yi = smoothIsland[i][1];
+      const xj = smoothIsland[j][0], yj = smoothIsland[j][1];
+      const hit = ((yi > y) !== (yj > y)) &&
+        (x < ((xj - xi) * (y - yi)) / ((yj - yi) || 1e-6) + xi);
+      if (hit) inside = !inside;
+    }
+    return inside;
+  }
+
+  function distToIslandEdge(x, y) {
+    let minD = Infinity;
+    for (let i = 0; i < smoothIsland.length; i++) {
+      const d = Math.hypot(x - smoothIsland[i][0], y - smoothIsland[i][1]);
+      if (d < minD) minD = d;
+    }
+    return minD;
+  }
+
+  function isClearWater(x, y, pad = 28) {
+    if (x < 44 || x > WORLD_W - 44 || y < 44 || y > WORLD_H - 44) return false;
+    if (isLand(x, y)) return false;
+    const diag = pad * 0.7071;
+    const checks = [
+      [pad, 0], [-pad, 0], [0, pad], [0, -pad],
+      [diag, diag], [-diag, diag], [diag, -diag], [-diag, -diag]
+    ];
+    for (let i = 0; i < checks.length; i++) {
+      if (isLand(x + checks[i][0], y + checks[i][1])) return false;
+    }
+    if (distToIslandEdge(x, y) < pad) return false;
+    return true;
+  }
+
+  const mountains = [
+    { x: 465, y: 230, w: 68, h: 45 },
+    { x: 518, y: 240, w: 54, h: 36 },
+    { x: 655, y: 215, w: 62, h: 42 }
+  ];
+
+  const pines = [
+    [410, 325], [435, 345], [418, 368],
+    [875, 355], [900, 375], [880, 398],
+    [455, 435], [478, 445],
+    [765, 435], [790, 450]
+  ];
+
+  function pickWhiteRainTarget() {
+    if (Math.random() < 0.65) {
+      return {
+        x: fertilePatch.cx + (Math.random() - 0.5) * 340,
+        y: fertilePatch.cy - 20 + (Math.random() - 0.5) * 210
+      };
+    }
+    return {
+      x: 90 + Math.random() * (WORLD_W - 180),
+      y: 90 + Math.random() * (WORLD_H - 180)
+    };
+  }
+
+  function pickDarkStormTarget() {
+    return {
+      x: 160 + Math.random() * (WORLD_W - 320),
+      y: 120 + Math.random() * (WORLD_H - 240)
+    };
+  }
+
+  function rollCloudBehavior(preferFertile = false) {
+    const rainPct = Math.min(100, Math.max(0, Number(settings.rainChance ?? 30)));
+    const stormPct = Math.min(100, Math.max(0, Number(settings.stormChance ?? 20)));
+    const r = Math.random() * 100;
+
+    if (r < stormPct) {
+      const pt = pickDarkStormTarget();
+      return { mode: 'darkStorm', raining: true, tx: pt.x, ty: pt.y };
+    }
+    if (r < stormPct + rainPct) {
+      const pt = preferFertile ? pickWhiteRainTarget() : pickDarkStormTarget();
+      return { mode: 'whiteRain', raining: true, tx: pt.x, ty: pt.y };
+    }
+    const pt = pickDarkStormTarget();
+    return { mode: 'clear', raining: false, tx: pt.x, ty: pt.y };
+  }
+
+  let tool = 'select';
+  let selectedBoat = null;
+  let draggingItem = null;
+  let prevFishCount = 3;
+  let prevPirateCount = 0;
+  let turnElapsed = 0;
+  let lastShownCountdown = 15;
+
+  let state = {
+    year: 1,
+    turn: 1,
+    gold: 1250,
+    pop: 1000,
+    food: 680,
+    mood: 80,
+    raining: false,
+    tornado: null,
+    pirates: [],
+    clouds: [
+      {
+        x: 640, y: 310, vx: 12, vy: 4, scale: 1.05,
+        mode: 'whiteRain',
+        tx: fertilePatch.cx + 25, ty: fertilePatch.cy - 15
+      },
+      {
+        x: 420, y: 220, vx: 18, vy: 8, scale: 1.25,
+        mode: 'darkStorm',
+        tx: 840, ty: 420
+      },
+      {
+        x: 740, y: 345, vx: 11, vy: -3, scale: 1.0,
+        mode: 'whiteRain',
+        tx: fertilePatch.cx - 30, ty: fertilePatch.cy - 10
+      }
+    ],
+    buildings: [
+      { id: 'b1', type: 'house',  x: 515, y: 295, tornadoCooldown: 0 },
+      { id: 'b2', type: 'crop',   x: 705, y: 335, rainCooldown: 0, stormCooldown: 0, tornadoCooldown: 0 },
+      { id: 'b3', type: 'school', x: 575, y: 365, tornadoCooldown: 0 }
+    ],
+    boats: [
+      { id: 'v1', type: 'trawler', x: 600, y: 525, tx: 600, ty: 525, catchCooldown: 0 }
+    ],
+    fish: [
+      { id: 'f1', x: 165, y: 250, vx: 6.5, vy: 2.5 },
+      { id: 'f2', x: 1065, y: 330, vx: -6.0, vy: 3.0 },
+      { id: 'f3', x: 830, y: 635, vx: 5.5, vy: -2.2 }
+    ],
+    popups: []
+  };
+  window.__UTOPIA_STATE__ = state;
+
+  function sfx(name) {
+    if (!window.__UTOPIA_AUDIO_UNLOCKED__) return;
+    if (window.UtopiaSound) window.UtopiaSound.play(name);
+  }
+
+  function unlockAudioNow() {
+    if (!window.UtopiaSound) return;
+    if (typeof window.UtopiaSound.unlock === 'function') window.UtopiaSound.unlock();
+    if (window.UtopiaSound.ctx && typeof window.UtopiaSound.ctx.resume === 'function' && window.UtopiaSound.ctx.state === 'suspended') {
+      window.UtopiaSound.ctx.resume().catch(() => {});
+    }
+  }
+
+  document.addEventListener('pointerdown', unlockAudioNow, { passive: true });
+  document.addEventListener('keydown', unlockAudioNow, { passive: true });
+
+  function serializeGameplay() {
+    return {
+      year: state.year,
+      turn: state.turn,
+      gold: state.gold,
+      pop: state.pop,
+      food: state.food,
+      mood: state.mood,
+      raining: state.raining,
+      tornado: state.tornado,
+      pirates: state.pirates,
+      buildings: state.buildings,
+      boats: state.boats
+    };
+  }
+
+  function applyGameplaySnapshot(saved) {
+    if (!saved) return;
+    state.year = saved.year ?? 1;
+    state.turn = Math.min(12, Math.max(1, saved.turn ?? 1));
+    state.gold = saved.gold ?? 1250;
+    state.pop = saved.pop ?? 1000;
+    state.food = saved.food ?? 680;
+    state.mood = saved.mood ?? 80;
+    state.raining = !!saved.raining;
+    state.tornado = saved.tornado || null;
+    state.pirates = Array.isArray(saved.pirates) ? saved.pirates : [];
+    state.buildings = Array.isArray(saved.buildings) ? saved.buildings : [];
+    state.boats = Array.isArray(saved.boats) ? saved.boats : [];
+    prevFishCount = state.fish.length;
+    prevPirateCount = state.pirates.length;
+    selectedBoat = null;
+    draggingItem = null;
+    updateHud();
+  }
+
+  async function persistSettingsToDb() {
+    try {
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+      await fetch(`${API_BASE}/api/settings`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ settings })
+      });
+    } catch (_) {}
+  }
+
+  async function persistGameplayToDb(force = false) {
+    try {
+      const cleanState = Object.assign({}, state);
+      Object.keys(cleanState).forEach(k => { if (k.startsWith('_') && k !== '_exportShip') delete cleanState[k]; });
+      window.__UTOPIA_STATE__ = state;
+      window.__UTOPIA_SETTINGS__ = settings;
+      try {
+        localStorage.setItem('utopia_save_v1', JSON.stringify({ state: cleanState, settings }));
+      } catch (e) {}
+      if (window.__UTOPIA_API_DOWN__ && !force) return;
+      window.__UTOPIA_API_DOWN__ = true;
+    } catch (e) {}
+  }
+
+  function normalizeLoadedSettings(raw) {
+    const merged = Object.assign({}, JSON.parse(JSON.stringify(DEFAULT_SETTINGS)), raw, {
+      costs: Object.assign({}, DEFAULT_SETTINGS.costs, (raw && raw.costs) || {}),
+      returns: Object.assign({}, DEFAULT_SETTINGS.returns, (raw && raw.returns) || {})
+    });
+    if (raw && typeof raw.returnHouse === 'number') merged.returns.house = Math.max(0, raw.returnHouse);
+    if (raw && typeof raw.returnSubdivision === 'number') merged.returns.subdivision = Math.max(0, raw.returnSubdivision);
+    if (raw && typeof raw.incomeFactory === 'number') merged.returns.factory = Math.max(0, raw.incomeFactory);
+    return merged;
+  }
+
+  async function loadFromDb() {
+    try {
+      window.__UTOPIA_STATE__ = state;
+      window.__UTOPIA_SETTINGS__ = settings;
+
+      let saved = null;
+      try {
+        const raw = localStorage.getItem('utopia_save_v1');
+        if (raw) saved = JSON.parse(raw);
+      } catch (e) {}
+
+      if (saved && typeof saved === 'object') {
+        if (saved.settings && typeof saved.settings === 'object') {
+          Object.assign(settings, saved.settings);
+          if (saved.settings.returns) settings.returns = Object.assign({}, settings.returns, saved.settings.returns);
+          if (saved.settings.jobs) settings.jobs = Object.assign({}, settings.jobs, saved.settings.jobs);
+        }
+        const st = saved.state ? saved.state : saved;
+        if (st && typeof st === 'object') {
+          Object.assign(state, st);
+        }
+      }
+
+      if (typeof syncJobCountsFromSettings === 'function') {
+        try { syncJobCountsFromSettings(); } catch (e) {}
+      }
+      window.__UTOPIA_STATE__ = state;
+      window.__UTOPIA_SETTINGS__ = settings;
+      if (typeof updateHud === 'function') {
+        try { updateHud(); } catch (e) {}
+      }
+    } catch (e) {}
+  }
+
+  function resize() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    canvas.width = Math.max(300, Math.floor(rect.width || window.innerWidth));
+    canvas.height = Math.max(200, Math.floor(rect.height || (window.innerHeight - 110)));
+  }
+
+  function addPopup(x, y, text) {
+    state.popups.push({ x, y, text, life: 1.8 });
+  }
+
+  function drawFertilePatch() {
+    ctx.save();
+    ctx.beginPath();
+    ctx.ellipse(fertilePatch.cx, fertilePatch.cy, fertilePatch.rx, fertilePatch.ry, 0, 0, Math.PI * 2);
+    ctx.fillStyle = '#2f9650';
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6, 5]);
+    ctx.strokeStyle = 'rgba(187, 247, 208, 0.55)';
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.font = 'bold 11px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = 'rgba(240, 253, 244, 0.88)';
+    ctx.fillText('* 2', fertilePatch.cx, fertilePatch.cy - fertilePatch.ry + 11);
+    ctx.restore();
+  }
+
+  function drawMountain(m) {
+    ctx.save();
+    ctx.translate(m.x, m.y);
+    ctx.beginPath();
+    ctx.moveTo(-m.w * 0.5, m.h * 0.4);
+    ctx.lineTo(0, -m.h * 0.5);
+    ctx.lineTo(m.w * 0.5, m.h * 0.4);
+    ctx.closePath();
+    ctx.fillStyle = '#64748b';
+    ctx.fill();
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(-m.w * 0.16, -m.h * 0.18);
+    ctx.lineTo(0, -m.h * 0.5);
+    ctx.lineTo(m.w * 0.16, -m.h * 0.18);
+    ctx.lineTo(m.w * 0.05, -m.h * 0.1);
+    ctx.lineTo(-m.w * 0.05, -m.h * 0.18);
+    ctx.closePath();
+    ctx.fillStyle = '#f8fafc';
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawPineTree(px, py) {
+    ctx.save();
+    ctx.translate(px, py);
+
+    ctx.fillStyle = '#78350f';
+    ctx.fillRect(-2.5, 4, 5, 8);
+
+    ctx.beginPath();
+    ctx.moveTo(-11, 5);
+    ctx.lineTo(0, -7);
+    ctx.lineTo(11, 5);
+    ctx.closePath();
+    ctx.fillStyle = '#15803d';
+    ctx.fill();
+    ctx.strokeStyle = '#14532d';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(-8.5, -3);
+    ctx.lineTo(0, -15);
+    ctx.lineTo(8.5, -3);
+    ctx.closePath();
+    ctx.fillStyle = '#22c55e';
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function drawCloud(c, now) {
+    const isDarkStorm = c.mode === 'darkStorm';
+    const isWhiteRain = c.mode === 'whiteRain';
+
+    ctx.save();
+    ctx.translate(c.x, c.y);
+    ctx.scale(c.scale, c.scale);
+
+    if ((isDarkStorm || isWhiteRain) && c.raining !== false) {
+      ctx.strokeStyle = isDarkStorm ? 'rgba(148, 163, 184, 0.72)' : 'rgba(186, 230, 253, 0.78)';
+      ctx.lineWidth = 1.5;
+      const dropShift = ((now * 0.09) % 11);
+      for (let i = -24; i <= 24; i += 12) {
+        ctx.beginPath();
+        ctx.moveTo(i, 12 + dropShift);
+        ctx.lineTo(i - (isDarkStorm ? 4 : 2), 23 + dropShift);
+        ctx.stroke();
+      }
+    }
+
+    ctx.fillStyle = isDarkStorm ? '#475569' : '#f8fafc';
+    ctx.strokeStyle = isDarkStorm ? '#475569' : 'rgba(226,232,240,0.45)';
+    ctx.lineWidth = 1.5;
+
+    ctx.beginPath();
+    ctx.arc(-18, 4, 14, 0, Math.PI * 2);
+    ctx.arc(0, -2, 18, 0, Math.PI * 2);
+    ctx.arc(18, 4, 14, 0, Math.PI * 2);
+    ctx.arc(0, 6, 15, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    if (isDarkStorm) {
+      ctx.fillStyle = '#334155';
+      ctx.strokeStyle = '#334155';
+      ctx.beginPath();
+      ctx.ellipse(0, 9, 24, 7, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    ctx.restore();
+  }
+
+  function drawFishShape(x, y, vx, vy, now) {
+    const angle = Math.atan2(vy, vx || 0.001);
+    const wag = Math.sin(now * 0.008 + x * 0.04) * 0.22;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+
+    // Tail fin
+    ctx.save();
+    ctx.translate(-11, 0);
+    ctx.rotate(wag);
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(-10, -8);
+    ctx.lineTo(-6, 0);
+    ctx.lineTo(-10, 8);
+    ctx.closePath();
+    ctx.fillStyle = '#38bdf8';
+    ctx.fill();
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 1.3;
+    ctx.stroke();
+    ctx.restore();
+
+    // Main body
+    ctx.beginPath();
+    ctx.moveTo(-12, 0);
+    ctx.quadraticCurveTo(0, -9, 15, 0);
+    ctx.quadraticCurveTo(0, 9, -12, 0);
+    ctx.closePath();
+    ctx.fillStyle = '#60a5fa';
+    ctx.fill();
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // Small fin centered slightly below the former upper-fin position
+    ctx.beginPath();
+    ctx.moveTo(-4, 3);
+    ctx.lineTo(1, 9.5);
+    ctx.lineTo(4, 3.5);
+    ctx.closePath();
+    ctx.fillStyle = '#38bdf8';
+    ctx.fill();
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    // Eye centered vertically in the head (y = 0)
+    ctx.beginPath();
+    ctx.arc(7.5, 0, 2, 0, Math.PI * 2);
+    ctx.fillStyle = '#0f172a';
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawTornadoShape(tn, now) {
+    ctx.save();
+    ctx.translate(tn.x, tn.y);
+
+    ctx.beginPath();
+    ctx.ellipse(0, 28, 28, 7, 0, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.55)';
+    ctx.fill();
+
+    const sway = Math.sin(now * 0.006) * 8;
+    const rings = 5;
+    for (let r = 0; r < rings; r++) {
+      const t = r / (rings - 1);
+      const yOff = -36 + t * 62;
+      const halfW = 30 - t * 24;
+      const shift = sway * (1 - t * 0.6);
+      ctx.beginPath();
+      ctx.ellipse(shift, yOff, halfW, 5.5, 0, 0, Math.PI * 2);
+      ctx.fillStyle = r % 2 === 0 ? '#475569' : '#334155';
+      ctx.fill();
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+    }
+
+    ctx.restore();
+  }
+
+  function drawPlainIcon(icon, x, y, size = 34, opts = {}) {
+    const bob = opts.bob ? Math.sin((opts.now || 0) * 0.004 + x * 0.03) * 2.5 : 0;
+    ctx.save();
+    ctx.translate(x, y + bob);
+    if (opts.selected) {
+      ctx.beginPath();
+      ctx.arc(0, 0, size * 0.58, 0, Math.PI * 2);
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+    }
+    ctx.font = `${size}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(icon, 0, 0);
+
+    // Blend the trawler's bottom wave strip smoothly into the surrounding sea (#1582c2)
+    if (opts.boatType === 'trawler') {
+      ctx.fillStyle = 'rgba(21, 130, 194, 0.58)';
+      ctx.fillRect(-size * 0.48, size * 0.27, size * 0.96, size * 0.22);
+    }
+    ctx.restore();
+  }
+
+  function updateClouds(dt) {
+    state.clouds.forEach(c => {
+      if (typeof c.tx !== 'number' || typeof c.ty !== 'number') {
+        const next = c.mode === 'darkStorm' ? pickDarkStormTarget() : pickWhiteRainTarget();
+        c.tx = next.x;
+        c.ty = next.y;
+      }
+
+      const dx = c.tx - c.x;
+      const dy = c.ty - c.y;
+      const dist = Math.hypot(dx, dy);
+
+      const jitterX = (Math.random() - 0.5) * 14 * dt;
+      const jitterY = (Math.random() - 0.5) * 10 * dt;
+
+      if (dist < 18) {
+        if (Math.random() < 0.45) {
+          const rolled = rollCloudBehavior(Math.random() < 0.5);
+          c.mode = rolled.mode;
+          c.raining = rolled.raining;
+          c.tx = rolled.tx;
+          c.ty = rolled.ty;
+        } else {
+          const next = c.mode === 'darkStorm' ? pickDarkStormTarget() : pickWhiteRainTarget();
+          c.tx = next.x;
+          c.ty = next.y;
+        }
+      } else {
+        const speed = c.mode === 'darkStorm' ? 24 : 18;
+        c.x += (dx / dist) * speed * dt + jitterX;
+        c.y += (dy / dist) * speed * dt + jitterY;
+      }
+
+      if (c.x < 60) { c.x = 60; c.tx = pickDarkStormTarget().x; }
+      if (c.x > WORLD_W - 60) { c.x = WORLD_W - 60; c.tx = pickDarkStormTarget().x; }
+      if (c.y < 65) { c.y = 65; c.ty = pickDarkStormTarget().y; }
+      if (c.y > WORLD_H - 70) { c.y = WORLD_H - 70; c.ty = pickDarkStormTarget().y; }
+    });
+  }
+
+  async function advanceTurn(isAuto = false) {
+  try { if (typeof state !== 'undefined') window.__UTOPIA_STATE__ = state; if (typeof settings !== 'undefined') window.__UTOPIA_SETTINGS__ = settings; } catch (e) {}
+
+    turnElapsed = 0;
+    if (state.turn >= 12) { state.turn = 1; state.year += 1; } else { state.turn += 1; }
+    state.clouds.forEach((c, idx) => {
+      const rolled = rollCloudBehavior(idx % 2 === 0);
+      c.mode = rolled.mode;
+      c.raining = rolled.raining;
+      c.tx = rolled.tx;
+      c.ty = rolled.ty;
+    });
+    const anyStorm = state.clouds.some(c => c.mode === 'darkStorm' && c.raining);
+    const anyRain = state.clouds.some(c => c.mode === 'whiteRain' && c.raining);
+    state.raining = anyStorm || anyRain;
+
+    const buildingTypes = ['house', 'subdivision', 'cow', 'factory', 'park', 'school', 'hospital', 'police', 'port'];
+    const buildingGold = buildingTypes.reduce((sum, type) => {
+      const count = state.buildings.filter(b => b.type === type).length;
+      return sum + count * (Number(settings.returns[type]) || 0);
+    }, 0);
+
+    const financeCost = getPopFinanceCost(state.pop);
+    const labor = updateMoodFromJobs();
+    sanitizeEconomyNumbers();
+    const safeBuildingGold = Number.isFinite(Number(buildingGold)) ? Number(buildingGold) : 0;
+    const safeFinance = Number.isFinite(Number(financeCost)) ? Number(financeCost) : 0;
+    const safeBenefit = Number.isFinite(Number(labor.benefitCost)) ? Number(labor.benefitCost) : 0;
+    const netGold = 100 + safeBuildingGold - safeFinance - safeBenefit;
+    state.gold += netGold;
+
+    const crops = state.buildings.filter(b => b.type === 'crop');
+    const hospitals = state.buildings.filter(b => b.type === 'hospital').length;
+    const houses = state.buildings.filter(b => b.type === 'house').length;
+    const subdivs = state.buildings.filter(b => b.type === 'subdivision').length;
+
+    const rainBoost = state.raining ? 1.5 : 1;
+    const cows = state.buildings.filter(b => b.type === 'cow');
+    const cropFood = crops.reduce(
+      (sum, c) => sum + settings.foodCrop * (isInFertilePatch(c.x, c.y) ? 2 : 1),
+      0
+    );
+    const cowFood = cows.reduce(
+      (sum, c) => sum + 90 * (isInFertilePatch(c.x, c.y) ? 2 : 1),
+      0
+    );
+    state.food += Math.round((cropFood + cowFood) * rainBoost) - 120;
+
+    const housingCap = 1000 + houses * 500 + subdivs * 1500;
+    if (housingCap > state.pop && state.food > 150) {
+      const baseGrowth = hospitals > 0 ? 180 : 110;
+      const moodBonus = state.mood >= 80 ? 40 : 0;
+      const growth = Math.min(housingCap - state.pop, baseGrowth + moodBonus);
+      if (growth > 0) {
+        state.pop += growth;
+        addPopup(600, 170, `👥 +${growth} Population`);
+      }
+    }
+
+    if (!isAuto) sfx('turn');
+    addPopup(600, 145, `${isAuto ? '⏱️' : '⏭️'} Year ${state.year} • Month ${state.turn} (${netGold >= 0 ? '+' : ''}$${netGold})`);
+
+    if (!state.tornado && (Math.random() * 100) < settings.tornadoChance) {
+      let tx = 580, ty = 320;
+      for (let t = 0; t < 35; t++) {
+        const candX = 320 + Math.random() * 580;
+        const candY = 160 + Math.random() * 340;
+        if (isLand(candX, candY)) {
+          tx = candX;
+          ty = candY;
+          break;
+        }
+      }
+      const dirX = Math.random() < 0.5 ? -1 : 1;
+      const dirY = Math.random() < 0.5 ? -1 : 1;
+      state.tornado = {
+        x: tx,
+        y: ty,
+        vx: dirX * (18 + Math.random() * 10),
+        vy: dirY * (10 + Math.random() * 8),
+        life: 16
+      };
+      addPopup(tx, ty - 38, '🌪️ Rare Tornado Formed!');
+      sfx('alert');
+    }
+
+    if (state.pirates.length === 0 && Math.random() < 0.25) {
+      let px = 1060, py = 160;
+      const edges = [
+        () => ({ x: 70 + Math.random() * 120, y: 80 + Math.random() * (WORLD_H - 160) }),
+        () => ({ x: WORLD_W - 190 + Math.random() * 120, y: 80 + Math.random() * (WORLD_H - 160) }),
+        () => ({ x: 120 + Math.random() * (WORLD_W - 240), y: 65 + Math.random() * 75 }),
+        () => ({ x: 120 + Math.random() * (WORLD_W - 240), y: WORLD_H - 140 + Math.random() * 75 })
+      ];
+      for (let attempt = 0; attempt < 40; attempt++) {
+        const pt = edges[Math.floor(Math.random() * edges.length)]();
+        if (isClearWater(pt.x, pt.y, 24)) {
+          px = pt.x;
+          py = pt.y;
+          break;
+        }
+      }
+      const toCenterAngle = Math.atan2(WORLD_H * 0.5 - py, WORLD_W * 0.5 - px) + (Math.random() - 0.5) * 0.6;
+      const pSpeed = 20 + Math.random() * 8;
+      state.pirates.push({
+        id: 'p-' + Date.now(),
+        x: px,
+        y: py,
+        vx: Math.cos(toCenterAngle) * pSpeed,
+        vy: Math.sin(toCenterAngle) * pSpeed
+      });
+      prevPirateCount = state.pirates.length;
+      addPopup(px, py - 18, '🏴‍☠️ Pirates spotted!');
+      sfx('alert');
+    }
+
+    updateHud();
+    await persistGameplayToDb(true);
+  }
+
+  function update(dt) {
+    let hudDirty = false;
+
+    // Automatic turn progression when enabled
+    if (settings.autoTurnEnabled && !modal.classList.contains('open')) {
+      turnElapsed += dt;
+      const remaining = Math.max(0, settings.autoTurnSec - turnElapsed);
+      const rounded = Math.ceil(remaining);
+      if (rounded !== lastShownCountdown) {
+        lastShownCountdown = rounded;
+        updateAutoTurnButton(remaining);
+      }
+      if (turnElapsed >= settings.autoTurnSec) {
+        advanceTurn(true);
+      }
+    }
+
+    updateClouds(dt);
+
+    const whiteRainClouds = state.clouds.filter(c => c.mode === 'whiteRain');
+    const darkStormClouds = state.clouds.filter(c => c.mode === 'darkStorm');
+
+    let buildingsDestroyed = false;
+    for (let i = state.buildings.length - 1; i >= 0; i--) {
+      const b = state.buildings[i];
+      if (!b || b.destroyed) continue;
+      if (b.rainCooldown > 0) b.rainCooldown = Math.max(0, b.rainCooldown - dt);
+      if (b.stormCooldown > 0) b.stormCooldown = Math.max(0, b.stormCooldown - dt);
+      if (b.tornadoCooldown > 0) b.tornadoCooldown = Math.max(0, b.tornadoCooldown - dt);
+
+      // 1. Check tornado destruction FIRST so destroyed crops never receive rain payout
+      if (state.tornado && b.tornadoCooldown === 0) {
+        if (Math.hypot(state.tornado.x - b.x, state.tornado.y - b.y) < 34) {
+          b.tornadoCooldown = 3.0;
+          const spec = SPECS[b.type];
+          const survives = spec && spec.resilient ? (Math.random() < 0.85) : (Math.random() < 0.25);
+          if (survives) {
+            addPopup(b.x, b.y - 18, `🛡️ ${spec.label} weathered tornado!`);
+          } else {
+            b.destroyed = true;
+            state.buildings.splice(i, 1);
+            addPopup(b.x, b.y - 18, `🌪️ ${spec ? spec.label : 'Building'} destroyed!`);
+            sfx('demolish');
+            hudDirty = true;
+            buildingsDestroyed = true;
+            continue;
+          }
+        }
+      }
+
+      if (b.type === 'crop') {
+        // 2. Check dark storm crop damage BEFORE white rain reward
+        if (b.stormCooldown === 0) {
+          const hitStorm = darkStormClouds.find(c => Math.hypot(c.x - b.x, c.y - b.y) < 48);
+          if (hitStorm) {
+            b.stormCooldown = 3.2;
+            if (Math.random() < 0.28) {
+              b.destroyed = true;
+              state.buildings.splice(i, 1);
+              addPopup(b.x, b.y - 18, '⛈️ Crop destroyed by storm!');
+              sfx('demolish');
+              hudDirty = true;
+              buildingsDestroyed = true;
+              continue;
+            }
+          }
+        }
+
+        // 3. Only active, surviving crops earn food & gold from white rain clouds
+        if (!b.destroyed && b.rainCooldown === 0) {
+          const hitRain = whiteRainClouds.find(c => Math.hypot(c.x - b.x, c.y - b.y) < 56);
+          if (hitRain) {
+            const mult = isInFertilePatch(b.x, b.y) ? 2 : 1;
+            const gainFood = 25 * mult;
+            const gainGold = (settings.returns.crop ?? 15) * mult;
+            state.food += gainFood;
+            state.gold += gainGold;
+            b.rainCooldown = 2.6;
+            addPopup(b.x, b.y - 16, `🌧️🌾 +${gainFood} Food, +$${gainGold}`);
+            sfx('rainCrop');
+            hudDirty = true;
+          }
+        }
+      }
+    }
+    if (buildingsDestroyed) persistGameplayToDb(true);
+
+    const fleetDirty = window.UtopiaFleetAI
+      ? window.UtopiaFleetAI.updateFleetAndFish({
+          state,
+          dt,
+          safeBays,
+          selectedBoat,
+          isClearWater,
+          addPopup,
+          worldW: WORLD_W,
+          worldH: WORLD_H,
+          settings
+        })
+      : false;
+
+    if (state.fish.length < prevFishCount) {
+      sfx('catchFish');
+    }
+    if (state.pirates.length < prevPirateCount) {
+      sfx('sunkPirate');
+    }
+    prevFishCount = state.fish.length;
+    prevPirateCount = state.pirates.length;
+
+    // Dark Storms (50% sink chance) & Tornadoes (80% sink chance) vs Trawlers, PT Boats, and Pirates
+    let fleetSunk = false;
+    for (let i = state.boats.length - 1; i >= 0; i--) {
+      const v = state.boats[i];
+      if (v.stormCooldown > 0) v.stormCooldown = Math.max(0, v.stormCooldown - dt);
+      if (v.tornadoCooldown > 0) v.tornadoCooldown = Math.max(0, v.tornadoCooldown - dt);
+
+      const label = v.type === 'ptboat' ? 'PT Boat' : 'Trawler';
+
+      if (state.tornado && v.tornadoCooldown === 0) {
+        if (Math.hypot(state.tornado.x - v.x, state.tornado.y - v.y) < 36) {
+          v.tornadoCooldown = 3.0;
+          if (Math.random() < 0.80) {
+            state.boats.splice(i, 1);
+            if (selectedBoat === v.id) selectedBoat = null;
+            addPopup(v.x, v.y - 16, `🌪️ ${label} sunk by tornado!`);
+            sfx('demolish');
+            hudDirty = true;
+            fleetSunk = true;
+            continue;
+          } else {
+            addPopup(v.x, v.y - 16, `🛡️ ${label} survived tornado!`);
+          }
+        }
+      }
+
+      if (v.stormCooldown === 0) {
+        const hitStorm = darkStormClouds.find(c => Math.hypot(c.x - v.x, c.y - v.y) < 46);
+        if (hitStorm) {
+          v.stormCooldown = 3.2;
+          if (Math.random() < 0.50) {
+            state.boats.splice(i, 1);
+            if (selectedBoat === v.id) selectedBoat = null;
+            addPopup(v.x, v.y - 16, `⛈️ ${label} sunk in storm!`);
+            sfx('demolish');
+            hudDirty = true;
+            fleetSunk = true;
+            continue;
+          } else {
+            addPopup(v.x, v.y - 16, `⚓ ${label} weathered storm!`);
+          }
+        }
+      }
+    }
+
+    for (let i = state.pirates.length - 1; i >= 0; i--) {
+      const p = state.pirates[i];
+      if (p.stormCooldown > 0) p.stormCooldown = Math.max(0, p.stormCooldown - dt);
+      if (p.tornadoCooldown > 0) p.tornadoCooldown = Math.max(0, p.tornadoCooldown - dt);
+
+      if (state.tornado && p.tornadoCooldown === 0) {
+        if (Math.hypot(state.tornado.x - p.x, state.tornado.y - p.y) < 36) {
+          p.tornadoCooldown = 3.0;
+          if (Math.random() < 0.80) {
+            state.pirates.splice(i, 1);
+            addPopup(p.x, p.y - 16, '🌪️ Pirate sunk by tornado!');
+            sfx('sunkPirate');
+            hudDirty = true;
+            fleetSunk = true;
+            continue;
+          }
+        }
+      }
+
+      if (p.stormCooldown === 0) {
+        const hitStorm = darkStormClouds.find(c => Math.hypot(c.x - p.x, c.y - p.y) < 46);
+        if (hitStorm) {
+          p.stormCooldown = 3.2;
+          if (Math.random() < 0.50) {
+            state.pirates.splice(i, 1);
+            addPopup(p.x, p.y - 16, '⛈️ Pirate sunk in storm!');
+            sfx('sunkPirate');
+            hudDirty = true;
+            fleetSunk = true;
+            continue;
+          }
+        }
+      }
+    }
+
+    prevPirateCount = state.pirates.length;
+    if (fleetSunk) persistGameplayToDb(true);
+    if (selectedBoat && !state.boats.some(b => b.id === selectedBoat)) {
+      selectedBoat = null;
+      persistGameplayToDb(true);
+    }
+    if (fleetDirty) hudDirty = true;
+
+    if (state.tornado) {
+      state.tornado.x += state.tornado.vx * dt;
+      state.tornado.y += state.tornado.vy * dt;
+      state.tornado.life -= dt;
+      if (state.tornado.x < 55 || state.tornado.x > WORLD_W - 55) state.tornado.vx *= -1;
+      if (state.tornado.y < 55 || state.tornado.y > WORLD_H - 55) state.tornado.vy *= -1;
+      if (state.tornado.life <= 0) {
+        state.tornado = null;
+        addPopup(600, 180, '🌤️ Tornado cleared');
+        hudDirty = true;
+      }
+    }
+
+    state.popups.forEach(p => {
+      p.y -= 26 * dt;
+      p.life -= dt;
+    });
+    state.popups = state.popups.filter(p => p.life > 0);
+
+    if (hudDirty) updateHud();
+  }
+
+  function draw(now) {
+    if (!canvas.width || !canvas.height) resize();
+    ctx.save();
+    ctx.scale(canvas.width / WORLD_W, canvas.height / WORLD_H);
+
+    ctx.fillStyle = '#1582c2';
+    ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+
+    ctx.beginPath();
+    smoothIsland.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
+    ctx.closePath();
+    ctx.fillStyle = '#247a43';
+    ctx.fill();
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = '#e5cf99';
+    ctx.stroke();
+
+    drawFertilePatch();
+    mountains.forEach(drawMountain);
+    pines.forEach(([px, py]) => drawPineTree(px, py));
+
+    state.fish.forEach(f => drawFishShape(f.x, f.y, f.vx, f.vy, now));
+    state.buildings.forEach(b => drawPlainIcon(SPECS[b.type].icon, b.x, b.y, 34, { now }));
+    if (state._exportShip) {
+      drawPlainIcon('🚢', state._exportShip.x, state._exportShip.y, 38, { bob: true, now });
+    }
+
+    state.boats.forEach(v => drawPlainIcon(SPECS[v.type].icon, v.x, v.y, 34, { selected: v.id === selectedBoat, bob: true, now, boatType: v.type }));
+    state.pirates.forEach(p => drawPlainIcon('🏴‍☠️', p.x, p.y, 34, { bob: true, now }));
+    if (state.tornado) drawTornadoShape(state.tornado, now);
+
+    state.clouds.forEach(c => drawCloud(c, now));
+
+    state.popups.forEach(p => {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, Math.min(1, p.life));
+      ctx.font = 'bold 13px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const w = ctx.measureText(p.text).width + 16;
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+      ctx.fillRect(p.x - w / 2, p.y - 11, w, 22);
+      ctx.fillStyle = '#fde047';
+      ctx.fillText(p.text, p.x, p.y);
+      ctx.restore();
+    });
+
+    ctx.restore();
+  }
+
+  let last = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.1, (now - last) / 1000);
+    last = now;
+    update(dt);
+    draw(now);
+    requestAnimationFrame(loop);
+  }
+
+  const JOB_COUNTS = {
+    house: 0,
+    subdivision: 25,
+    crop: 20,
+    cow: 20,
+    factory: 80,
+    park: 10,
+    school: 35,
+    hospital: 45,
+    police: 30,
+    trawler: 15,
+    ptboat: 15
+  };
+
+  function syncJobCountsFromSettings() {
+    if (settings && settings.jobs) {
+      Object.keys(settings.jobs).forEach(k => {
+        if (typeof settings.jobs[k] === 'number') {
+          JOB_COUNTS[k] = Math.max(0, Math.floor(settings.jobs[k]));
+        }
+      });
+    }
+  }
+
+  function getTotalJobs() {
+    syncJobCountsFromSettings();
+    let total = 0;
+    for (const b of state.buildings) {
+      total += JOB_COUNTS[b.type] || 0;
+    }
+    for (const v of state.boats) {
+      total += JOB_COUNTS[v.type] || 0;
+    }
+    return total;
+  }
+
+  function getPopFinanceCost(pop) {
+    // $60 per 1,000 citizens to administer public & household finances
+    return Math.round((pop / 1000) * 60);
+  }
+
+    function getLaborStats() {
+    const jobs = getTotalJobs();
+    const laborForce = Math.round(state.pop * 0.60); // ~60% working age; ~40% children & seniors
+    const employed = Math.min(jobs, laborForce);
+    const unemployed = Math.max(0, laborForce - jobs);
+    const ratePer100 = Number(settings.unemploymentBenefitPer100 ?? 15);
+    const benefitCost = Math.round((unemployed / 100) * ratePer100);
+    const employmentRate = laborForce > 0 ? employed / laborForce : 1;
+    return { jobs, laborForce, employed, unemployed, benefitCost, employmentRate };
+  }
+
+  function updateMoodFromJobs() {
+    const stats = getLaborStats();
+    let delta = 0;
+    if (stats.employmentRate >= 0.70) {
+      delta = 3;
+    } else if (stats.employmentRate >= 0.45) {
+      delta = 1;
+    } else if (stats.employmentRate >= 0.25) {
+      delta = -2;
+    } else {
+      delta = -4;
+    }
+    state.mood = Math.max(35, Math.min(100, state.mood + delta));
+    return stats;
+  }
+
+  async function explicitSaveGame() {
+    syncJobCountsFromSettings();
+    const cleanState = Object.assign({}, state);
+    Object.keys(cleanState).forEach(k => { if (k.startsWith('_')) delete cleanState[k]; });
+    const payload = { state: cleanState, settings };
+
+    try {
+      localStorage.setItem('utopia_save_v1', JSON.stringify(payload));
+    } catch (e) {}
+
+    let dbSaved = false;
+    for (const url of ['/api/state', '/api/save', '/state']) {
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (res.ok) {
+          dbSaved = true;
+          break;
+        }
+      } catch (e) {}
+    }
+
+    if (typeof persistGameplayToDb === 'function') {
+      try { await persistGameplayToDb(true); } catch (e) {}
+    }
+
+    addPopup(600, 145, dbSaved ? '💾 Game Saved to SQLite!' : '💾 Game Saved Locally!');
+    sfx('select');
+  }
+
+  async function explicitLoadGame() {
+    let loaded = null;
+
+    for (const url of ['/api/state', '/api/load', '/state']) {
+      try {
+        const res = await fetch(url, { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && (data.state || data.buildings || typeof data.gold === 'number')) {
+            loaded = data;
+            break;
+          }
+        }
+      } catch (e) {}
+    }
+
+    if (!loaded) {
+      try {
+        const raw = localStorage.getItem('utopia_save_v1');
+        if (raw) loaded = JSON.parse(raw);
+      } catch (e) {}
+    }
+
+    if (!loaded) {
+      addPopup(600, 145, '⚠️ No saved game found');
+      sfx('alert');
+      return;
+    }
+
+    const loadedState = loaded.state ? loaded.state : loaded;
+    if (loaded.settings) {
+      Object.assign(settings, loaded.settings);
+      if (loaded.settings.returns) settings.returns = Object.assign({}, settings.returns, loaded.settings.returns);
+      if (loaded.settings.jobs) settings.jobs = Object.assign({}, settings.jobs, loaded.settings.jobs);
+    }
+
+    Object.assign(state, loadedState);
+    if (!Array.isArray(state.buildings)) state.buildings = [];
+    if (!Array.isArray(state.boats)) state.boats = [];
+    if (!Array.isArray(state.fish)) state.fish = [];
+    if (!Array.isArray(state.pirates)) state.pirates = [];
+    if (!Array.isArray(state.clouds)) state.clouds = [];
+
+    syncJobCountsFromSettings();
+    selectedBoat = null;
+    hudDirty = true;
+    updateHud();
+    addPopup(600, 145, `📂 Loaded Year ${state.year} • Month ${state.turn}`);
+    sfx('select');
+  }
+
+  function sanitizeEconomyNumbers() {
+    if (!Number.isFinite(Number(state.gold))) state.gold = 0;
+    else state.gold = Math.round(Number(state.gold));
+    if (!Number.isFinite(Number(state.food))) state.food = 0;
+    else state.food = Math.max(0, Math.round(Number(state.food)));
+    if (!Number.isFinite(Number(state.pop))) state.pop = 0;
+    else state.pop = Math.max(0, Math.round(Number(state.pop)));
+    if (!Number.isFinite(Number(state.mood))) state.mood = 75;
+  }
+
+
+  function computeSubdivisionJobs(jobsObj) {
+    const j = jobsObj || {};
+    const s = Number.isFinite(Number(j.school)) ? Number(j.school) : 35;
+    const h = Number.isFinite(Number(j.hospital)) ? Number(j.hospital) : 45;
+    const p = Number.isFinite(Number(j.police)) ? Number(j.police) : 30;
+    const ho = Number.isFinite(Number(j.house)) ? Number(j.house) : 0;
+    return Math.max(0, Math.round(s + h + p + ho));
+  }
+
+  function updateHud() {
+    window.__UTOPIA_STATE__ = state;
+    window.__UTOPIA_SETTINGS__ = settings;
+    try {
+      if (typeof settings !== 'undefined' && settings && settings.jobs) {
+        const subSum = computeSubdivisionJobs(settings.jobs);
+        settings.jobs.subdivision = subSum;
+        if (typeof JOB_COUNTS !== 'undefined') JOB_COUNTS.subdivision = subSum;
+        const subInput = document.getElementById('set-jobs-subdivision');
+        if (subInput && document.activeElement !== subInput) subInput.value = subSum;
+      }
+    } catch (e) {}
+
+  try { if (typeof state !== 'undefined') window.__UTOPIA_STATE__ = state; if (typeof settings !== 'undefined') window.__UTOPIA_SETTINGS__ = settings; } catch (e) {}
+
+    sanitizeEconomyNumbers();
+    document.getElementById('hud-year').textContent = `${state.year}`;
+    document.getElementById('hud-turn').textContent = `${state.turn} / 12`;
+    document.getElementById('hud-gold').textContent = `💰 $${state.gold.toLocaleString()}`;
+    document.getElementById('hud-pop').textContent = `👥 ${state.pop.toLocaleString()}`;
+    document.getElementById('hud-food').textContent = `🌾 ${state.food.toLocaleString()}`;
+    document.getElementById('hud-mood').textContent = `😊 ${state.mood}%`;
+    const hasStormCloud = state.clouds && state.clouds.some(c => c.mode === 'darkStorm' && c.raining);
+    const hasRainCloud = state.clouds && state.clouds.some(c => c.mode === 'whiteRain' && c.raining);
+    document.getElementById('hud-weather').textContent = state.tornado
+      ? '🌪️ Rare Tornado'
+      : (hasStormCloud ? '⛈️ Stormy Skies' : (hasRainCloud ? '🌦️ Light Rain' : '⛅ Simple Clouds'));
+    document.getElementById('hud-mode').textContent = draggingItem
+      ? '✋ Moving Item'
+      : (selectedBoat ? '🧭 Manual Boat Control' : '');
+    const labor = getLaborStats();
+    state._totalJobs = labor.jobs;
+    state._laborForce = labor.laborForce;
+    state._employed = labor.employed;
+    state._unemployed = labor.unemployed;
+    state._benefitCost = labor.benefitCost;
+    state._employmentRate = labor.employmentRate;
+    state._financeCost = getPopFinanceCost(state.pop);
+    if (window.UtopiaAdvisorUI) window.UtopiaAdvisorUI.refresh(state);
+  }
+
+  const ITEM_DESCRIPTIONS = {
+    select:      { title: '✋ Move / Select',    meta: 'Drag items • Click boat for order', desc: 'Drag any building or boat to move it. Click a boat to set a manual sea waypoint.' },
+    house:       { title: '🏘️ House',          meta: '+500 Housing • Tornado resilient', desc: 'Homes for islanders. Adds housing capacity and pays a gold return each turn.' },
+    subdivision: { title: '🏙️ Subdivision',   meta: '+1,500 Housing • Civic bundle', desc: 'Large neighborhood with built-in hospital, school, and police coverage plus higher gold return.' },
+    crop:        { title: '🌾 Crops',          meta: 'Food + Rain Gold • *2 in Fertile Patch', desc: 'Produces food each turn and earns extra food & gold when white rain passes over. Damaged by dark storms.' },
+    cow:         { title: '🐄 Cows',           meta: 'Livestock Food + Gold • *2 in Fertile Patch', desc: 'Grazing cattle that boost food reserves and gold return each turn; doubles output in the fertile patch.' },
+    factory:     { title: '🏭 Factory',        meta: 'Gold Return / Turn', desc: 'Industrial building generating gold returns each turn.' },
+    park:        { title: '🌳 Park',           meta: '+Mood • Tornado resilient', desc: 'Public park that boosts citizen mood and pays a gold return each turn.' },
+    school:      { title: '🏫 School',         meta: 'Education + Mood • Tornado resilient', desc: 'Educates islanders and supports growth and morale.' },
+    hospital:    { title: '🏥 Hospital',       meta: 'Healthcare + Faster Growth', desc: 'Improves health and mood, and speeds up population growth.' },
+    police:      { title: '🚓 Police Station', meta: 'Civil Order • Tornado resilient', desc: 'Keeps order across the island and provides a gold return each turn.' },
+    trawler:     { title: '⛵ Trawler',        meta: 'Sea • Auto-hunts fish (+40 Food + Gold)', desc: 'Automatically hunts fish for food and gold return. Shelters in a bay when pirates appear.' },
+    port:        { title: '⚓ Coastal Port',   meta: 'Coast Only • Exports & Jobs', desc: 'Must be built right along the shoreline. Attracts export ships to buy surplus food, factory goods & meat for gold and employs dockworkers.' },
+    ptboat:      { title: '🚢 PT Boat',        meta: 'Sea • Patrol & Pirate Bounty', desc: 'Sinks pirate ships for a gold bounty and holds steady when no pirates are active.' },
+    demolish:    { title: '🧨 Demolish',       meta: 'Refunds +$50 Gold', desc: 'Removes a building or boat and refunds $50 gold.' }
+  };
+
+  function showItemInfo(key) {
+    syncJobCountsFromSettings();
+    const box = document.getElementById('utopia-item-info');
+    const info = ITEM_DESCRIPTIONS[key];
+    if (!box || !info) return;
+    const costText = (SPECS[key] && typeof SPECS[key].cost === 'number') ? `Cost: $${SPECS[key].cost} • ` : '';
+    const retText = (settings.returns && typeof settings.returns[key] === 'number' && settings.returns[key] > 0)
+      ? `Return: +$${settings.returns[key]} • `
+      : '';
+    const jobsVal = JOB_COUNTS[key] || 0;
+    const jobsLine = (key === 'select' || key === 'demolish')
+      ? ''
+      : `<div class="info-meta" style="color:#fde047;">👷 Employs: ${jobsVal} ${jobsVal === 1 ? 'person' : 'people'}</div>`;
+    box.innerHTML = `<div class="info-title">${info.title}</div><div class="info-meta">${costText}${retText}${info.meta}</div>${jobsLine}<div class="info-desc">${info.desc}</div>`;
+    box.classList.add('visible');
+  }
+
+  function setTool(newTool) {
+    tool = newTool;
+    document.querySelectorAll('.tool-btn').forEach(b => b.classList.toggle('active', b.dataset.tool === newTool));
+  }
+
+  document.querySelectorAll('.tool-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const t = btn.dataset.tool;
+      if (!t) return;
+      if (t !== 'select') {
+        selectedBoat = null;
+        updateHud();
+      }
+      setTool(t);
+      showItemInfo(t);
+      sfx('select');
+    });
+  });
+
+  function canvasCoords(e) {
+    const r = canvas.getBoundingClientRect();
+    return {
+      x: ((e.clientX - r.left) / r.width) * WORLD_W,
+      y: ((e.clientY - r.top) / r.height) * WORLD_H
+    };
+  }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    const { x, y } = canvasCoords(e);
+    if (tool !== 'select') return;
+
+    const hitB = state.buildings.find(b => Math.hypot(b.x - x, b.y - y) < 24);
+    if (hitB) {
+      draggingItem = { kind: 'building', item: hitB, moved: false };
+      selectedBoat = null;
+      sfx('select');
+      updateHud();
+      return;
+    }
+
+    const hitV = state.boats.find(v => Math.hypot(v.x - x, v.y - y) < 26);
+    if (hitV) {
+      draggingItem = { kind: 'boat', item: hitV, moved: false };
+      selectedBoat = hitV.id;
+      sfx('select');
+      updateHud();
+    }
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    if (!draggingItem) return;
+    const { x, y } = canvasCoords(e);
+    if (draggingItem.kind === 'building') {
+      if (isLand(x, y)) {
+        draggingItem.item.x = x;
+        draggingItem.item.y = y;
+        draggingItem.moved = true;
+      }
+    } else if (draggingItem.kind === 'boat') {
+      if (!isLand(x, y)) {
+        draggingItem.item.x = x;
+        draggingItem.item.y = y;
+        draggingItem.item.tx = x;
+        draggingItem.item.ty = y;
+        draggingItem.moved = true;
+      }
+    }
+  });
+
+  window.addEventListener('pointerup', () => {
+    if (!draggingItem) return;
+    const wasMoved = draggingItem.moved;
+    const target = draggingItem.item;
+    draggingItem = null;
+    updateHud();
+    if (wasMoved && target) {
+      addPopup(target.x, target.y - 16, '✋ Moved');
+      persistGameplayToDb(true);
+    }
+  });
+
+  canvas.addEventListener('click', (e) => {
+    const { x, y } = canvasCoords(e);
+
+    if (tool === 'demolish') {
+      const bi = state.buildings.findIndex(b => Math.hypot(b.x - x, b.y - y) < 24);
+      if (bi !== -1) {
+        state.buildings.splice(bi, 1);
+        state.gold += 50;
+        addPopup(x, y - 10, '🧨 +$50');
+        sfx('demolish');
+        updateHud();
+        persistGameplayToDb(true);
+        return;
+      }
+      const vi = state.boats.findIndex(v => Math.hypot(v.x - x, v.y - y) < 24);
+      if (vi !== -1) {
+        const removed = state.boats[vi];
+        state.boats.splice(vi, 1);
+        if (selectedBoat === removed.id) selectedBoat = null;
+        state.gold += 50;
+        addPopup(x, y - 10, '🧨 Demolished +$50');
+        sfx('demolish');
+        updateHud();
+        persistGameplayToDb(true);
+      }
+      return;
+    }
+
+    if (tool === 'select') {
+      if (selectedBoat && !isLand(x, y)) {
+        const boat = state.boats.find(v => v.id === selectedBoat);
+        if (boat) {
+          boat.tx = x;
+          boat.ty = y;
+          boat.manualOrder = true;
+          sfx('select');
+        }
+      }
+      return;
+    }
+
+    const spec = SPECS[tool];
+    if (!spec || state.gold < spec.cost) return;
+    const land = isLand(x, y);
+    if (!spec.sea && !land) return;
+    if (spec.sea && land) return;
+
+    state.gold -= spec.cost;
+    if (spec.sea) {
+      state.boats.push({ id: 'v-' + Date.now(), type: tool, x, y, tx: x, ty: y, catchCooldown: 0 });
+    } else {
+      const fertileNote = (tool === 'crop' && isInFertilePatch(x, y));
+      state.buildings.push({ id: 'b-' + Date.now(), type: tool, x, y, rainCooldown: 0, stormCooldown: 0, tornadoCooldown: 0 });
+      if (tool === 'hospital') state.mood = Math.min(100, state.mood + 6);
+      if (tool === 'school') state.mood = Math.min(100, state.mood + 4);
+      if (tool === 'park') state.mood = Math.min(100, state.mood + 8);
+      if (fertileNote) addPopup(x, y - 28, '🌱 Fertile *2!');
+    }
+    addPopup(x, y - 12, `${spec.icon} -$${spec.cost}`);
+    sfx('build');
+    updateHud();
+    persistGameplayToDb(true);
+  });
+
+  // Auto-Turn toggle
+  document.getElementById('btn-autoturn').addEventListener('click', async () => {
+    settings.autoTurnEnabled = !settings.autoTurnEnabled;
+    turnElapsed = 0;
+    updateAutoTurnButton();
+    sfx('select');
+    await persistSettingsToDb();
+  });
+
+  // Settings Modal controls
+  const modal = document.getElementById('settings-modal');
+  function populateSettingsForm() {
+    ITEM_KEYS.forEach(k => {
+      const cEl = document.getElementById(`set-cost-${k}`);
+      const rEl = document.getElementById(`set-ret-${k}`);
+      if (cEl) cEl.value = settings.costs[k];
+      if (rEl) rEl.value = settings.returns[k];
+    });
+    document.getElementById('set-autoturn-sec').value = settings.autoTurnSec;
+    document.getElementById('set-unemp-benefit').value = settings.unemploymentBenefitPer100 ?? 15;
+    ['factory','hospital','school','police','crop','cow','subdivision','park','trawler','ptboat','port'].forEach(k => {
+      const el = document.getElementById('set-jobs-' + k);
+      if (el) el.value = (settings.jobs && typeof settings.jobs[k] === 'number') ? settings.jobs[k] : (JOB_COUNTS[k] || 0);
+    });
+    document.getElementById('set-food-crop').value = settings.foodCrop;
+    document.getElementById('set-rain-chance').value = settings.rainChance ?? 30;
+    document.getElementById('set-storm-chance').value = settings.stormChance;
+    document.getElementById('set-tornado-chance').value = settings.tornadoChance;
+  }
+
+  document.getElementById('btn-settings').addEventListener('click', () => {
+    populateSettingsForm();
+    modal.classList.add('open');
+    sfx('select');
+  });
+
+  document.getElementById('btn-close-settings').addEventListener('click', () => {
+    modal.classList.remove('open');
+    sfx('select');
+  });
+
+  document.getElementById('btn-defaults-settings').addEventListener('click', () => {
+    settings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+    turnElapsed = 0;
+    applySettingsToSpecs();
+    populateSettingsForm();
+    sfx('select');
+  });
+
+        if (settings && settings.jobs) {
+        const subSum = computeSubdivisionJobs(settings.jobs);
+        settings.jobs.subdivision = subSum;
+        if (typeof JOB_COUNTS !== 'undefined') JOB_COUNTS.subdivision = subSum;
+      }
+
+  document.getElementById('btn-save-settings').addEventListener('click', async () => {
+    ITEM_KEYS.forEach(k => {
+      const cEl = document.getElementById(`set-cost-${k}`);
+      const rEl = document.getElementById(`set-ret-${k}`);
+      if (cEl) settings.costs[k] = Math.max(10, Number(cEl.value) || DEFAULT_SETTINGS.costs[k]);
+      if (rEl) settings.returns[k] = Math.max(0, Number(rEl.value) ?? DEFAULT_SETTINGS.returns[k]);
+    });
+    settings.autoTurnSec = Math.min(300, Math.max(3, Number(document.getElementById('set-autoturn-sec').value) || 15));
+    settings.unemploymentBenefitPer100 = Math.max(0, Number(document.getElementById('set-unemp-benefit').value) ?? 15);
+    settings.jobs = settings.jobs || {};
+    ['factory','hospital','school','police','crop','cow','subdivision','park','trawler','ptboat'].forEach(k => {
+      const el = document.getElementById('set-jobs-' + k);
+      const val = el ? Math.max(0, Math.floor(Number(el.value) || 0)) : (JOB_COUNTS[k] || 0);
+      settings.jobs[k] = val;
+      JOB_COUNTS[k] = val;
+    });
+    settings.foodCrop = Math.max(0, Number(document.getElementById('set-food-crop').value) || 0);
+    settings.rainChance = Math.min(100, Math.max(0, Number(document.getElementById('set-rain-chance').value) || 0));
+    settings.stormChance = Math.min(100, Math.max(0, Number(document.getElementById('set-storm-chance').value) || 0));
+    settings.tornadoChance = Math.min(100, Math.max(0, Number(document.getElementById('set-tornado-chance').value) || 0));
+    turnElapsed = 0;
+
+    applySettingsToSpecs();
+    await persistSettingsToDb();
+    modal.classList.remove('open');
+    addPopup(600, 180, '⚙️ Settings Saved to SQLite');
+    sfx('save');
+  });
+
+  document.getElementById('btn-sound').addEventListener('click', () => {
+    if (!window.UtopiaSound) return;
+    unlockAudioNow();
+    const nowMuted = window.UtopiaSound.setMuted(!window.UtopiaSound.isMuted());
+    document.getElementById('btn-sound').textContent = nowMuted ? '🔇 Muted' : '🔊 Sound';
+    if (!nowMuted) {
+      unlockAudioNow();
+      sfx('select');
+    }
+  });
+
+  document.getElementById('btn-save').addEventListener('click', async () => {
+    await persistGameplayToDb(false);
+    sfx('save');
+  });
+
+  document.getElementById('btn-load').addEventListener('click', async () => {
+    const ok = await loadFromDb();
+    if (!ok) addPopup(600, 180, '⚠️ No Saved Game');
+    sfx('load');
+  });
+
+  document.getElementById('btn-turn').addEventListener('click', async () => {
+    await advanceTurn(false);
+  });
+
+  document.getElementById('btn-reset').addEventListener('click', async () => {
+    turnElapsed = 0;
+    state.turn = 1;
+    state.year = 1;
+    state.gold = 1250;
+    state.pop = 1000;
+    state.food = 680;
+    state.mood = 80;
+    state.raining = false;
+    state.tornado = null;
+    state.pirates = [];
+    prevPirateCount = 0;
+    state.buildings = [];
+    state.boats = [];
+    selectedBoat = null;
+    draggingItem = null;
+    updateHud();
+    addPopup(600, 180, '🌱 Island Reset');
+    sfx('select');
+    await persistGameplayToDb(true);
+  });
+
+  window.addEventListener('resize', resize);
+  resize();
+  applySettingsToSpecs();
+  updateHud();
+  loadFromDb();
+  requestAnimationFrame(loop);
+})();
+</script>
+<script>
+  (function utopiaSingleAnnualReport() {
+    let timer = null;
+
+    function getStateObj() {
+      if (window.__UTOPIA_STATE__ && typeof window.__UTOPIA_STATE__ === 'object') {
+        return window.__UTOPIA_STATE__;
+      }
+      try {
+        const raw = localStorage.getItem('utopia_save_v1');
+        if (raw) {
+          const p = JSON.parse(raw);
+          return p && p.state ? p.state : (p || {});
+        }
+      } catch (e) {}
+      return {};
+    }
+
+    function getSettingsObj() {
+      if (window.__UTOPIA_SETTINGS__ && typeof window.__UTOPIA_SETTINGS__ === 'object') {
+        return window.__UTOPIA_SETTINGS__;
+      }
+      return {};
+    }
+
+    function ensurePanel() {
+      const stage = document.getElementById('stage') || document.body;
+      let panel = document.getElementById('utopia-report-panel');
+      if (!panel) {
+        panel = document.createElement('div');
+        panel.id = 'utopia-report-panel';
+        panel.style.cssText = [
+          'position:absolute',
+          'top:14px',
+          'right:14px',
+          'width:315px',
+          'max-width:calc(100vw - 28px)',
+          'max-height:calc(100% - 95px)',
+          'overflow:auto',
+          'z-index:25',
+          'background:rgba(10, 26, 44, 0.42)',
+          'backdrop-filter:blur(4px)',
+          '-webkit-backdrop-filter:blur(4px)',
+          'border:1px solid rgba(125, 211, 252, 0.28)',
+          'border-radius:10px',
+          'padding:11px 13px',
+          'box-shadow:0 6px 18px rgba(0, 0, 0, 0.25)',
+          'color:#f8fafc',
+          'font-size:12px',
+          'display:none'
+        ].join(';');
+        stage.appendChild(panel);
+      }
+      return panel;
+    }
+
+    function renderPanel(panel) {
+      const st = getStateObj();
+      const cfg = getSettingsObj();
+      const ret = cfg.returns || {};
+      const jobsCfg = Object.assign({
+        house: 0, subdivision: 110, crop: 20, cow: 20, factory: 80,
+        park: 10, school: 35, hospital: 45, police: 30, port: 30,
+        trawler: 15, ptboat: 15
+      }, cfg.jobs || {});
+
+      if (cfg.jobs) {
+        jobsCfg.subdivision =
+          (Number(jobsCfg.school) || 0) +
+          (Number(jobsCfg.hospital) || 0) +
+          (Number(jobsCfg.police) || 0) +
+          (Number(jobsCfg.house) || 0);
+      }
+
+      const fCrop = Number.isFinite(Number(cfg.foodCrop)) ? Number(cfg.foodCrop) : 120;
+      const fCow = Number.isFinite(Number(cfg.foodCow)) ? Number(cfg.foodCow) : 95;
+      const fTrawl = Number.isFinite(Number(cfg.foodTrawler)) ? Number(cfg.foodTrawler) : 140;
+
+      const items = [
+        ['house', '🏘️ House', 'b', Number(ret.house) || 0, 0],
+        ['subdivision', '🏙️ Subdiv', 'b', Number(ret.subdivision) || 0, 0],
+        ['crop', '🌾 Crops', 'b', Number(ret.crop) || 0, fCrop],
+        ['cow', '🐄 Cows', 'b', Number(ret.cow) || 0, fCow],
+        ['factory', '🏭 Factory', 'b', Number(ret.factory) || 220, 0],
+        ['port', '⚓ Port', 'b', Number(ret.port) || 160, 0],
+        ['park', '🌳 Park', 'b', Number(ret.park) || 0, 0],
+        ['school', '🏫 School', 'b', Number(ret.school) || 0, 0],
+        ['hospital', '🏥 Hospital', 'b', Number(ret.hospital) || 0, 0],
+        ['police', '🚓 Police', 'b', Number(ret.police) || 0, 0],
+        ['trawler', '⛵ Trawler', 'v', Number(ret.trawler) || 75, fTrawl],
+        ['ptboat', '🚢 PT Boat', 'v', Number(ret.ptboat) || 0, 0]
+      ];
+
+      const buildings = Array.isArray(st.buildings) ? st.buildings : [];
+      const boats = Array.isArray(st.boats) ? st.boats : [];
+
+      let sumItems = 0, sumEmp = 0, sumGoldYr = 0, sumFoodYr = 0;
+      const rows = items.map(([key, label, kind, gMo, fMo]) => {
+        const qty = kind === 'b'
+          ? buildings.filter(x => x && x.type === key).length
+          : boats.filter(x => x && x.type === key).length;
+        const emp = qty * (Number(jobsCfg[key]) || 0);
+        const gYr = qty * gMo * 12;
+        const fYr = qty * fMo * 12;
+        sumItems += qty;
+        sumEmp += emp;
+        sumGoldYr += gYr;
+        sumFoodYr += fYr;
+        return { key, label, qty, emp, gYr, fYr };
+      });
+
+      const activeRows = rows.filter(r => r.qty > 0 || ['port', 'factory', 'crop', 'cow', 'trawler'].includes(r.key));
+      const rowsHtml = activeRows.map(r => `
+        <div style="display:grid;grid-template-columns:1.35fr 0.45fr 0.7fr 0.9fr 0.9fr;gap:3px;padding:3px 0;border-bottom:1px solid rgba(148,163,184,0.16);align-items:center;">
+          <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${r.label}</span>
+          <span style="text-align:right;">${r.qty}</span>
+          <span style="text-align:right;color:#fde047;">${r.emp}</span>
+          <span style="text-align:right;color:#86efac;">+$${r.gYr.toLocaleString()}</span>
+          <span style="text-align:right;color:#7dd3fc;">+${r.fYr.toLocaleString()}</span>
+        </div>
+      `).join('');
+
+      panel.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;padding-bottom:5px;border-bottom:1px solid rgba(148,163,184,0.25);">
+          <div>
+            <span style="font-weight:700;letter-spacing:0.04em;color:#7dd3fc;">📊 ANNUAL REPORT</span>
+            <span style="font-size:11px;color:#cbd5e1;margin-left:6px;">Y${st.year || 1} M${st.turn || 1}</span>
+          </div>
+          <button id="btn-close-report-stage" type="button" style="background:rgba(30,41,59,0.75);color:#f8fafc;border:1px solid rgba(148,163,184,0.35);border-radius:5px;padding:1px 7px;font-size:11px;cursor:pointer;">✕</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;background:rgba(15,23,42,0.45);padding:6px 8px;border-radius:6px;margin-bottom:6px;font-size:11px;">
+          <div>Items: <strong>${sumItems.toLocaleString()}</strong></div>
+          <div>Employees: <strong style="color:#fde047;">${sumEmp.toLocaleString()}</strong></div>
+          <div>Gold/Yr: <strong style="color:#86efac;">+$${sumGoldYr.toLocaleString()}</strong></div>
+          <div>Food/Yr: <strong style="color:#7dd3fc;">+${sumFoodYr.toLocaleString()}</strong></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1.35fr 0.45fr 0.7fr 0.9fr 0.9fr;gap:3px;font-size:10px;color:#cbd5e1;text-transform:uppercase;padding-bottom:3px;">
+          <span>Item</span>
+          <span style="text-align:right;">Qty</span>
+          <span style="text-align:right;">Emp</span>
+          <span style="text-align:right;">Gold/Y</span>
+          <span style="text-align:right;">Food/Y</span>
+        </div>
+        ${rowsHtml}
+        <div style="display:grid;grid-template-columns:1.35fr 0.45fr 0.7fr 0.9fr 0.9fr;gap:3px;padding:6px 4px;margin-top:4px;border-top:1px solid rgba(148,163,184,0.45);font-weight:700;font-size:12px;color:#fde047;background:rgba(15,23,42,0.5);border-radius:6px;">
+          <span>Totals</span>
+          <span style="text-align:right;color:#f8fafc;">${sumItems.toLocaleString()}</span>
+          <span style="text-align:right;color:#fde047;">${sumEmp.toLocaleString()}</span>
+          <span style="text-align:right;color:#86efac;">+$${sumGoldYr.toLocaleString()}</span>
+          <span style="text-align:right;color:#7dd3fc;">+${sumFoodYr.toLocaleString()}</span>
+        </div>
+      `;
+
+      const closeBtn = document.getElementById('btn-close-report-stage');
+      if (closeBtn) {
+        closeBtn.onclick = (e) => {
+          e.stopPropagation();
+          panel.style.display = 'none';
+          if (timer) { clearInterval(timer); timer = null; }
+        };
+      }
+    }
+
+    document.addEventListener('click', (e) => {
+      const btn = e.target && e.target.closest ? e.target.closest('#btn-annual-report') : null;
+      if (!btn) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      const panel = ensurePanel();
+      if (panel.style.display === 'block') {
+        panel.style.display = 'none';
+        if (timer) { clearInterval(timer); timer = null; }
+      } else {
+        renderPanel(panel);
+        panel.style.display = 'block';
+        if (timer) clearInterval(timer);
+        timer = setInterval(() => {
+          if (panel.style.display === 'block') renderPanel(panel);
+        }, 1000);
+      }
+    }, true);
+  })();
+</script>
+
+</body>
+</html>

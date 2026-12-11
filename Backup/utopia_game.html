@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Utopia — Island Strategy Simulation</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #071b2c;
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    #layout {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+    }
+    #top-bar {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 12px;
+      padding: 6px 14px;
+      background: #0f243a;
+      border-bottom: 2px solid #1e3f66;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .brand-title {
+      font-size: 15px;
+      letter-spacing: 0.04em;
+      color: #7dd3fc;
+      white-space: nowrap;
+    }
+    .hud-center {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+    .stat-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1.15;
+    }
+    .stat-label {
+      font-size: 9px;
+      letter-spacing: 0.06em;
+      color: #93c5fd;
+      text-transform: uppercase;
+    }
+    .stat-val {
+      font-size: 13px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+    .hud-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    button {
+      background: #1b3654;
+      color: #f8fafc;
+      border: 1.5px solid #3b6998;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:hover { background: #264b75; }
+    button.active {
+      border-color: #facc15;
+      background: #1e4620;
+    }
+    #stage {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      min-height: 240px;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    #bottom-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 10px;
+      background: #0f243a;
+      border-top: 2px solid #1e3f66;
+    }
+    .tool-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 64px;
+      padding: 5px 6px;
+    }
+    .tool-icon { font-size: 18px; line-height: 1.1; }
+    .tool-label { font-size: 10px; margin-top: 2px; }
+    .tool-cost { font-size: 9px; color: #86efac; }
+  </style>
+</head>
+<body>
+<div id="layout">
+  <div id="top-bar">
+    <span class="brand-title">🏝️ UTOPIA</span>
+
+    <div class="hud-center">
+      <div class="stat-box"><span class="stat-label">Turn</span><span class="stat-val" id="hud-turn">1</span></div>
+      <div class="stat-box"><span class="stat-label">Gold</span><span class="stat-val" id="hud-gold">💰 $1,250</span></div>
+      <div class="stat-box"><span class="stat-label">Population</span><span class="stat-val" id="hud-pop">👥 1,000</span></div>
+      <div class="stat-box"><span class="stat-label">Food</span><span class="stat-val" id="hud-food">🌾 680</span></div>
+      <div class="stat-box"><span class="stat-label">Mood</span><span class="stat-val" id="hud-mood">😊 80%</span></div>
+      <div class="stat-box"><span class="stat-label">Weather</span><span class="stat-val" id="hud-weather">⛅ Partly Cloudy</span></div>
+      <span id="hud-mode" style="color:#facc15;font-size:12px;"></span>
+    </div>
+
+    <div class="hud-actions">
+      <button id="btn-save">💾 Save</button>
+      <button id="btn-load">📂 Load</button>
+      <button id="btn-turn">⏭️ Next Turn</button>
+      <button id="btn-reset">🌱 Reset Island</button>
+    </div>
+  </div>
+
+  <div id="stage">
+    <canvas id="map"></canvas>
+  </div>
+
+  <div id="bottom-bar">
+    <button class="tool-btn active" data-tool="select"><span class="tool-icon">🔍</span><span class="tool-label">Select</span><span class="tool-cost">&nbsp;</span></button>
+    <button class="tool-btn" data-tool="house"><span class="tool-icon">🏘️</span><span class="tool-label">House</span><span class="tool-cost">$300</span></button>
+    <button class="tool-btn" data-tool="subdivision"><span class="tool-icon">🏙️</span><span class="tool-label">Subdiv</span><span class="tool-cost">$650</span></button>
+    <button class="tool-btn" data-tool="crop"><span class="tool-icon">🌾</span><span class="tool-label">Crops</span><span class="tool-cost">$150</span></button>
+    <button class="tool-btn" data-tool="factory"><span class="tool-icon">🏭</span><span class="tool-label">Factory</span><span class="tool-cost">$800</span></button>
+    <button class="tool-btn" data-tool="park"><span class="tool-icon">🌳</span><span class="tool-label">Park</span><span class="tool-cost">$750</span></button>
+    <button class="tool-btn" data-tool="school"><span class="tool-icon">🏫</span><span class="tool-label">School</span><span class="tool-cost">$500</span></button>
+    <button class="tool-btn" data-tool="hospital"><span class="tool-icon">🏥</span><span class="tool-label">Hospital</span><span class="tool-cost">$700</span></button>
+    <button class="tool-btn" data-tool="police"><span class="tool-icon">🚓</span><span class="tool-label">Police</span><span class="tool-cost">$450</span></button>
+    <button class="tool-btn" data-tool="trawler"><span class="tool-icon">⛵</span><span class="tool-label">Trawler</span><span class="tool-cost">$200</span></button>
+    <button class="tool-btn" data-tool="ptboat"><span class="tool-icon">🚢</span><span class="tool-label">PT Boat</span><span class="tool-cost">$180</span></button>
+    <button class="tool-btn" data-tool="demolish"><span class="tool-icon">🧨</span><span class="tool-label">Demolish</span><span class="tool-cost">+$50</span></button>
+  </div>
+</div>
+
+<script src="utopia_fleet_ai.js"></script>
+<script src="utopia_advisor_ui.js"></script>
+<script>
+(function () {
+  const WORLD_W = 1200;
+  const WORLD_H = 700;
+  const SAVE_KEY = 'utopia_island_save_v1';
+  const canvas = document.getElementById('map');
+  const ctx = canvas.getContext('2d');
+
+  const SPECS = {
+    house:       { icon: '🏘️', label: 'House',    cost: 300, sea: false },
+    subdivision: { icon: '🏙️', label: 'Subdiv',   cost: 650, sea: false },
+    crop:        { icon: '🌾', label: 'Crops',    cost: 150, sea: false },
+    factory:     { icon: '🏭', label: 'Factory',  cost: 800, sea: false },
+    park:        { icon: '🌳', label: 'Park',     cost: 750, sea: false },
+    school:      { icon: '🏫', label: 'School',   cost: 500, sea: false },
+    hospital:    { icon: '🏥', label: 'Hospital', cost: 700, sea: false },
+    police:      { icon: '🚓', label: 'Police',   cost: 450, sea: false },
+    trawler:     { icon: '⛵', label: 'Trawler',  cost: 200, sea: true },
+    ptboat:      { icon: '🚢', label: 'PT Boat',  cost: 180, sea: true }
+  };
+
+  const islandPts = [
+    [245, 330], [355, 305], [315, 210], [240, 170], [360, 120],
+    [530, 118], [725, 128], [805, 162], [750, 255], [855, 265],
+    [945, 210], [990, 315], [965, 445], [880, 545], [730, 575],
+    [675, 455], [600, 435], [525, 455], [470, 575], [320, 550],
+    [240, 440]
+  ];
+
+  const safeBays = [
+    { x: 600, y: 525 },
+    { x: 810, y: 195 },
+    { x: 270, y: 220 }
+  ];
+
+  function buildSmoothContour(pts, samplesPerSeg = 12) {
+    const out = [];
+    const n = pts.length;
+    for (let i = 0; i < n; i++) {
+      const prev = pts[(i - 1 + n) % n];
+      const curr = pts[i];
+      const next = pts[(i + 1) % n];
+      const p0x = (prev[0] + curr[0]) * 0.5;
+      const p0y = (prev[1] + curr[1]) * 0.5;
+      const p1x = curr[0];
+      const p1y = curr[1];
+      const p2x = (curr[0] + next[0]) * 0.5;
+      const p2y = (curr[1] + next[1]) * 0.5;
+      for (let s = 0; s < samplesPerSeg; s++) {
+        const t = s / samplesPerSeg;
+        const inv = 1 - t;
+        out.push([
+          inv * inv * p0x + 2 * inv * t * p1x + t * t * p2x,
+          inv * inv * p0y + 2 * inv * t * p1y + t * t * p2y
+        ]);
+      }
+    }
+    return out;
+  }
+
+  const smoothIsland = buildSmoothContour(islandPts, 12);
+
+  function isLand(x, y) {
+    let inside = false;
+    for (let i = 0, j = smoothIsland.length - 1; i < smoothIsland.length; j = i++) {
+      const xi = smoothIsland[i][0], yi = smoothIsland[i][1];
+      const xj = smoothIsland[j][0], yj = smoothIsland[j][1];
+      const hit = ((yi > y) !== (yj > y)) &&
+        (x < ((xj - xi) * (y - yi)) / ((yj - yi) || 1e-6) + xi);
+      if (hit) inside = !inside;
+    }
+    return inside;
+  }
+
+  function isClearWater(x, y, pad = 8) {
+    if (x < 28 || x > WORLD_W - 28 || y < 28 || y > WORLD_H - 28) return false;
+    if (isLand(x, y)) return false;
+    if (isLand(x + pad, y) || isLand(x - pad, y) || isLand(x, y + pad) || isLand(x, y - pad)) {
+      return false;
+    }
+    return true;
+  }
+
+  const mountains = [
+    { x: 465, y: 230, w: 68, h: 45 },
+    { x: 518, y: 240, w: 54, h: 36 },
+    { x: 655, y: 215, w: 62, h: 42 }
+  ];
+
+  const pines = [
+    [410, 325], [435, 345], [418, 368],
+    [875, 355], [900, 375], [880, 398],
+    [455, 435], [478, 445],
+    [765, 435], [790, 450]
+  ];
+
+  let tool = 'select';
+  let selectedBoat = null;
+
+  let state = {
+    turn: 1,
+    gold: 1250,
+    pop: 1000,
+    food: 680,
+    mood: 80,
+    raining: false,
+    tornado: null,
+    pirates: [],
+    clouds: [
+      { x: 180, y: 115, vx: 12, scale: 1.0, rain: false },
+      { x: 640, y: 170, vx: 10, scale: 1.15, rain: true },
+      { x: 980, y: 410, vx: 11, scale: 0.95, rain: false }
+    ],
+    buildings: [
+      { id: 'b1', type: 'house',  x: 515, y: 295 },
+      { id: 'b2', type: 'crop',   x: 685, y: 315 },
+      { id: 'b3', type: 'school', x: 575, y: 365 }
+    ],
+    boats: [
+      { id: 'v1', type: 'trawler', x: 600, y: 525, tx: 600, ty: 525, catchCooldown: 0 }
+    ],
+    fish: [
+      { id: 'f1', x: 165, y: 250, vx: 6.5, vy: 2.5 },
+      { id: 'f2', x: 1065, y: 330, vx: -6.0, vy: 3.0 },
+      { id: 'f3', x: 830, y: 635, vx: 5.5, vy: -2.2 }
+    ],
+    popups: []
+  };
+
+  function resize() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    canvas.width = Math.max(300, Math.floor(rect.width || window.innerWidth));
+    canvas.height = Math.max(200, Math.floor(rect.height || (window.innerHeight - 110)));
+  }
+
+  function addPopup(x, y, text) {
+    state.popups.push({ x, y, text, life: 1.8 });
+  }
+
+  function drawMountain(m) {
+    ctx.save();
+    ctx.translate(m.x, m.y);
+    ctx.beginPath();
+    ctx.moveTo(-m.w * 0.5, m.h * 0.4);
+    ctx.lineTo(0, -m.h * 0.5);
+    ctx.lineTo(m.w * 0.5, m.h * 0.4);
+    ctx.closePath();
+    ctx.fillStyle = '#64748b';
+    ctx.fill();
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(-m.w * 0.16, -m.h * 0.18);
+    ctx.lineTo(0, -m.h * 0.5);
+    ctx.lineTo(m.w * 0.16, -m.h * 0.18);
+    ctx.lineTo(m.w * 0.05, -m.h * 0.1);
+    ctx.lineTo(-m.w * 0.05, -m.h * 0.18);
+    ctx.closePath();
+    ctx.fillStyle = '#f8fafc';
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawPineTree(px, py) {
+    ctx.save();
+    ctx.translate(px, py);
+
+    ctx.fillStyle = '#78350f';
+    ctx.fillRect(-2.5, 4, 5, 8);
+
+    ctx.beginPath();
+    ctx.moveTo(-11, 5);
+    ctx.lineTo(0, -7);
+    ctx.lineTo(11, 5);
+    ctx.closePath();
+    ctx.fillStyle = '#15803d';
+    ctx.fill();
+    ctx.strokeStyle = '#14532d';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(-8.5, -3);
+    ctx.lineTo(0, -15);
+    ctx.lineTo(8.5, -3);
+    ctx.closePath();
+    ctx.fillStyle = '#22c55e';
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function drawCloud(c, now) {
+    ctx.save();
+    ctx.translate(c.x, c.y);
+    ctx.scale(c.scale, c.scale);
+
+    if (c.rain || state.raining) {
+      ctx.strokeStyle = 'rgba(147, 197, 253, 0.75)';
+      ctx.lineWidth = 1.5;
+      const dropShift = ((now * 0.08) % 10);
+      for (let i = -24; i <= 24; i += 12) {
+        ctx.beginPath();
+        ctx.moveTo(i, 12 + dropShift);
+        ctx.lineTo(i - 3, 22 + dropShift);
+        ctx.stroke();
+      }
+    }
+
+    ctx.fillStyle = c.rain || state.raining ? '#cbd5e1' : '#f8fafc';
+    ctx.beginPath();
+    ctx.arc(-18, 4, 14, 0, Math.PI * 2);
+    ctx.arc(0, -2, 18, 0, Math.PI * 2);
+    ctx.arc(18, 4, 14, 0, Math.PI * 2);
+    ctx.arc(0, 6, 15, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawFishShape(x, y, vx, vy, now) {
+    const angle = Math.atan2(vy, vx || 0.001);
+    const wag = Math.sin(now * 0.008 + x * 0.04) * 0.22;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+
+    ctx.save();
+    ctx.translate(-11, 0);
+    ctx.rotate(wag);
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(-10, -8);
+    ctx.lineTo(-6, 0);
+    ctx.lineTo(-10, 8);
+    ctx.closePath();
+    ctx.fillStyle = '#38bdf8';
+    ctx.fill();
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 1.3;
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.beginPath();
+    ctx.moveTo(-12, 0);
+    ctx.quadraticCurveTo(0, -9, 15, 0);
+    ctx.quadraticCurveTo(0, 9, -12, 0);
+    ctx.closePath();
+    ctx.fillStyle = '#60a5fa';
+    ctx.fill();
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(-2, -6);
+    ctx.lineTo(3, -12);
+    ctx.lineTo(6, -5);
+    ctx.closePath();
+    ctx.fillStyle = '#38bdf8';
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(8.5, -2, 2, 0, Math.PI * 2);
+    ctx.fillStyle = '#0f172a';
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawTornadoShape(tn, now) {
+    ctx.save();
+    ctx.translate(tn.x, tn.y);
+
+    ctx.beginPath();
+    ctx.ellipse(0, 26, 22, 6, 0, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(148, 163, 184, 0.45)';
+    ctx.fill();
+
+    const sway = Math.sin(now * 0.005) * 6;
+    ctx.beginPath();
+    ctx.moveTo(-28 + sway, -34);
+    ctx.quadraticCurveTo(-8, -4, -4, 26);
+    ctx.lineTo(4, 26);
+    ctx.quadraticCurveTo(8, -4, 28 + sway, -34);
+    ctx.closePath();
+    const grad = ctx.createLinearGradient(0, -34, 0, 26);
+    grad.addColorStop(0, '#cbd5e1');
+    grad.addColorStop(1, '#64748b');
+    ctx.fillStyle = grad;
+    ctx.fill();
+    ctx.strokeStyle = '#f8fafc';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function drawPlainIcon(icon, x, y, size = 34, opts = {}) {
+    const bob = opts.bob ? Math.sin((opts.now || 0) * 0.004 + x * 0.03) * 2.5 : 0;
+    ctx.save();
+    ctx.translate(x, y + bob);
+    if (opts.selected) {
+      ctx.beginPath();
+      ctx.arc(0, 0, size * 0.58, 0, Math.PI * 2);
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+    }
+    ctx.font = `${size}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(icon, 0, 0);
+    ctx.restore();
+  }
+
+  function update(dt) {
+    state.clouds.forEach(c => {
+      c.x += c.vx * dt;
+      if (c.x > WORLD_W + 80) c.x = -80;
+    });
+
+    const hudDirty = window.UtopiaFleetAI
+      ? window.UtopiaFleetAI.updateFleetAndFish({
+          state,
+          dt,
+          safeBays,
+          selectedBoat,
+          isClearWater,
+          addPopup,
+          worldW: WORLD_W,
+          worldH: WORLD_H
+        })
+      : false;
+
+    if (state.tornado) {
+      state.tornado.x += state.tornado.vx * dt;
+      state.tornado.y += state.tornado.vy * dt;
+      if (state.tornado.x < 120 || state.tornado.x > WORLD_W - 120) state.tornado.vx *= -1;
+      if (state.tornado.y < 120 || state.tornado.y > WORLD_H - 120) state.tornado.vy *= -1;
+    }
+
+    state.popups.forEach(p => {
+      p.y -= 26 * dt;
+      p.life -= dt;
+    });
+    state.popups = state.popups.filter(p => p.life > 0);
+
+    if (hudDirty) updateHud();
+  }
+
+  function draw(now) {
+    if (!canvas.width || !canvas.height) resize();
+    ctx.save();
+    ctx.scale(canvas.width / WORLD_W, canvas.height / WORLD_H);
+
+    ctx.fillStyle = '#0b4f78';
+    ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+
+    ctx.beginPath();
+    smoothIsland.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
+    ctx.closePath();
+    ctx.fillStyle = '#247a43';
+    ctx.fill();
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = '#e5cf99';
+    ctx.stroke();
+
+    mountains.forEach(drawMountain);
+    pines.forEach(([px, py]) => drawPineTree(px, py));
+
+    state.fish.forEach(f => drawFishShape(f.x, f.y, f.vx, f.vy, now));
+    state.buildings.forEach(b => drawPlainIcon(SPECS[b.type].icon, b.x, b.y, 34, { now }));
+    state.boats.forEach(v => drawPlainIcon(SPECS[v.type].icon, v.x, v.y, 34, { selected: v.id === selectedBoat, bob: true, now }));
+    state.pirates.forEach(p => drawPlainIcon('🏴‍☠️', p.x, p.y, 34, { bob: true, now }));
+    if (state.tornado) drawTornadoShape(state.tornado, now);
+
+    state.clouds.forEach(c => drawCloud(c, now));
+
+    state.popups.forEach(p => {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, Math.min(1, p.life));
+      ctx.font = 'bold 13px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const w = ctx.measureText(p.text).width + 16;
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+      ctx.fillRect(p.x - w / 2, p.y - 11, w, 22);
+      ctx.fillStyle = '#fde047';
+      ctx.fillText(p.text, p.x, p.y);
+      ctx.restore();
+    });
+
+    ctx.restore();
+  }
+
+  let last = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.1, (now - last) / 1000);
+    last = now;
+    update(dt);
+    draw(now);
+    requestAnimationFrame(loop);
+  }
+
+  function updateHud() {
+    document.getElementById('hud-turn').textContent = `${state.turn}`;
+    document.getElementById('hud-gold').textContent = `💰 $${state.gold.toLocaleString()}`;
+    document.getElementById('hud-pop').textContent = `👥 ${state.pop.toLocaleString()}`;
+    document.getElementById('hud-food').textContent = `🌾 ${state.food.toLocaleString()}`;
+    document.getElementById('hud-mood').textContent = `😊 ${state.mood}%`;
+    document.getElementById('hud-weather').textContent = state.tornado
+      ? '🌪️ Tornado'
+      : (state.raining ? '🌧️ Rain' : '⛅ Partly Cloudy');
+    document.getElementById('hud-mode').textContent = selectedBoat ? '🧭 Manual Boat Control' : '';
+    if (window.UtopiaAdvisorUI) window.UtopiaAdvisorUI.refresh(state);
+  }
+
+  function setTool(newTool) {
+    tool = newTool;
+    document.querySelectorAll('.tool-btn').forEach(b => b.classList.toggle('active', b.dataset.tool === newTool));
+  }
+
+  document.querySelectorAll('.tool-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (btn.dataset.tool !== 'select') {
+        selectedBoat = null;
+        updateHud();
+      }
+      setTool(btn.dataset.tool);
+    });
+  });
+
+  canvas.addEventListener('click', (e) => {
+    const r = canvas.getBoundingClientRect();
+    const x = ((e.clientX - r.left) / r.width) * WORLD_W;
+    const y = ((e.clientY - r.top) / r.height) * WORLD_H;
+
+    if (tool === 'demolish') {
+      selectedBoat = null;
+      const bi = state.buildings.findIndex(b => Math.hypot(b.x - x, b.y - y) < 24);
+      if (bi !== -1) { state.buildings.splice(bi, 1); state.gold += 50; addPopup(x, y - 10, '🧨 +$50'); updateHud(); return; }
+      const vi = state.boats.findIndex(v => Math.hypot(v.x - x, v.y - y) < 24);
+      if (vi !== -1) { state.boats.splice(vi, 1); state.gold += 50; addPopup(x, y - 10, '🧨 +$50'); updateHud(); }
+      return;
+    }
+
+    const hitBoat = state.boats.find(v => Math.hypot(v.x - x, v.y - y) < 26);
+    if (hitBoat) {
+      selectedBoat = hitBoat.id;
+      setTool('select');
+      addPopup(hitBoat.x, hitBoat.y - 16, '🧭 Manual Control');
+      updateHud();
+      return;
+    }
+
+    if (selectedBoat) {
+      if (!isLand(x, y)) {
+        const boat = state.boats.find(v => v.id === selectedBoat);
+        if (boat) {
+          boat.tx = x;
+          boat.ty = y;
+        }
+        return;
+      } else {
+        selectedBoat = null;
+        updateHud();
+        return;
+      }
+    }
+
+    if (tool === 'select') return;
+
+    const spec = SPECS[tool];
+    if (!spec || state.gold < spec.cost) return;
+    const land = isLand(x, y);
+    if (!spec.sea && !land) return;
+    if (spec.sea && land) return;
+
+    state.gold -= spec.cost;
+    if (spec.sea) {
+      state.boats.push({ id: 'v-' + Date.now(), type: tool, x, y, tx: x, ty: y, catchCooldown: 0 });
+    } else {
+      state.buildings.push({ id: 'b-' + Date.now(), type: tool, x, y });
+      if (tool === 'hospital') state.mood = Math.min(100, state.mood + 6);
+      if (tool === 'school') state.mood = Math.min(100, state.mood + 4);
+      if (tool === 'park') state.mood = Math.min(100, state.mood + 8);
+    }
+    addPopup(x, y - 12, `${spec.icon} -$${spec.cost}`);
+    updateHud();
+  });
+
+  document.getElementById('btn-save').addEventListener('click', () => {
+    try {
+      const payload = {
+        turn: state.turn,
+        gold: state.gold,
+        pop: state.pop,
+        food: state.food,
+        mood: state.mood,
+        raining: state.raining,
+        tornado: state.tornado,
+        pirates: state.pirates,
+        buildings: state.buildings,
+        boats: state.boats
+      };
+      localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
+      addPopup(600, 180, '💾 Game Saved');
+    } catch (err) {
+      addPopup(600, 180, '⚠️ Save Failed');
+    }
+  });
+
+  document.getElementById('btn-load').addEventListener('click', () => {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) {
+        addPopup(600, 180, '⚠️ No Saved Game');
+        return;
+      }
+      const saved = JSON.parse(raw);
+      state.turn = saved.turn ?? 1;
+      state.gold = saved.gold ?? 1250;
+      state.pop = saved.pop ?? 1000;
+      state.food = saved.food ?? 680;
+      state.mood = saved.mood ?? 80;
+      state.raining = !!saved.raining;
+      state.tornado = saved.tornado || null;
+      state.pirates = Array.isArray(saved.pirates) ? saved.pirates : [];
+      state.buildings = Array.isArray(saved.buildings) ? saved.buildings : [];
+      state.boats = Array.isArray(saved.boats) ? saved.boats : [];
+      selectedBoat = null;
+      updateHud();
+      addPopup(600, 180, '📂 Game Loaded');
+    } catch (err) {
+      addPopup(600, 180, '⚠️ Load Failed');
+    }
+  });
+
+  document.getElementById('btn-turn').addEventListener('click', () => {
+    state.turn += 1;
+    state.raining = Math.random() < 0.35;
+    const factories = state.buildings.filter(b => b.type === 'factory').length;
+    const crops = state.buildings.filter(b => b.type === 'crop').length;
+    const hospitals = state.buildings.filter(b => b.type === 'hospital').length;
+    const houses = state.buildings.filter(b => b.type === 'house').length;
+    const subdivs = state.buildings.filter(b => b.type === 'subdivision').length;
+
+    state.gold += 100 + factories * 120;
+    const rainBoost = state.raining ? 1.5 : 1;
+    state.food += Math.round(crops * 120 * rainBoost) - 120;
+
+    const housingCap = houses * 500 + subdivs * 1500;
+    if (housingCap > state.pop && state.food > 200) {
+      state.pop += hospitals > 0 ? 90 : 50;
+    }
+
+    if (!state.tornado && Math.random() < 0.22) {
+      state.tornado = { x: 450, y: 260, vx: 22, vy: 10 };
+      addPopup(450, 220, '🌪️ Tornado formed!');
+    } else if (state.tornado && Math.random() < 0.45) {
+      state.tornado = null;
+    }
+
+    if (state.pirates.length === 0 && Math.random() < 0.25) {
+      state.pirates.push({ id: 'p-' + Date.now(), x: 1090, y: 140, vx: -20, vy: 12 });
+      addPopup(1040, 140, '🏴‍☠️ Pirates spotted!');
+    }
+
+    updateHud();
+  });
+
+  document.getElementById('btn-reset').addEventListener('click', () => {
+    state.turn = 1;
+    state.gold = 1250;
+    state.pop = 1000;
+    state.food = 680;
+    state.mood = 80;
+    state.raining = false;
+    state.tornado = null;
+    state.pirates = [];
+    state.buildings = [];
+    state.boats = [];
+    selectedBoat = null;
+    updateHud();
+    addPopup(600, 180, '🌱 Island Reset');
+  });
+
+  window.addEventListener('resize', resize);
+  resize();
+  updateHud();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
