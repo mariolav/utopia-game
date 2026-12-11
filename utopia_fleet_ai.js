@@ -902,16 +902,52 @@ function updateFleetAndFish({ state, dt, safeBays, selectedBoat, isClearWater, a
           const ptBoats = state.boats.filter(b => b.type !== 'trawler');
           const ptSlot = Math.max(0, ptBoats.indexOf(v));
           const trawlers = state.boats.filter(b => b.type === 'trawler');
+          const escort = trawlers.length > 0 ? trawlers[ptSlot % trawlers.length] : null;
+          let interceptTarget = null;
           if (state.pirates.length > 0) {
-            const pTarget = state.pirates[ptSlot % state.pirates.length];
-            v.tx = pTarget.x;
-            v.ty = pTarget.y;
-          } else if (trawlers.length > 0) {
-            const escort = trawlers[ptSlot % trawlers.length];
-            v._orbitAngle = (v._orbitAngle ?? (ptSlot * 2.1)) + dt * 0.65;
-            const orbitR = 95 + (Math.floor(ptSlot / Math.max(1, trawlers.length)) * 35);
+            // 1. Immediately intercept any pirate approaching this PT boat's assigned trawler
+            if (escort) {
+              let closestThreat = null;
+              let closestThreatD = Infinity;
+              for (const p of state.pirates) {
+                const dEscort = Math.hypot(p.x - escort.x, p.y - escort.y);
+                if (dEscort < 240 && dEscort < closestThreatD) {
+                  closestThreatD = dEscort;
+                  closestThreat = p;
+                }
+              }
+              if (closestThreat) interceptTarget = closestThreat;
+            }
+            // 2. Otherwise, only the single closest PT boat breaks off to hunt a distant pirate
+            if (!interceptTarget) {
+              for (const p of state.pirates) {
+                let nearestPt = null;
+                let nearestPtD = Infinity;
+                for (const pb of ptBoats) {
+                  const dPb = Math.hypot(p.x - pb.x, p.y - pb.y);
+                  if (dPb < nearestPtD) {
+                    nearestPtD = dPb;
+                    nearestPt = pb;
+                  }
+                }
+                if (nearestPt === v) {
+                  interceptTarget = p;
+                  break;
+                }
+              }
+            }
+          }
+
+          if (interceptTarget) {
+            v.tx = interceptTarget.x;
+            v.ty = interceptTarget.y;
+            v._ptMoveSpeed = Math.max(ptBoatSpeed * 1.55, pirateSpeed * 1.6);
+          } else if (escort) {
+            v._orbitAngle = (v._orbitAngle ?? (ptSlot * 2.1)) + dt * 0.75;
+            const orbitR = 58 + (Math.floor(ptSlot / Math.max(1, trawlers.length)) * 30);
             v.tx = escort.x + Math.cos(v._orbitAngle) * orbitR;
             v.ty = escort.y + Math.sin(v._orbitAngle) * orbitR;
+            v._ptMoveSpeed = Math.max(ptBoatSpeed, trawlerSpeed * 1.08);
           } else {
             const worldW = getFleetWorldW(state);
             const worldH = getFleetWorldH(state);
@@ -920,6 +956,7 @@ function updateFleetAndFish({ state, dt, safeBays, selectedBoat, isClearWater, a
             v._orbitAngle = (v._orbitAngle ?? (ptSlot * 1.5)) + dt * 0.45;
             v.tx = worldW * sec[0] + Math.cos(v._orbitAngle) * 70;
             v.ty = worldH * sec[1] + Math.sin(v._orbitAngle) * 70;
+            v._ptMoveSpeed = ptBoatSpeed;
           }
           for (const other of ptBoats) {
             if (other === v) continue;
@@ -934,7 +971,8 @@ function updateFleetAndFish({ state, dt, safeBays, selectedBoat, isClearWater, a
           }
         }
         if (Math.hypot((v.tx ?? v.x) - v.x, (v.ty ?? v.y) - v.y) > 4) {
-          steerWaterStep(v, v.tx, v.ty, ptBoatSpeed, dt, isClearWater);
+          const activePtSpeed = isManual ? ptBoatSpeed : (v._ptMoveSpeed || ptBoatSpeed);
+          steerWaterStep(v, v.tx, v.ty, activePtSpeed, dt, isClearWater);
         }
         const pIdx = state.pirates.findIndex(p => Math.hypot(p.x - v.x, p.y - v.y) < 34);
         if (pIdx !== -1) {
