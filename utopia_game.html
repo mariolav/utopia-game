@@ -1847,7 +1847,7 @@
     else { px = WORLD_W - 90; py = 100 + Math.random() * (WORLD_H - 200); }
     const targetBldg = { x: 520 + Math.random() * 240, y: 260 + Math.random() * 180 };
     const ang = Math.atan2(targetBldg.y - py, targetBldg.x - px);
-    const spd = 28 + Math.random() * 6;
+    const spd = 62 + Math.random() * 14;
     state.planes.push({
       id: 'pl-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
       isRebel: Boolean(isRebel),
@@ -1926,7 +1926,7 @@
         if (targetIdx !== -1) {
           const bHit = state.buildings[targetIdx];
           state.buildings.splice(targetIdx, 1);
-          state.planes.splice(i, 1);
+          pl.fireCooldown = 2.5;
           addPopup(bHit.x, bHit.y - 18, `✈️💥 ${SPECS[bHit.type]?.label || 'Building'} bombed!`);
           sfx('demolish');
           dirty = true;
