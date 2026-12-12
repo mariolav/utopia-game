@@ -390,7 +390,7 @@
   left: 50%;
   transform: translateX(-50%);
   width: calc(100% - 24px);
-  height: 34px;
+  height: 28px;
   z-index: 40;
   display: none;
   align-items: center;
@@ -424,7 +424,7 @@
   display: inline-block;
   white-space: nowrap;
   color: #ffffff;
-  font-size: 13px;
+  font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.03em;
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.92);
@@ -507,6 +507,186 @@
   border-color: #7dd3fc;
 }
 </style>
+
+<style id="utopia-mobile-menu-css">
+#utopia-menu-wrap {
+  position: relative;
+  display: inline-block;
+}
+#utopia-menu-dropdown {
+  display: none;
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 175px;
+  z-index: 9800;
+  background: #0c1f33;
+  border: 1.5px solid #38bdf8;
+  border-radius: 10px;
+  padding: 6px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+  flex-direction: column;
+  gap: 5px;
+}
+#utopia-menu-dropdown.open {
+  display: flex;
+}
+#utopia-menu-dropdown button {
+  width: 100%;
+  text-align: left;
+  padding: 8px 10px;
+  font-size: 12.5px;
+}
+@media (max-width: 768px) {
+  #top-bar {
+    padding: 5px 8px;
+    gap: 6px;
+  }
+  .brand-title {
+    font-size: 13px;
+  }
+  .hud-center {
+    gap: 6px 10px;
+    width: 100%;
+    order: 3;
+  }
+  .stat-label {
+    font-size: 8px;
+  }
+  .stat-val {
+    font-size: 11.5px;
+  }
+  .hud-actions {
+    gap: 5px;
+    margin-left: auto;
+  }
+  .hud-actions > button,
+  #btn-menu-toggle {
+    padding: 4px 8px;
+    font-size: 11.5px;
+  }
+}
+</style>
+<style id="utopia-compact-ui-css">
+#utopia-item-info {
+  width: min(680px, calc(100% - 16px));
+  max-width: calc(100% - 16px);
+  bottom: 50px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 10.5px;
+  line-height: 1.24;
+}
+#utopia-item-info .info-title {
+  font-size: 11.5px;
+  margin-bottom: 1px;
+}
+#utopia-item-info .info-meta {
+  font-size: 9.5px;
+  margin-bottom: 2px;
+}
+#bottom-bar {
+  gap: 4px;
+  padding: 5px 6px;
+}
+.tool-btn {
+  min-width: 56px;
+  padding: 4px 5px;
+}
+.tool-icon {
+  font-size: 16px;
+  line-height: 1.05;
+}
+.tool-label {
+  font-size: 9.5px;
+  margin-top: 1px;
+}
+.tool-cost {
+  font-size: 8.5px;
+}
+@media (max-width: 768px) {
+  #bottom-bar {
+    gap: 3px;
+    padding: 4px 4px;
+  }
+  .tool-btn {
+    min-width: 50px;
+    padding: 3px 4px;
+    border-radius: 5px;
+  }
+  .tool-icon {
+    font-size: 15px;
+  }
+  .tool-icon svg {
+    width: 20px;
+    height: 15px;
+  }
+  .tool-label {
+    font-size: 9px;
+  }
+  .tool-cost {
+    font-size: 8px;
+  }
+  #utopia-item-info {
+    width: calc(100% - 10px);
+    max-width: calc(100% - 10px);
+    bottom: 48px;
+    padding: 5px 8px;
+    font-size: 10px;
+    line-height: 1.2;
+  }
+}
+</style>
+<style id="utopia-zoom-css">
+#map {
+  touch-action: none;
+}
+#btn-toggle-zoom {
+  position: absolute;
+  bottom: 46px;
+  right: 12px;
+  z-index: 28;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #e0f2fe;
+  background: rgba(10, 26, 44, 0.58);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  border: 1px solid rgba(125, 211, 252, 0.45);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.30);
+  cursor: pointer;
+}
+#btn-toggle-zoom:hover {
+  background: rgba(20, 52, 84, 0.80);
+  border-color: #7dd3fc;
+}
+#btn-toggle-zoom.zoomed {
+  border-color: #facc15;
+  color: #fef08a;
+  background: rgba(30, 70, 32, 0.72);
+}
+</style>
+<style id="utopia-landscape-fix-css">
+@media (max-height: 520px) {
+  #stage {
+    min-height: 120px;
+  }
+  #top-bar {
+    padding: 3px 8px;
+    gap: 4px;
+  }
+  #bottom-bar {
+    padding: 3px 4px;
+    gap: 3px;
+  }
+  .tool-btn {
+    min-width: 48px;
+    padding: 2px 4px;
+  }
+}
+</style>
 </head>
 <body>
 <div id="layout">
@@ -514,8 +694,7 @@
     <span class="brand-title">🏝️ UTOPIA</span>
 
     <div class="hud-center">
-      <div class="stat-box"><span class="stat-label">Year</span><span class="stat-val" id="hud-year">1</span></div>
-      <div class="stat-box"><span class="stat-label">Month</span><span class="stat-val" id="hud-turn">1</span></div>
+      <div class="stat-box"><span class="stat-label">Date</span><span class="stat-val" id="hud-date" style="white-space:nowrap;">Jan 01 0001</span></div>
       <div class="stat-box"><span class="stat-label">Gold</span><span class="stat-val" id="hud-gold">💰 $1,250</span></div>
       <div class="stat-box"><span class="stat-label">Population</span><span class="stat-val" id="hud-pop">👥 1,000</span></div>
       <div class="stat-box"><span class="stat-label">Food</span><span class="stat-val" id="hud-food">🌾 680</span></div>
@@ -532,14 +711,19 @@
 
     <div class="hud-actions">
       <button id="btn-pause" title="Pause or Resume game (P)">⏸️ Pause</button>
-      <button id="btn-autoturn" class="active">⏱️ Auto: 120s</button>
-      <button id="btn-settings">⚙️ Settings</button>
-      <button id="btn-sound">🔊 Sound</button>
-      <button id="btn-save">💾 Save</button>
-      <button id="btn-badges-toggle" class="active" title="Show or hide all canvas popup badges">🏷️ Badges: On</button>
-      <button id="btn-load">📂 Load</button>
-      <button id="btn-help" title="Open Utopia Field Guide (H)">❓ Help</button>
-      <button id="btn-reset">🌱 Reset Island</button>
+      <div id="utopia-menu-wrap">
+        <button id="btn-menu-toggle" type="button" title="Open Menu">☰ Menu</button>
+        <div id="utopia-menu-dropdown" role="menu">
+          <button id="btn-save">💾 Save</button>
+          <button id="btn-load">📂 Load</button>
+          <button id="btn-settings">⚙️ Settings</button>
+          <button id="btn-autoturn" class="active">⏱️ Auto: On</button>
+          <button id="btn-sound">🔊 Sound</button>
+          <button id="btn-badges-toggle" class="active" title="Show or hide all canvas popup badges">🏷️ Badges: On</button>
+          <button id="btn-help" title="Open Utopia Field Guide (H)">❓ Help</button>
+          <button id="btn-reset">🌱 Reset Island</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -662,6 +846,7 @@
       <label class="field-row">Rebel Mood Threshold (%)<input type="number" id="set-rebel-mood" min="0" max="100" step="5" /></label>
       <label class="field-row">Tool Timeout After Select (s)<input type="number" id="set-tool-timeout" min="1" max="60" step="1" /></label>
       <label class="field-row">Enable Island Insurance<input type="checkbox" id="set-insurance-enabled" /></label>
+      <label class="field-row">Show House/School/Hospital/Police<input type="checkbox" id="set-show-civic" /></label>
       <label class="field-row">Insurance Monthly Rate (%)<input type="number" id="set-insurance-rate" min="0.5" max="25" step="0.5" /></label>
       <label class="field-row">Insurance Loan Interest (%/mo)<input type="number" id="set-insurance-interest" min="0" max="25" step="0.5" /></label>
       <label class="field-row"><span>Sound Volume (<span id="set-sound-volume-val">50</span>%)</span><input type="range" id="set-sound-volume" min="0" max="100" step="5" oninput="document.getElementById('set-sound-volume-val').textContent=this.value;if(window.__UTOPIA_SETTINGS__)window.__UTOPIA_SETTINGS__.soundVolume=Number(this.value);" /></label>
@@ -962,6 +1147,7 @@
     insuranceRatePct: 0.5,
     insuranceLoanInterestPct: 1,
     badgesEnabled: true,
+    showIndividualCivic: false,
     costs: {
       house: 300,
       subdivision: 650,
@@ -1423,6 +1609,15 @@
     updateAutoTurnButton();
     if (typeof syncBadgesToggleButton === 'function') syncBadgesToggleButton();
     applyPanelTransparency();
+    const showCivic = Boolean(settings.showIndividualCivic);
+    ['house', 'school', 'hospital', 'police'].forEach(k => {
+      const btn = document.querySelector(`.tool-btn[data-tool="${k}"]`);
+      if (btn) btn.style.display = showCivic ? '' : 'none';
+    });
+    if (!showCivic && ['house', 'school', 'hospital', 'police'].includes(tool)) {
+      if (typeof resetToSelectTool === 'function') resetToSelectTool();
+      else setTool('select');
+    }
   }
 
   const islandPts = [
@@ -1585,6 +1780,34 @@
   let selectedBoat = null;
   let selectedBuilding = null;
   let draggingItem = null;
+  const ZOOM_LEVELS = [1, 1.75, 2.5];
+  let mapZoom = 1;
+  let camX = WORLD_W * 0.5;
+  let camY = WORLD_H * 0.5;
+  let panState = null;
+  let suppressNextMapClick = false;
+
+  function clampCamera() {
+    const halfW = (WORLD_W * 0.5) / mapZoom;
+    const halfH = (WORLD_H * 0.5) / mapZoom;
+    camX = Math.max(halfW, Math.min(WORLD_W - halfW, camX));
+    camY = Math.max(halfH, Math.min(WORLD_H - halfH, camY));
+  }
+
+  function setMapZoom(nextZoom) {
+    mapZoom = nextZoom;
+    if (mapZoom <= 1) {
+      camX = WORLD_W * 0.5;
+      camY = WORLD_H * 0.5;
+    } else {
+      clampCamera();
+    }
+    const zBtn = document.getElementById('btn-toggle-zoom');
+    if (zBtn) {
+      zBtn.textContent = mapZoom === 1 ? '🔍 1×' : `🔍 ${mapZoom}×`;
+      zBtn.classList.toggle('zoomed', mapZoom > 1);
+    }
+  }
   let prevFishCount = 3;
   let prevPirateCount = 0;
   let turnElapsed = 0;
@@ -1928,7 +2151,7 @@
       _disasterTicket = {
         eventType,
         eventLabel: labels[eventType] || '⚠️ Disaster',
-        dateStr: (()=>{ const m=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']; const mi=((Math.max(1, Number(state.turn)||1)-1)%12); const dd=String(Math.max(1, Math.floor(Number(state.day)||1))).padStart(2,'0'); return `${m[mi]} ${dd} ${state.year}`; })(),
+        dateStr: (()=>{ const m=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']; const mi=((Math.max(1, Number(state.turn)||1)-1)%12); const dd=String(Math.max(1, Math.floor(Number(state.day)||1))).padStart(2,'0'); return `${m[mi]} ${dd} ${formatYear4(state.year)}`; })(),
         counts: {},
         totalCost: 0,
         totalMood: 0,
@@ -3668,7 +3891,7 @@
       foodGoldMo: exportedFoodGold
     };
 
-      state._turnLog=[`=== TURN LOG (Y${state.year||1} M${state.month||1}) ===`,`Pop:${state.pop} Mood:${state.mood}% Smog:${smogLevel}%`,`Gold:$${Math.round(state.gold)} Res:$${Math.round(state.reserve||0)} Debt:$${Math.round(state.loanDebt||0)}`,`Factories:${factories} Cap:${prodCap} | Prod: Made=${prodProduced} - Need=${prodConsumed} = Net ${prodNet} | Exp=${exportedProdQty}(+$${exportedProdGold}) | Stock=${Math.round(state.products)}`,`Food: Stock=${Math.round(state.food)} Exp=${exportedFoodQty}(+$${exportedFoodGold})`,`Jobs:${state._totalJobs||0}/${state._laborForce||0} Unemp:${state._unemployed||0} Ben:$${state._benefitCost||0} Civic:$${state._financeCost||0}`].join("\n");
+      state._turnLog=[`=== TURN LOG (Y${formatYear4(state.year)} M${state.turn||1}) ===`,`Pop:${state.pop} Mood:${state.mood}% Smog:${smogLevel}%`,`Gold:$${Math.round(state.gold)} Res:$${Math.round(state.reserve||0)} Debt:$${Math.round(state.loanDebt||0)}`,`Factories:${factories} Cap:${prodCap} | Prod: Made=${prodProduced} - Need=${prodConsumed} = Net ${prodNet} | Exp=${exportedProdQty}(+$${exportedProdGold}) | Stock=${Math.round(state.products)}`,`Food: Stock=${Math.round(state.food)} Exp=${exportedFoodQty}(+$${exportedFoodGold})`,`Jobs:${state._totalJobs||0}/${state._laborForce||0} Unemp:${state._unemployed||0} Ben:$${state._benefitCost||0} Civic:$${state._financeCost||0}`].join("\n");
 
 
     const rainBoost = state.raining ? 1.5 : 1;
@@ -4086,6 +4309,11 @@
     if (!canvas.width || !canvas.height) resize();
     ctx.save();
     ctx.scale(canvas.width / WORLD_W, canvas.height / WORLD_H);
+    if (mapZoom > 1) {
+      ctx.translate(WORLD_W * 0.5, WORLD_H * 0.5);
+      ctx.scale(mapZoom, mapZoom);
+      ctx.translate(-camX, -camY);
+    }
 
     ctx.fillStyle = '#1582c2';
     ctx.fillRect(0, 0, WORLD_W, WORLD_H);
@@ -4511,7 +4739,7 @@
     selectedBoat = null;
     hudDirty = true;
     updateHud();
-    addPopup(600, 145, `📂 Loaded Year ${state.year} • Month ${state.turn}`);
+    addPopup(600, 145, `📂 Loaded Year ${formatYear4(state.year)} • Month ${state.turn}`);
     sfx('select');
   }
 
@@ -4537,7 +4765,7 @@
 
   function formatYearMonth(yr, mo) {
     const mIdx = Math.min(11, Math.max(0, (Number(mo) || 1) - 1));
-    return `Y${Number(yr) || 1} ${MONTH_ABBRS[mIdx]}`;
+    return `Y${formatYear4(yr)} ${MONTH_ABBRS[mIdx]}`;
   }
   function updateHud() {
     setTimeout(() => { if (typeof checkIslandAttentionAlerts === 'function') checkIslandAttentionAlerts(); }, 0);
@@ -4557,8 +4785,8 @@
 
     sanitizeEconomyNumbers();
     const curDayHud = Math.max(1, Math.min(getDaysInMonth(state.year, state.turn), Number(state.day) || 1));
-    document.getElementById('hud-year').textContent = formatYear4(state.year);
-    document.getElementById('hud-turn').textContent = formatMonthDay(state.turn, curDayHud);
+    const hudDateEl = document.getElementById('hud-date');
+    if (hudDateEl) hudDateEl.textContent = `${formatMonthDay(state.turn, curDayHud)} ${formatYear4(state.year)}`;
     const gNum = Math.round(Number(state.gold) || 0);
     document.getElementById('hud-gold').textContent = gNum < 0
       ? `💰 -$${Math.abs(gNum).toLocaleString()}`
@@ -4751,15 +4979,25 @@
   });
 function canvasCoords(e) {
     const r = canvas.getBoundingClientRect();
-    return {
-      x: ((e.clientX - r.left) / r.width) * WORLD_W,
-      y: ((e.clientY - r.top) / r.height) * WORLD_H
-    };
+    const nx = ((e.clientX - r.left) / r.width) * WORLD_W;
+    const ny = ((e.clientY - r.top) / r.height) * WORLD_H;
+    if (mapZoom > 1) {
+      return {
+        x: (nx - WORLD_W * 0.5) / mapZoom + camX,
+        y: (ny - WORLD_H * 0.5) / mapZoom + camY
+      };
+    }
+    return { x: nx, y: ny };
   }
 
   canvas.addEventListener('pointerdown', (e) => {
     const { x, y } = canvasCoords(e);
-    if (tool !== 'select') return;
+    if (tool !== 'select') {
+      if (mapZoom > 1) {
+        panState = { startX: e.clientX, startY: e.clientY, origCamX: camX, origCamY: camY, moved: false };
+      }
+      return;
+    }
 
     let hitB = null;
     let bestBDist = Infinity;
@@ -4791,10 +5029,25 @@ function canvasCoords(e) {
     }
 
     selectedBuilding = null;
+    if (mapZoom > 1) {
+      panState = { startX: e.clientX, startY: e.clientY, origCamX: camX, origCamY: camY, moved: false };
+    }
     updateHud();
   });
 
   canvas.addEventListener('pointermove', (e) => {
+    if (panState && !draggingItem) {
+      const dxPx = e.clientX - panState.startX;
+      const dyPx = e.clientY - panState.startY;
+      if (Math.hypot(dxPx, dyPx) > 6) panState.moved = true;
+      const r = canvas.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) {
+        camX = panState.origCamX - (dxPx / r.width) * (WORLD_W / mapZoom);
+        camY = panState.origCamY - (dyPx / r.height) * (WORLD_H / mapZoom);
+        clampCamera();
+      }
+      return;
+    }
     if (!draggingItem) return;
     const { x, y } = canvasCoords(e);
     if (draggingItem.kind === 'building') {
@@ -4815,6 +5068,10 @@ function canvasCoords(e) {
   });
 
   window.addEventListener('pointerup', () => {
+    if (panState) {
+      if (panState.moved) suppressNextMapClick = true;
+      panState = null;
+    }
     if (!draggingItem) return;
     const wasMoved = draggingItem.moved;
     const target = draggingItem.item;
@@ -4827,6 +5084,7 @@ function canvasCoords(e) {
   });
 
   canvas.addEventListener('click', (e) => {
+    if (suppressNextMapClick) { suppressNextMapClick = false; return; }
     const { x, y } = canvasCoords(e);
 
     if (tool === 'demolish') {
@@ -4986,6 +5244,7 @@ function canvasCoords(e) {
     if (document.getElementById('set-max-planes')) document.getElementById('set-max-planes').value = settings.maxAttackPlanes ?? 4;
     if (document.getElementById('set-rebel-mood')) document.getElementById('set-rebel-mood').value = settings.rebelMoodThreshold ?? 60;
     if (document.getElementById('set-tool-timeout')) document.getElementById('set-tool-timeout').value = settings.toolTimeoutSec ?? 5;
+    if (document.getElementById('set-show-civic')) document.getElementById('set-show-civic').checked = Boolean(settings.showIndividualCivic);
     if (document.getElementById('set-insurance-enabled')) {
       const insCb = document.getElementById('set-insurance-enabled');
       insCb.checked = isInsuranceActive();
@@ -5152,6 +5411,7 @@ function canvasCoords(e) {
     if (document.getElementById('set-tool-timeout')) settings.toolTimeoutSec = Math.min(60, Math.max(1, Number(document.getElementById('set-tool-timeout').value) || 5));
     if (document.getElementById('set-insurance-rate')) settings.insuranceRatePct = Math.min(25, Math.max(0.5, Number(document.getElementById('set-insurance-rate').value) || 2));
     if (document.getElementById('set-insurance-interest')) settings.insuranceLoanInterestPct = Math.min(25, Math.max(0, Number(document.getElementById('set-insurance-interest').value) ?? 1));
+    if (document.getElementById('set-show-civic')) settings.showIndividualCivic = document.getElementById('set-show-civic').checked;
     if (document.getElementById('set-insurance-enabled')) setInsuranceState(document.getElementById('set-insurance-enabled').checked);
     if (document.getElementById('set-sound-volume')) settings.soundVolume = Math.min(100, Math.max(0, Number(document.getElementById('set-sound-volume').value) ?? 50));
     if (document.getElementById('set-panel-trans')) settings.panelTransparency = Math.min(90, Math.max(0, Number(document.getElementById('set-panel-trans').value) ?? 60));
@@ -5249,6 +5509,20 @@ function canvasCoords(e) {
     iBtn.type = 'button';
     iBtn.addEventListener('click', () => setInsuranceState(!isInsuranceActive()));
     insStage.appendChild(iBtn);
+  }
+  if (insStage && !document.getElementById('btn-toggle-zoom')) {
+    const zBtn = document.createElement('button');
+    zBtn.id = 'btn-toggle-zoom';
+    zBtn.type = 'button';
+    zBtn.textContent = '🔍 1×';
+    zBtn.title = 'Zoom map (1× / 1.75× / 2.5×) — drag to pan when zoomed';
+    zBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const idx = ZOOM_LEVELS.indexOf(mapZoom);
+      setMapZoom(ZOOM_LEVELS[(idx + 1) % ZOOM_LEVELS.length]);
+      sfx('select');
+    });
+    insStage.appendChild(zBtn);
   }
   updateInsuranceButton();
   updateHud();
@@ -5367,7 +5641,10 @@ function canvasCoords(e) {
           'width:350px',
           'max-width:calc(100vw - 24px)',
           'max-height:calc(100% - 58px)',
-          'overflow:hidden',
+          'overflow-y:auto',
+          'overflow-x:hidden',
+          '-webkit-overflow-scrolling:touch',
+          'touch-action:pan-y',
           'z-index:25',
           `background:rgba(10, 26, 44, ${(window.__UTOPIA_GET_PANEL_ALPHA__ ? window.__UTOPIA_GET_PANEL_ALPHA__() : 0.40).toFixed(2)})`,
           'backdrop-filter:blur(4px)',
@@ -5810,6 +6087,35 @@ function canvasCoords(e) {
   }
   window.addEventListener('load', () => {
     setTimeout(showCredit, 600);
+  });
+})();
+</script>
+
+<script id="utopia-mobile-menu-js">
+(function () {
+  const toggleBtn = document.getElementById('btn-menu-toggle');
+  const menu = document.getElementById('utopia-menu-dropdown');
+  if (!toggleBtn || !menu) return;
+
+  toggleBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    menu.classList.toggle('open');
+  });
+
+  menu.addEventListener('click', (e) => {
+    const btn = e.target && e.target.closest ? e.target.closest('button') : null;
+    if (!btn) return;
+    // Keep menu open only for quick toggles (Sound / Badges / Auto); close for modals & actions
+    if (!['btn-sound', 'btn-badges-toggle', 'btn-autoturn'].includes(btn.id)) {
+      menu.classList.remove('open');
+    }
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!menu.classList.contains('open')) return;
+    if (!e.target.closest || !e.target.closest('#utopia-menu-wrap')) {
+      menu.classList.remove('open');
+    }
   });
 })();
 </script>
