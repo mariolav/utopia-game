@@ -829,17 +829,21 @@ function updateFleetAndFish({ state, dt, safeBays, selectedBoat, isClearWater, a
           const rawPrey = findNearbyFish(state.fish, v.x, v.y, claimedFishIds);
           const prey = (rawPrey && !isLandAtWorld(rawPrey.x, rawPrey.y)) ? rawPrey : null;
           const preyDist = prey ? Math.hypot(prey.x - v.x, prey.y - v.y) : Infinity;
-          // Shelter only if a pirate is close (< 165px); otherwise allow opportunistic dashes for nearby fish
-          if (state.pirates.length > 0 && nearestPirateDist < 115) {
+          // Immediately head to the nearest safe bay whenever any pirate is active
+          if (state.pirates.length > 0) {
+            if (!v._fleeingPirate) {
+              v._fleeingPirate = true;
+              v._haulTimer = 0;
+              v._haulingFishId = null;
+              v.navWp = null;
+            }
             const bay = nearestSafeBay(safeBays, v.x, v.y, idx);
-            if (bay && Math.hypot(bay.x - v.x, bay.y - v.y) < 360) {
+            if (bay) {
               v.tx = bay.x;
               v.ty = bay.y;
-            } else {
-              v.tx = v.x;
-              v.ty = v.y;
             }
-          } else if (prey && (state.pirates.length === 0 || nearestPirateDist >= 115 || preyDist < 240)) {
+          } else if (prey) {
+            v._fleeingPirate = false;
             claimedFishIds.add(prey.id);
             v.tx = prey.x;
             v.ty = prey.y;
@@ -904,49 +908,46 @@ function updateFleetAndFish({ state, dt, safeBays, selectedBoat, isClearWater, a
           const escort = trawlers.length > 0 ? trawlers[ptSlot % trawlers.length] : null;
           let interceptTarget = null;
           if (state.pirates.length > 0) {
-            // 1. Immediately intercept any pirate approaching this PT boat's assigned trawler
-            if (escort) {
-              let closestThreat = null;
-              let closestThreatD = Infinity;
-              for (const p of state.pirates) {
-                const dEscort = Math.hypot(p.x - escort.x, p.y - escort.y);
-                if (dEscort < 240 && dEscort < closestThreatD) {
-                  closestThreatD = dEscort;
-                  closestThreat = p;
-                }
-              }
-              if (closestThreat) interceptTarget = closestThreat;
-            }
-            // 2. Otherwise, only the single closest PT boat breaks off to hunt a distant pirate
-            if (!interceptTarget) {
-              for (const p of state.pirates) {
-                let nearestPt = null;
-                let nearestPtD = Infinity;
-                for (const pb of ptBoats) {
-                  const dPb = Math.hypot(p.x - pb.x, p.y - pb.y);
-                  if (dPb < nearestPtD) {
-                    nearestPtD = dPb;
-                    nearestPt = pb;
-                  }
-                }
-                if (nearestPt === v) {
-                  interceptTarget = p;
-                  break;
-                }
+            let bestPirateD = Infinity;
+            for (const p of state.pirates) {
+              const d = Math.hypot(p.x - v.x, p.y - v.y);
+              if (d < bestPirateD) {
+                bestPirateD = d;
+                interceptTarget = p;
               }
             }
           }
 
           if (interceptTarget) {
+            if (!v._huntingPirate) {
+              v._huntingPirate = true;
+              v.navWp = null;
+            }
             v.tx = interceptTarget.x;
             v.ty = interceptTarget.y;
             v._ptMoveSpeed = Math.max(ptBoatSpeed * 1.55, pirateSpeed * 1.6);
           } else if (escort) {
-            v._orbitAngle = (v._orbitAngle ?? (ptSlot * 2.1)) + dt * 0.75;
-            const orbitR = 58 + (Math.floor(ptSlot / Math.max(1, trawlers.length)) * 30);
-            v.tx = escort.x + Math.cos(v._orbitAngle) * orbitR;
-            v.ty = escort.y + Math.sin(v._orbitAngle) * orbitR;
-            v._ptMoveSpeed = Math.max(ptBoatSpeed, trawlerSpeed * 1.08);
+            v._huntingPirate = false;
+            const distToEscort = Math.hypot(escort.x - v.x, escort.y - v.y);
+            if (distToEscort > 110) {
+              // Catch up directly to assigned trawler so PT boat never lags far away
+              v.tx = escort.x;
+              v.ty = escort.y;
+              v._ptMoveSpeed = Math.max(ptBoatSpeed * 1.35, trawlerSpeed * 1.30);
+            } else {
+              v._orbitAngle = (v._orbitAngle ?? (ptSlot * 2.1)) + dt * 0.75;
+              const orbitR = 54 + (Math.floor(ptSlot / Math.max(1, trawlers.length)) * 26);
+              const candX = escort.x + Math.cos(v._orbitAngle) * orbitR;
+              const candY = escort.y + Math.sin(v._orbitAngle) * orbitR;
+              if (!isLandAtWorld(candX, candY)) {
+                v.tx = candX;
+                v.ty = candY;
+              } else {
+                v.tx = escort.x;
+                v.ty = escort.y;
+              }
+              v._ptMoveSpeed = Math.max(ptBoatSpeed, trawlerSpeed * 1.12);
+            }
           } else {
             const worldW = getFleetWorldW(state);
             const worldH = getFleetWorldH(state);

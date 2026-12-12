@@ -1,7 +1,146 @@
 (function (global) {
   'use strict';
 
+  function injectHelpStyles() {
+    if (document.getElementById('utopia-help-v2-css')) return;
+    const st = document.createElement('style');
+    st.id = 'utopia-help-v2-css';
+    st.textContent = `
+      #utopia-help-overlay {
+        padding: 0 !important;
+        background: #071625 !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+      }
+      #utopia-help-modal {
+        width: 100vw !important;
+        height: 100vh !important;
+        max-height: 100vh !important;
+        border-radius: 0 !important;
+        border: none !important;
+        background: #071625 !important;
+        box-shadow: none !important;
+        text-shadow: none !important;
+      }
+      #utopia-help-header {
+        background: #0f243a !important;
+        border-bottom: 2px solid #1e3f66 !important;
+        padding: 12px 20px !important;
+      }
+      #utopia-help-header h2 {
+        color: #7dd3fc !important;
+        font-size: 17px !important;
+      }
+      #utopia-help-body {
+        padding: 18px 22px 32px !important;
+        background: #071625 !important;
+      }
+      .hv2-card {
+        background: #0d2136;
+        border: 1px solid #1e3f66;
+        border-radius: 10px;
+        padding: 14px 16px;
+        margin-bottom: 16px;
+      }
+      .hv2-card-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 10px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid #1e3f66;
+      }
+      .hv2-card-head h3 {
+        margin: 0 !important;
+        border: none !important;
+        padding: 0 !important;
+        font-size: 13px !important;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: #fde047 !important;
+      }
+      .hv2-ins-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 12px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 700;
+      }
+      .hv2-ins-off {
+        background: rgba(127, 29, 29, 0.45);
+        border: 1px solid #ef4444;
+        color: #fca5a5;
+      }
+      .hv2-ins-wait {
+        background: rgba(120, 53, 15, 0.45);
+        border: 1px solid #f59e0b;
+        color: #fde047;
+      }
+      .hv2-ins-on {
+        background: rgba(20, 83, 45, 0.45);
+        border: 1px solid #22c55e;
+        color: #86efac;
+      }
+      .hv2-table-wrap { overflow-x: auto; }
+      .hv2-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12.5px;
+      }
+      .hv2-table th {
+        text-align: left;
+        font-size: 10.5px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #93c5fd;
+        padding: 7px 8px;
+        border-bottom: 1px solid #1e3f66;
+        background: rgba(15, 36, 58, 0.65);
+        white-space: nowrap;
+      }
+      .hv2-table td {
+        padding: 6px 8px;
+        border-bottom: 1px solid rgba(30, 63, 102, 0.45);
+        vertical-align: middle;
+      }
+      .hv2-table tbody tr:hover {
+        background: rgba(56, 189, 248, 0.08);
+      }
+      .hv2-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+        gap: 14px;
+      }
+      .hv2-info-card {
+        background: #0d2136;
+        border: 1px solid #1e3f66;
+        border-left: 3px solid #38bdf8;
+        border-radius: 10px;
+        padding: 13px 15px;
+        font-size: 12.5px;
+        line-height: 1.5;
+        color: #e2e8f0;
+      }
+      .hv2-info-card strong { color: #ffffff; }
+      .hv2-info-card .hv2-title {
+        display: block;
+        font-size: 13px;
+        font-weight: 800;
+        color: #7dd3fc;
+        margin-bottom: 6px;
+      }
+    `;
+    document.head.appendChild(st);
+  }
+
   function buildHtml(ctx) {
+    injectHelpStyles();
+
+    const state = global.__UTOPIA_STATE__ || {};
     const settings = (ctx && ctx.settings) || global.__UTOPIA_SETTINGS__ || {};
     const SPECS = (ctx && ctx.SPECS) || {};
     const JOB_COUNTS = (ctx && ctx.JOB_COUNTS) || {};
@@ -21,6 +160,28 @@
     const basePwrHelp = Math.max(0, Number(settings.basePower ?? 150));
     const wtrPlantHelp = Math.max(100, Number(settings.waterPerPlant ?? 1000));
     const baseWtrHelp = Math.max(0, Number(settings.baseWater ?? 150));
+    const insRateHelp = (global.__UTOPIA_API__ && global.__UTOPIA_API__.getEffectiveInsuranceRatePct) ? global.__UTOPIA_API__.getEffectiveInsuranceRatePct() : Math.max(0.1, Number(settings.insuranceRatePct ?? 0.5));
+    const insIntHelp = Math.max(0, Number(settings.insuranceLoanInterestPct ?? 1));
+    const toolTimeoutHelp = Math.max(1, Number(settings.toolTimeoutSec ?? 5));
+
+    const insOn = Boolean(state.insuranceEnabled);
+    const waitM = Math.max(0, Number(state.insuranceWaitMonths) || 0);
+
+    let insBadgeClass = 'hv2-ins-off';
+    let insBadgeText = `🛡️ NOT INSURED — Rate: ${insRateHelp}%/mo (Enable via top bar or Settings)`;
+    let insCellColor = '#fca5a5';
+    let insCellTag = 'Not Insured';
+    if (insOn && waitM > 0) {
+      insBadgeClass = 'hv2-ins-wait';
+      insBadgeText = `🛡️ INSURED (Waiting Period: ${waitM}m left) — Paying ${insRateHelp}%/mo`;
+      insCellColor = '#fde047';
+      insCellTag = `Wait ${waitM}m`;
+    } else if (insOn) {
+      insBadgeClass = 'hv2-ins-on';
+      insBadgeText = `🛡️ INSURED & ACTIVE — Auto-replacement covered (${insRateHelp}%/mo)`;
+      insCellColor = '#86efac';
+      insCellTag = 'Insured';
+    }
 
     const rows = [
       { key: 'house',       name: '🏘️ House',          effect: `+${popUnitHelp.toLocaleString()} Housing • Uses 25 MW Power & 25 Water` },
@@ -28,7 +189,7 @@
       { key: 'crop',        name: '🌾 Crops',          effect: 'Flat Food qty (×2 fertile) • Inflated Rain Gold • -2% Smog • Storm vulnerable' },
       { key: 'cow',         name: '🐄 Cows',           effect: 'Livestock Food/mo (×2 in fertile patch)' },
       { key: 'factory',     name: '🏭 Factory',        effect: '+60 Products/mo & Gold • Needs 100 MW Power & 80 Water to run • +12% Smog' },
-      { key: 'park',        name: '🌳 Park',           effect: 'Boosts Mood • Clears -8% Smog • Tornado resilient' },
+      { key: 'park',        name: '🌳 Park',           effect: 'Boosts Mood • Clears -8% Smog • Tornado resilient (5 free natural parks on reset)' },
       { key: 'school',      name: '🏫 School',         effect: 'Education & Mood • Uses 25 MW Power & 20 Water' },
       { key: 'hospital',    name: '🏥 Hospital',       effect: 'Healthcare & faster growth • Uses 40 MW Power & 40 Water' },
       { key: 'police',      name: '🚓 Police Station', effect: 'Civil order • Uses 30 MW Power & 20 Water' },
@@ -42,74 +203,90 @@
     ];
 
     const tableRows = rows.map(r => {
-      const costVal = (SPECS[r.key] && typeof SPECS[r.key].cost === 'number') ? `$${getInflatedCost(r.key).toLocaleString()}` : '—';
+      const hasCost = SPECS[r.key] && typeof SPECS[r.key].cost === 'number';
+      const liveCost = hasCost ? getInflatedCost(r.key) : 0;
+      const costVal = hasCost ? `$${liveCost.toLocaleString()}` : '—';
+      const insCost = hasCost ? Math.round(liveCost * (insRateHelp / 100)) : null;
+      const insCell = hasCost
+        ? `<span style="color:${insCellColor};font-weight:700;">$${insCost.toLocaleString()}/mo</span> <span style="font-size:10px;color:${insCellColor};opacity:0.9;">(${insCellTag})</span>`
+        : '—';
       const retVal = (typeof ret[r.key] === 'number' && ret[r.key] > 0) ? `+$${ret[r.key].toLocaleString()}` : '—';
       const jobsVal = JOB_COUNTS[r.key] ? JOB_COUNTS[r.key].toLocaleString() : '—';
       return `<tr>
-        <td><strong>${r.name}</strong></td>
-        <td>${costVal}</td>
-        <td>${retVal}</td>
-        <td>${jobsVal}</td>
-        <td>${r.effect}</td>
+        <td style="white-space:nowrap;"><strong>${r.name}</strong></td>
+        <td style="color:#fde68a;font-weight:700;white-space:nowrap;">${costVal}</td>
+        <td style="white-space:nowrap;">${insCell}</td>
+        <td style="color:#86efac;font-weight:700;white-space:nowrap;">${retVal}</td>
+        <td style="color:#7dd3fc;font-weight:700;white-space:nowrap;">${jobsVal}</td>
+        <td style="color:#cbd5e1;">${r.effect}</td>
       </tr>`;
     }).join('');
 
     return `
-      <div class="help-section">
-        <h3>Buildings, Fleet &amp; Live Costs (Inflation: ${inflMult.toFixed(2)}×)</h3>
-        <table class="help-table">
-          <thead>
-            <tr>
-              <th>Item</th>
-              <th>Live Cost</th>
-              <th>Base Return / Mo</th>
-              <th>Jobs</th>
-              <th>Contribution &amp; Utility Needs</th>
-            </tr>
-          </thead>
-          <tbody>${tableRows}</tbody>
-        </table>
+      <div class="hv2-card">
+        <div class="hv2-card-head">
+          <h3>🏗️ Buildings, Fleet, Live Costs &amp; Insurance (Inflation: ${inflMult.toFixed(2)}×)</h3>
+          <span class="hv2-ins-badge ${insBadgeClass}">${insBadgeText}</span>
+        </div>
+        <div class="hv2-table-wrap">
+          <table class="hv2-table">
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Live Cost</th>
+                <th>Ins / Mo (${insRateHelp}%)</th>
+                <th>Base Return / Mo</th>
+                <th>Jobs</th>
+                <th>Contribution &amp; Utility Needs</th>
+              </tr>
+            </thead>
+            <tbody>${tableRows}</tbody>
+          </table>
+        </div>
       </div>
 
-      <div class="help-section">
-        <h3>Inflation, Defense, Utilities &amp; Island Systems</h3>
-        <div class="help-grid">
-          <div class="help-card">
-            <strong>📈 Inflation Index (${inflMult.toFixed(2)}× • ${annInfl}%/yr)</strong><br>
-            • Starts at <strong>1.00×</strong> on Island Reset and compounds each month based on <strong>Annual Inflation (%)</strong> in Settings.<br>
-            • Scales all <strong>building/boat costs</strong>, <strong>missile costs</strong>, <strong>air-raid bombing losses</strong>, <strong>wages &amp; benefits</strong>, and <strong>crop/fishing gold</strong>.<br>
-            • Physical quantities (<strong>Food</strong> &amp; <strong>Products</strong>) stay flat and are never inflated.
-          </div>
-          <div class="help-card">
-            <strong>🛡️ Wealth-Scaled Air Raids &amp; Defense</strong><br>
-            • Raids roll <strong>once per month</strong> only after your island reaches <strong>$3,000+ total wealth</strong> (Gold + infrastructure) and has destroyable buildings—scaling up as you grow richer.<br>
-            • <strong>Defense</strong> turrets need <strong>60 MW</strong> power (glowing green light = online). Missiles cost <strong>$${shotCostHelp.toLocaleString()}/shot</strong> (${interceptHelp}% hit, +$75 bounty).<br>
-            • Bombed buildings are destroyed <strong>and</strong> deduct their <strong>current inflated cost</strong> from Gold. Live combat stats appear in both <strong>Island Counsel</strong> and <strong>Report</strong>.
-          </div>
-          <div class="help-card">
-            <strong>☢️ Nuclear Reactor &amp; Power Grid</strong><br>
-            • Island starts with <strong>${basePwrHelp.toLocaleString()} MW</strong> base power; each <strong>Reactor</strong> adds <strong>+${pwrReactorHelp.toLocaleString()} MW</strong> clean power.<br>
-            • <strong>Priority:</strong> Civic buildings &amp; Water Plants draw power first, then <strong>Defense</strong> (60 MW), then <strong>Factories</strong> (100 MW).<br>
-            • <strong>Power Deficit:</strong> Unpowered Factories &amp; Defense turrets shut down, and Mood drops <strong>-8% to -20%/mo</strong>.
-          </div>
-          <div class="help-card">
-            <strong>💧 Water Plant &amp; Water Supply</strong><br>
-            • Island starts with <strong>${baseWtrHelp.toLocaleString()}</strong> base water; each <strong>Water Plant</strong> adds <strong>+${wtrPlantHelp.toLocaleString()}</strong> water (uses <strong>40 MW</strong> power).<br>
-            • Houses (25), Towns (120), Civic buildings, Resorts (60), and <strong>Factories (80)</strong> all draw water.<br>
-            • <strong>Water Shortage:</strong> Factories halt, population growth pauses, and Mood drops <strong>-8% to -20%/mo</strong>.
-          </div>
-          <div class="help-card">
-            <strong>🏭 Factories, Products &amp; Smog</strong><br>
-            • Factories require <strong>both Power and Water</strong> to produce <strong>60 Products/mo</strong> and industrial Gold (+12% Smog).<br>
-            • Citizens consume <strong>4 Products per 100 pop/mo</strong>; surplus exports automatically at <strong>$2/unit</strong>.<br>
-            • Offset Smog with Parks (<strong>-8%</strong>), Crops (<strong>-2%</strong>), and Rain (<strong>-10%</strong>). At 50%+ Smog, Mood drops monthly.
-          </div>
-          <div class="help-card">
-            <strong>💼 Payroll, Food, Fleet &amp; Controls</strong><br>
-            • 60% of population is working-age. Base wages (<strong>$${wageRateHelp}/100</strong>) and unemployment benefits (<strong>$${unempRateHelp}/100</strong>) scale with Inflation; civic upkeep is <strong>$60/1,000 pop/mo</strong>.<br>
-            • <strong>PT Boats</strong> escort Trawlers &amp; intercept pirates; <strong>Trawlers</strong> shelter in bays near pirates.<br>
-            • Drag buildings to move; click a boat for a waypoint; press <strong>P</strong> to Pause or <strong>H</strong> for Help.
-          </div>
+      <div class="hv2-grid">
+        <div class="hv2-info-card" style="border-left-color:#4ade80;">
+          <span class="hv2-title">🛡️ Island Insurance Fund (${insRateHelp}%/mo • 2-Mo Wait)</span>
+          • Toggle via the top-center pill or <strong>Settings</strong>; once changed, it <strong>locks until next month</strong>.<br>
+          • Monthly premiums scale with <strong>Inflation</strong> and a <strong>dynamic risk rate</strong> (base rate + claims surcharge + disaster risk − Defense/PT Boat safety discounts), paid into the separate <strong>Insurance Fund</strong>.<br>
+          • Fund balances earn monthly interest at your <strong>Annual Inflation (${annInfl}%)</strong> rate so reserves track rising rebuild costs.<br>
+          • After a <strong>2-month waiting period</strong>, destroyed items auto-replace on month rollover—borrowing shortfalls from Gold at <strong>${insIntHelp}%/mo</strong> interest repaid from future premiums.
+        </div>
+
+        <div class="hv2-info-card" style="border-left-color:#fbbf24;">
+          <span class="hv2-title">📈 Inflation Index (${inflMult.toFixed(2)}× • ${annInfl}%/yr)</span>
+          • Starts at <strong>1.00×</strong> on Island Reset and compounds monthly based on <strong>Annual Inflation (%)</strong>.<br>
+          • Scales all <strong>build costs</strong>, <strong>missile ammo</strong>, <strong>cleanup fees</strong>, <strong>wages &amp; benefits</strong>, and <strong>crop/fishing gold</strong>.<br>
+          • Physical quantities (<strong>Food</strong> &amp; <strong>Products</strong>) stay flat and are never inflated.
+        </div>
+
+        <div class="hv2-info-card" style="border-left-color:#fb7185;">
+          <span class="hv2-title">✈️ Air Raids, Disasters &amp; Defense</span>
+          • Air raids roll monthly once island wealth reaches <strong>$3,000+</strong>; Tornadoes spawn only from active on-screen dark storms.<br>
+          • <strong>Defense</strong> turrets need <strong>60 MW</strong> power (green light = online). Missiles cost <strong>$${shotCostHelp.toLocaleString()}/shot</strong> (${interceptHelp}% hit, +$75 bounty).<br>
+          • Destroyed items deduct a <strong>25% cleanup fee</strong> and hit Mood (-5% air raid / -4% tornado / -2% storm).
+        </div>
+
+        <div class="hv2-info-card" style="border-left-color:#38bdf8;">
+          <span class="hv2-title">⚡ Power Grid &amp; 💧 Water Supply</span>
+          • Starts with <strong>${basePwrHelp.toLocaleString()} MW</strong> Power &amp; <strong>${baseWtrHelp.toLocaleString()}</strong> Water. Reactors add <strong>+${pwrReactorHelp.toLocaleString()} MW</strong>; Water Plants add <strong>+${wtrPlantHelp.toLocaleString()}</strong> (40 MW).<br>
+          • <strong>Priority:</strong> Civic &amp; Water Plants draw power first, then Defense (60 MW), then Factories (100 MW).<br>
+          • Deficits halt unpowered Factories/Defenses, pause population growth, and drop Mood <strong>-8% to -20%/mo</strong>.
+        </div>
+
+        <div class="hv2-info-card" style="border-left-color:#a78bfa;">
+          <span class="hv2-title">🏭 Factories, Products, Smog &amp; Payroll</span>
+          • Factories need <strong>Power + Water</strong> to make <strong>60 Products/mo</strong> (+12% Smog). Surplus exports at <strong>$2/unit</strong>.<br>
+          • Offset Smog with Parks (<strong>-8%</strong>), Crops (<strong>-2%</strong>), and Rain (<strong>-10%</strong>).<br>
+          • 60% of pop is working-age. Base wages (<strong>$${wageRateHelp}/100</strong>) &amp; unemployment benefits (<strong>$${unempRateHelp}/100</strong>) scale with Inflation.
+        </div>
+
+        <div class="hv2-info-card" style="border-left-color:#f472b6;">
+          <span class="hv2-title">📰 Ticker, SQLite Saves &amp; Controls</span>
+          • <strong>Bottom Ticker:</strong> Shows disaster summaries plus live Power, Water, Housing, Unemployment, and Smog alerts.<br>
+          • <strong>SQLite Saves:</strong> Save named versions with live map screenshots and load them from any PC or phone.<br>
+          • <strong>Controls:</strong> Top-left <strong>Briefing</strong> &amp; top-right <strong>Report</strong> pills; tools auto-reset in <strong>${toolTimeoutHelp}s</strong>; press <strong>P</strong> to Pause, <strong>H</strong> for Help, <strong>Esc</strong> to cancel.
         </div>
       </div>
     `;

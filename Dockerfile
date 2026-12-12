@@ -1,6 +1,7 @@
-FROM nginx:alpine
-RUN rm -rf /usr/share/nginx/html/*
-COPY utopia_game.html /usr/share/nginx/html/index.html
-COPY *.js /usr/share/nginx/html/
+FROM python:3.12-alpine
+WORKDIR /app
+COPY server.py /app/server.py
+COPY utopia_game.html /app/utopia_game.html
+COPY utopia_*.js /app/
 EXPOSE 80
-CMD ["nginx", "-g", "daemon off;"]
+CMD ["python3", "/app/server.py"]
