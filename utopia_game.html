@@ -29,7 +29,7 @@
       padding: 6px 14px;
       background: #0f243a;
       border-bottom: 2px solid #1e3f66;
-      font-size: 13px;
+      font-size: 13.5px;
       font-weight: 700;
     }
     .brand-title {
@@ -92,7 +92,7 @@
     #utopia-item-info {
       display: none;
       position: absolute;
-      bottom: 14px;
+      bottom: 56px;
       left: 50%;
       transform: translateX(-50%);
       width: 300px;
@@ -377,6 +377,136 @@
 
   </style>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Ctext y=%2724%27 font-size=%2724%27%3E%F0%9F%8F%9D%3C/text%3E%3C/svg%3E" />
+<style id="utopia-ticker-css">
+@keyframes utopiaTickerScrollFromCenter {
+  0%     { transform: translateX(0); }
+  49%    { transform: translateX(calc(-50% - 50vw)); }
+  49.01% { transform: translateX(calc(50% + 50vw)); }
+  100%   { transform: translateX(0); }
+}
+#utopia-disaster-ticker {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 24px);
+  height: 34px;
+  z-index: 40;
+  display: none;
+  align-items: center;
+  padding: 0 16px;
+  background: rgba(15, 23, 42, 0.20);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.0s ease;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+#utopia-disaster-ticker.visible {
+  opacity: 1;
+}
+#utopia-disaster-ticker .ticker-track {
+  flex: 1 1 auto;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  white-space: nowrap;
+  position: relative;
+}
+#utopia-disaster-ticker .ticker-text {
+  display: inline-block;
+  white-space: nowrap;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.92);
+  opacity: 0;
+  transition: opacity 0.7s ease;
+}
+#utopia-disaster-ticker .ticker-text.scrolling {
+  animation: utopiaTickerScrollFromCenter 16s linear infinite;
+}
+</style>
+<style id="utopia-briefing-toggle-css">
+#stage.briefing-hidden #utopia-counsel-panel {
+  display: none !important;
+}
+#btn-toggle-briefing,
+#btn-toggle-report {
+  position: absolute;
+  top: 12px;
+  z-index: 28;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #e0f2fe;
+  background: rgba(10, 26, 44, 0.45);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  border: 1px solid rgba(125, 211, 252, 0.35);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+}
+#btn-toggle-briefing:hover,
+#btn-toggle-report:hover {
+  background: rgba(20, 52, 84, 0.72);
+  border-color: #7dd3fc;
+}
+#btn-toggle-briefing {
+  left: 12px;
+}
+#btn-toggle-report {
+  right: 12px;
+}
+#btn-toggle-insurance {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 28;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #e0f2fe;
+  background: rgba(10, 26, 44, 0.45);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  border: 1px solid rgba(125, 211, 252, 0.35);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+}
+#btn-toggle-insurance:hover {
+  background: rgba(20, 52, 84, 0.72);
+}
+#btn-toggle-briefing-unused {
+  z-index: 28;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #e0f2fe;
+  background: rgba(10, 26, 44, 0.45);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  border: 1px solid rgba(125, 211, 252, 0.35);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+}
+#btn-toggle-briefing:hover {
+  background: rgba(20, 52, 84, 0.72);
+  border-color: #7dd3fc;
+}
+</style>
 </head>
 <body>
 <div id="layout">
@@ -395,6 +525,7 @@
       <div class="stat-box"><span class="stat-label">Power</span><span class="stat-val" id="hud-power">⚡ 0/150</span></div>
       <div class="stat-box"><span class="stat-label">Water</span><span class="stat-val" id="hud-water">💧 0/150</span></div>
       <div class="stat-box"><span class="stat-label">Inflation</span><span class="stat-val" id="hud-inflation">📈 1.00×</span></div>
+      <div class="stat-box"><span class="stat-label">Unemp</span><span class="stat-val" id="hud-unemp">👷 0%</span></div>
       <div class="stat-box" style="min-width:148px;"><span class="stat-label">Weather</span><span class="stat-val" id="hud-weather" style="white-space:nowrap;">⛅ Partly Cloudy</span></div>
       <span id="hud-mode" style="color:#facc15;font-size:12px;"></span>
     </div>
@@ -405,11 +536,9 @@
       <button id="btn-settings">⚙️ Settings</button>
       <button id="btn-sound">🔊 Sound</button>
       <button id="btn-save">💾 Save</button>
-      <button id="btn-annual-report" title="Open Production & Workforce Report">📊 Report</button>
       <button id="btn-badges-toggle" class="active" title="Show or hide all canvas popup badges">🏷️ Badges: On</button>
       <button id="btn-load">📂 Load</button>
-      <button id="btn-turn">⏭️ Next Day</button>
-      <button id="btn-help" title="Open Utopia Field Guide (H)">❓ Help</button> <button id="btn-turn-log">📋 Log</button>
+      <button id="btn-help" title="Open Utopia Field Guide (H)">❓ Help</button>
       <button id="btn-reset">🌱 Reset Island</button>
     </div>
   </div>
@@ -531,6 +660,10 @@
       <label class="field-row">Annual Inflation (%)<input type="number" id="set-annual-inflation" min="0" max="100" step="1" /></label>
       <label class="field-row">Max Active Attack Planes<input type="number" id="set-max-planes" min="1" max="12" step="1" /></label>
       <label class="field-row">Rebel Mood Threshold (%)<input type="number" id="set-rebel-mood" min="0" max="100" step="5" /></label>
+      <label class="field-row">Tool Timeout After Select (s)<input type="number" id="set-tool-timeout" min="1" max="60" step="1" /></label>
+      <label class="field-row">Enable Island Insurance<input type="checkbox" id="set-insurance-enabled" /></label>
+      <label class="field-row">Insurance Monthly Rate (%)<input type="number" id="set-insurance-rate" min="0.5" max="25" step="0.5" /></label>
+      <label class="field-row">Insurance Loan Interest (%/mo)<input type="number" id="set-insurance-interest" min="0" max="25" step="0.5" /></label>
       <label class="field-row"><span>Sound Volume (<span id="set-sound-volume-val">50</span>%)</span><input type="range" id="set-sound-volume" min="0" max="100" step="5" oninput="document.getElementById('set-sound-volume-val').textContent=this.value;if(window.__UTOPIA_SETTINGS__)window.__UTOPIA_SETTINGS__.soundVolume=Number(this.value);" /></label>
       <label class="field-row"><span>Popup Transparency (<span id="set-panel-trans-val">60</span>%)</span><input type="range" id="set-panel-trans" min="0" max="90" step="5" oninput="document.getElementById('set-panel-trans-val').textContent=this.value;if(window.__UTOPIA_APPLY_PANEL_ALPHA__)window.__UTOPIA_APPLY_PANEL_ALPHA__(this.value);" /></label>
     </div>
@@ -542,7 +675,7 @@
   </div>
 </div>
 
-<script src="utopia_fleet_ai.js?v=156">  (function bindSaveLoadButtons() {
+<script src="utopia_fleet_ai.js?v=157">  (function bindSaveLoadButtons() {
     const allBtns = Array.from(document.querySelectorAll('button'));
     allBtns.forEach(btn => {
       const id = (btn.id || '').toLowerCase();
@@ -767,58 +900,76 @@
     }
 
     const t0 = ctx.currentTime;
-    const upDur = 0.85;
-    const holdDur = 0.15;
-    const downDur = 0.80;
+    const upDur = 1.15;
+    const holdDur = 0.35;
+    const downDur = 1.20;
     const totalDur = upDur + holdDur + downDur;
 
-    // Short, unmistakable WWII dual-rotor war siren
+    // Dual-rotor WWII mechanical siren (10-port & 12-port = 1 : 1.2 minor third)
     const osc1 = ctx.createOscillator();
     const osc2 = ctx.createOscillator();
     osc1.type = 'sawtooth';
     osc2.type = 'sawtooth';
 
-    const fStart = 190, fPeak = 690, fEnd = 175;
+    const fStart = 160, fPeak = 520, fEnd = 140;
     osc1.frequency.setValueAtTime(fStart, t0);
     osc1.frequency.exponentialRampToValueAtTime(fPeak, t0 + upDur);
     osc1.frequency.setValueAtTime(fPeak, t0 + upDur + holdDur);
     osc1.frequency.exponentialRampToValueAtTime(fEnd, t0 + totalDur);
 
-    osc2.frequency.setValueAtTime(fStart * 1.19, t0);
-    osc2.frequency.exponentialRampToValueAtTime(fPeak * 1.19, t0 + upDur);
-    osc2.frequency.setValueAtTime(fPeak * 1.19, t0 + upDur + holdDur);
-    osc2.frequency.exponentialRampToValueAtTime(fEnd * 1.19, t0 + totalDur);
+    osc2.frequency.setValueAtTime(fStart * 1.2, t0);
+    osc2.frequency.exponentialRampToValueAtTime(fPeak * 1.2, t0 + upDur);
+    osc2.frequency.setValueAtTime(fPeak * 1.2, t0 + upDur + holdDur);
+    osc2.frequency.exponentialRampToValueAtTime(fEnd * 1.2, t0 + totalDur);
 
-    const g1 = ctx.createGain(); g1.gain.value = 0.60;
-    const g2 = ctx.createGain(); g2.gain.value = 0.32;
+    const g1 = ctx.createGain(); g1.gain.value = 0.62;
+    const g2 = ctx.createGain(); g2.gain.value = 0.45;
 
-    const lpf = ctx.createBiquadFilter();
-    lpf.type = 'lowpass';
-    lpf.Q.value = 2.8;
-    lpf.frequency.setValueAtTime(520, t0);
-    lpf.frequency.exponentialRampToValueAtTime(1850, t0 + upDur);
-    lpf.frequency.setValueAtTime(1850, t0 + upDur + holdDur);
-    lpf.frequency.exponentialRampToValueAtTime(460, t0 + totalDur);
+    // Metal horn resonance + slight mechanical grit
+    const horn = ctx.createBiquadFilter();
+    horn.type = 'bandpass';
+    horn.frequency.setValueAtTime(780, t0);
+    horn.Q.setValueAtTime(1.4, t0);
+
+    const shaper = ctx.createWaveShaper();
+    const curve = new Float32Array(256);
+    for (let i = 0; i < 256; i++) {
+      const x = (i * 2) / 256 - 1;
+      curve[i] = Math.tanh(x * 2.4);
+    }
+    shaper.curve = curve;
+
+    // Subtle mechanical rotor flutter
+    const flutter = ctx.createOscillator();
+    const flutterDepth = ctx.createGain();
+    flutter.type = 'sine';
+    flutter.frequency.setValueAtTime(6, t0);
+    flutter.frequency.linearRampToValueAtTime(11, t0 + upDur);
+    flutter.frequency.linearRampToValueAtTime(5, t0 + totalDur);
+    flutterDepth.gain.value = 0.018 * vol;
 
     const master = ctx.createGain();
-    const peakVol = 0.12 * vol;
+    const peakVol = 0.22 * vol;
     master.gain.setValueAtTime(0.0001, t0);
-    master.gain.exponentialRampToValueAtTime(peakVol * 0.55, t0 + 0.25);
-    master.gain.linearRampToValueAtTime(peakVol, t0 + upDur);
+    master.gain.exponentialRampToValueAtTime(peakVol, t0 + 0.55);
     master.gain.setValueAtTime(peakVol, t0 + upDur + holdDur);
     master.gain.exponentialRampToValueAtTime(0.0001, t0 + totalDur);
 
-    // Tight outdoor echo
-    const delay = ctx.createDelay(0.4);
-    delay.delayTime.value = 0.16;
-    const fb = ctx.createGain();
-    fb.gain.value = 0.20;
-    const wet = ctx.createGain();
-    wet.gain.value = 0.28;
+    flutter.connect(flutterDepth);
+    flutterDepth.connect(master.gain);
 
-    osc1.connect(g1); g1.connect(lpf);
-    osc2.connect(g2); g2.connect(lpf);
-    lpf.connect(master);
+    // Outdoor slapback echo
+    const delay = ctx.createDelay(0.5);
+    delay.delayTime.value = 0.22;
+    const fb = ctx.createGain();
+    fb.gain.value = 0.24;
+    const wet = ctx.createGain();
+    wet.gain.value = 0.30;
+
+    osc1.connect(g1); g1.connect(horn);
+    osc2.connect(g2); g2.connect(horn);
+    horn.connect(shaper);
+    shaper.connect(master);
 
     master.connect(ctx.destination);
     master.connect(delay);
@@ -827,9 +978,9 @@
     delay.connect(wet);
     wet.connect(ctx.destination);
 
-    osc1.start(t0); osc2.start(t0);
-    const stopAt = t0 + totalDur + 0.40;
-    osc1.stop(stopAt); osc2.stop(stopAt);
+    osc1.start(t0); osc2.start(t0); flutter.start(t0);
+    const stopAt = t0 + totalDur + 0.50;
+    osc1.stop(stopAt); osc2.stop(stopAt); flutter.stop(stopAt);
   }
 
   window.__UTOPIA_PLAY_AIR_SIREN__ = playFaintAirSiren;
@@ -858,6 +1009,10 @@
     panelTransparency: 60,
     maxAttackPlanes: 4,
     rebelMoodThreshold: 60,
+    toolTimeoutSec: 5,
+    insuranceEnabled: false,
+    insuranceRatePct: 2,
+    insuranceLoanInterestPct: 1,
     badgesEnabled: true,
     costs: {
       house: 300,
@@ -1114,7 +1269,7 @@
   function applyPanelTransparency(transPct) {
     const alpha = getPanelAlpha(transPct);
     const bg = `rgba(10, 26, 44, ${alpha.toFixed(2)})`;
-    ['utopia-report-panel', 'utopia-counsel-panel', 'utopia-item-info'].forEach(id => {
+    ['utopia-report-panel', 'utopia-counsel-panel', 'utopia-item-info', 'utopia-disaster-ticker'].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.style.background = bg;
     });
@@ -1318,6 +1473,7 @@
     });
     settings.autoTurnSec = Math.min(300, Math.max(3, Number(settings.autoTurnSec) || 15));
     updateAutoTurnButton();
+    if (typeof syncBadgesToggleButton === 'function') syncBadgesToggleButton();
     applyPanelTransparency();
   }
 
@@ -1479,6 +1635,7 @@
 
   let tool = 'select';
   let selectedBoat = null;
+  let selectedBuilding = null;
   let draggingItem = null;
   let prevFishCount = 3;
   let prevPirateCount = 0;
@@ -1500,22 +1657,24 @@
     planes: [],
     airShots: [],
     inflationIndex: 1.0,
+    insuranceEnabled: false,
+    insuranceFund: 0,
+    insuranceDebt: 0,
+    insuranceLockedMonth: '',
+    insurancePaidMonth: '',
+    insuranceClaims: [],
+    insuranceWaitMonths: 0,
     _defenseStats: { shots: 0, ammoSpent: 0, kills: 0, bounty: 0, raidLosses: 0, raidLossCost: 0 },
     clouds: [
       {
-        x: 640, y: 310, vx: 12, vy: 4, scale: 1.05,
-        mode: 'whiteRain',
-        tx: fertilePatch.cx + 25, ty: fertilePatch.cy - 15
+        x: -90, y: 210, vx: 26, vy: 5, scale: 1.65,
+        mode: 'whiteRain', raining: true,
+        driftAmp: 10, driftFreq: 0.55, driftPhase: 0.4, respawnWait: 0
       },
       {
-        x: 420, y: 220, vx: 18, vy: 8, scale: 1.25,
-        mode: 'darkStorm',
-        tx: 840, ty: 420
-      },
-      {
-        x: 740, y: 345, vx: 11, vy: -3, scale: 1.0,
-        mode: 'whiteRain',
-        tx: fertilePatch.cx - 30, ty: fertilePatch.cy - 10
+        x: WORLD_W + 95, y: 460, vx: -28, vy: -6, scale: 1.80,
+        mode: 'darkStorm', raining: true,
+        driftAmp: 12, driftFreq: 0.45, driftPhase: 2.1, respawnWait: 0
       }
     ],
     buildings: [
@@ -1534,6 +1693,29 @@
     popups: []
   };
   window.__UTOPIA_STATE__ = state;
+
+  function spawnNaturalParks(count = 5) {
+    let added = 0;
+    for (let tries = 0; tries < 250 && added < count; tries++) {
+      const px = 260 + Math.random() * 720;
+      const py = 135 + Math.random() * 425;
+      if (!isLand(px, py) || distToIslandEdge(px, py) < 28) continue;
+      if (isInFertilePatch(px, py)) continue;
+      if (mountains.some(m => Math.hypot(m.x - px, m.y - py) < 55)) continue;
+      if (state.buildings.some(b => Math.hypot(b.x - px, b.y - py) < 62)) continue;
+      state.buildings.push({
+        id: 'nat-park-' + Date.now() + '-' + added,
+        type: 'park',
+        x: Math.round(px),
+        y: Math.round(py),
+        tornadoCooldown: 0,
+        purchaseCost: 0,
+        natural: true
+      });
+      added++;
+    }
+  }
+  spawnNaturalParks(5);
 
   function sfx(name) {
     if (!window.__UTOPIA_AUDIO_UNLOCKED__) return;
@@ -1599,6 +1781,7 @@
     prevFishCount = state.fish.length;
     prevPirateCount = state.pirates.length;
     selectedBoat = null;
+    selectedBuilding = null;
     draggingItem = null;
     updateHud();
   }
@@ -1701,6 +1884,375 @@
     state.popups.push({ x, y, text, life: 1.8 });
   }
 
+  let _disasterTicket = null;
+  let _tickerTextTimer = null;
+  let _tickerScrollTimer = null;
+  let _tickerFadeTimer = null;
+  let _tickerHideTimer = null;
+  let _lastAttentionTickerTs = 0;
+
+  function syncTickerStyleWithBriefing(bar) {
+    if (!bar) return;
+    const alpha = (typeof getPanelAlpha === 'function') ? getPanelAlpha() : 0.40;
+    bar.style.background = `rgba(10, 26, 44, ${alpha.toFixed(2)})`;
+    bar.style.borderColor = 'rgba(125, 211, 252, 0.28)';
+    bar.style.backdropFilter = 'blur(4px)';
+    bar.style.webkitBackdropFilter = 'blur(4px)';
+  }
+
+  function showIslandTicker(msg, opts = {}) {
+    if (!msg) return;
+    const holdMs = Number(opts.holdMs) || 20000;
+    const isPriority = Boolean(opts.priority);
+
+    document.getElementById('utopia-disaster-ticket')?.remove();
+
+    const stage = document.getElementById('stage') || document.body;
+    let bar = document.getElementById('utopia-disaster-ticker');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'utopia-disaster-ticker';
+      bar.innerHTML = `<div class="ticker-track"><span class="ticker-text"></span></div>`;
+      stage.appendChild(bar);
+    }
+    syncTickerStyleWithBriefing(bar);
+
+    const textEl = bar.querySelector('.ticker-text');
+    const alreadyVisible = bar.style.display === 'flex' && bar.classList.contains('visible');
+
+    // Don't let routine alerts overwrite an active disaster ticker
+    if (!isPriority && _disasterTicket && alreadyVisible) return;
+
+    if (_tickerFadeTimer) clearTimeout(_tickerFadeTimer);
+    if (_tickerHideTimer) clearTimeout(_tickerHideTimer);
+
+    if (!alreadyVisible) {
+      if (_tickerTextTimer) clearTimeout(_tickerTextTimer);
+      if (_tickerScrollTimer) clearTimeout(_tickerScrollTimer);
+
+      textEl.classList.remove('scrolling');
+      textEl.style.opacity = '0';
+      textEl.textContent = msg;
+
+      bar.style.display = 'flex';
+      bar.offsetHeight; // force reflow so opacity transition fires cleanly
+      bar.classList.add('visible');
+
+      // 1. Let translucent bar fade in (0.8s), then show message dead center
+      _tickerTextTimer = setTimeout(() => {
+        textEl.style.opacity = '1';
+        // 2. Hold dead center for 3 seconds, then start smooth scrolling
+        _tickerScrollTimer = setTimeout(() => {
+          textEl.classList.add('scrolling');
+        }, 3000);
+      }, 800);
+    } else {
+      textEl.textContent = msg;
+      textEl.style.opacity = '1';
+    }
+
+    // 3. Fade out cleanly 20 seconds after the last message
+    _tickerFadeTimer = setTimeout(() => {
+      bar.classList.remove('visible');
+      _tickerHideTimer = setTimeout(() => {
+        bar.style.display = 'none';
+        textEl.classList.remove('scrolling');
+        textEl.style.opacity = '0';
+        _disasterTicket = null;
+      }, 1100);
+    }, holdMs);
+  }
+  window.showIslandTicker = showIslandTicker;
+
+  function recordDisasterLoss(eventType, itemLabel, cleanupCost, moodLoss) {
+    const nowMs = Date.now();
+    const labels = {
+      tornado: '🌪️ Tornado',
+      storm:   '⛈️ Severe Storm',
+      airraid: '✈️ Air Raid'
+    };
+    const isSameEvent = _disasterTicket &&
+      _disasterTicket.eventType === eventType &&
+      (nowMs - _disasterTicket.lastTs) < 20000;
+
+    if (!isSameEvent) {
+      _disasterTicket = {
+        eventType,
+        eventLabel: labels[eventType] || '⚠️ Disaster',
+        dateStr: (()=>{ const m=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']; const mi=((Math.max(1, Number(state.turn)||1)-1)%12); const dd=String(Math.max(1, Math.floor(Number(state.day)||1))).padStart(2,'0'); return `${m[mi]} ${dd} ${state.year}`; })(),
+        counts: {},
+        totalCost: 0,
+        totalMood: 0,
+        lastTs: nowMs
+      };
+    } else {
+      _disasterTicket.lastTs = nowMs;
+    }
+
+    const lbl = itemLabel || 'Property';
+    _disasterTicket.counts[lbl] = (_disasterTicket.counts[lbl] || 0) + 1;
+    _disasterTicket.totalCost += Math.max(0, Number(cleanupCost) || 0);
+    _disasterTicket.totalMood += Math.max(0, Number(moodLoss) || 0);
+
+    const itemsStr = Object.entries(_disasterTicket.counts)
+      .map(([name, qty]) => `${qty}× ${name}`)
+      .join(', ');
+    const msg = `${_disasterTicket.eventLabel} (${_disasterTicket.dateStr})  •  Destroyed: ${itemsStr}  •  Cleanup: -$${_disasterTicket.totalCost.toLocaleString()}  •  Mood: -${_disasterTicket.totalMood}%`;
+    showIslandTicker(msg, { priority: true, holdMs: 20000 });
+  }
+
+  function getCurrentMonthKey() {
+    return `${Number(state.year) || 1}-${Number(state.turn) || 1}`;
+  }
+
+  function isInsuranceActive() {
+    return Boolean(state.insuranceEnabled);
+  }
+
+  function isInsuranceLockedThisMonth() {
+    return Boolean(state.insuranceLockedMonth && state.insuranceLockedMonth === getCurrentMonthKey());
+  }
+
+  function getInsuredAssetValue() {
+    let total = 0;
+    for (const b of (state.buildings || [])) {
+      if (!b || !b.type || b.natural || b.purchaseCost === 0) continue;
+      total += getInflatedCost(b.type);
+    }
+    for (const v of (state.boats || [])) {
+      if (!v || !v.type) continue;
+      total += getInflatedCost(v.type);
+    }
+    return total;
+  }
+
+  function chargeMonthlyInsurancePremium() {
+    const mKey = getCurrentMonthKey();
+    if (!isInsuranceActive() || state.insurancePaidMonth === mKey) return 0;
+    const ratePct = Math.max(0, Number(settings.insuranceRatePct ?? 2));
+    const assetVal = getInsuredAssetValue();
+    const premium = Math.round(assetVal * (ratePct / 100));
+    state.insurancePaidMonth = mKey;
+    if (premium > 0) {
+      state.gold -= premium;
+      state.insuranceFund = Math.round((Number(state.insuranceFund) || 0) + premium);
+    }
+    return premium;
+  }
+
+  function setInsuranceState(desiredOn) {
+    const want = Boolean(desiredOn);
+    if (want === isInsuranceActive()) return true;
+    if (isInsuranceLockedThisMonth()) {
+      addPopup(600, 95, '🔒 Insurance cannot be changed until next month');
+      sfx('alert');
+      return false;
+    }
+    state.insuranceEnabled = want;
+    settings.insuranceEnabled = want;
+    state.insuranceLockedMonth = getCurrentMonthKey();
+    if (want) {
+      state.insuranceWaitMonths = 2;
+      const paid = chargeMonthlyInsurancePremium();
+      addPopup(600, 95, `🛡️ Insurance ON • Paid $${paid.toLocaleString()} (2-mo wait)`);
+      showIslandTicker(`🛡️ Insurance ON • Paid $${paid.toLocaleString()} to Fund • Waiting period: 2 months before disaster claims are covered`, { priority: true, holdMs: 20000 });
+    } else {
+      state.insuranceWaitMonths = 0;
+      addPopup(600, 95, '🛡️ Insurance OFF (locked until next month)');
+    }
+    sfx('select');
+    updateInsuranceButton();
+    updateHud();
+    persistGameplayToDb(true);
+    return true;
+  }
+
+  function queueInsuranceClaim(kind, item, label) {
+    if (!isInsuranceActive() || !item || !item.type) return;
+    if ((Number(state.insuranceWaitMonths) || 0) > 0) return;
+    if (item.natural || item.purchaseCost === 0) return;
+    if (!Array.isArray(state.insuranceClaims)) state.insuranceClaims = [];
+    state.insuranceClaims.push({
+      kind,
+      type: item.type,
+      x: item.x,
+      y: item.y,
+      cost: getInflatedCost(item.type),
+      label: label || SPECS[item.type]?.label || item.type
+    });
+  }
+
+  function processMonthlyInsurance() {
+    state.insuranceFund = Math.round(Number(state.insuranceFund) || 0);
+    state.insuranceDebt = Math.round(Number(state.insuranceDebt) || 0);
+    if (!Array.isArray(state.insuranceClaims)) state.insuranceClaims = [];
+
+    // 1. Collect monthly premium if active & tick down waiting period
+    const premiumPaid = isInsuranceActive() ? chargeMonthlyInsurancePremium() : 0;
+    if (isInsuranceActive() && (Number(state.insuranceWaitMonths) || 0) > 0) {
+      state.insuranceWaitMonths = Math.max(0, (Number(state.insuranceWaitMonths) || 0) - 1);
+      if (state.insuranceWaitMonths === 0) {
+        showIslandTicker('🛡️ Insurance Waiting Period Complete • Full disaster coverage is now ACTIVE', { priority: true, holdMs: 20000 });
+      } else {
+        showIslandTicker(`🛡️ Insurance Premium Paid ($${premiumPaid.toLocaleString()}) • ${state.insuranceWaitMonths} month waiting period remaining before claims are covered`, { priority: false, holdMs: 20000 });
+      }
+    }
+
+    // 2. Process queued replacements
+    const replacedCounts = {};
+    let totalReplacedCost = 0;
+    let totalBorrowed = 0;
+    while (state.insuranceClaims.length > 0) {
+      const c = state.insuranceClaims.shift();
+      if (!c || !c.type) continue;
+      const cost = Math.max(10, Math.round(Number(c.cost) || getInflatedCost(c.type)));
+      totalReplacedCost += cost;
+      if (state.insuranceFund >= cost) {
+        state.insuranceFund -= cost;
+      } else {
+        const shortfall = cost - state.insuranceFund;
+        state.insuranceFund = 0;
+        state.gold -= shortfall;
+        state.insuranceDebt += shortfall;
+        totalBorrowed += shortfall;
+      }
+
+      if (c.kind === 'boat') {
+        state.boats.push({
+          id: 'v-ins-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+          type: c.type,
+          x: c.x,
+          y: c.y,
+          tx: c.x,
+          ty: c.y,
+          catchCooldown: 0,
+          purchaseCost: cost
+        });
+      } else {
+        state.buildings.push({
+          id: 'b-ins-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+          type: c.type,
+          x: c.x,
+          y: c.y,
+          rainCooldown: 0,
+          stormCooldown: 0,
+          tornadoCooldown: 0,
+          purchaseCost: cost
+        });
+      }
+      replacedCounts[c.label] = (replacedCounts[c.label] || 0) + 1;
+    }
+
+    // 2b. Credit monthly inflation-pace interest to the Insurance Fund (keeps pace with replacement costs)
+    const annInflFund = Math.max(0, Number(settings.annualInflationPct ?? 8));
+    let fundInterestEarned = 0;
+    if (state.insuranceFund > 0 && annInflFund > 0) {
+      const monthlyRate = Math.pow(1 + annInflFund / 100, 1 / 12) - 1;
+      fundInterestEarned = Math.max(1, Math.round(state.insuranceFund * monthlyRate));
+      state.insuranceFund += fundInterestEarned;
+    }
+    state._lastInsuranceFundInterestMo = fundInterestEarned;
+
+    // 3. Apply monthly interest on borrowed Gold & auto-repay from Insurance Fund
+    let interestCharged = 0;
+    let repaid = 0;
+    if (state.insuranceDebt > 0) {
+      const intPct = Math.max(0, Number(settings.insuranceLoanInterestPct ?? 1));
+      if (intPct > 0) {
+        interestCharged = Math.max(1, Math.round(state.insuranceDebt * (intPct / 100)));
+        state.insuranceDebt += interestCharged;
+      }
+      if (state.insuranceFund > 0) {
+        repaid = Math.min(state.insuranceFund, state.insuranceDebt);
+        state.insuranceFund -= repaid;
+        state.insuranceDebt -= repaid;
+        state.gold += repaid;
+      }
+    }
+
+    const repList = Object.entries(replacedCounts).map(([k, v]) => `${v}× ${k}`).join(', ');
+    if (repList) {
+      const loanNote = totalBorrowed > 0 ? `  •  Borrowed from Gold: $${totalBorrowed.toLocaleString()}` : '';
+      showIslandTicker(`🛡️ Insurance Replaced: ${repList} ($${totalReplacedCost.toLocaleString()})${loanNote}`, { priority: true, holdMs: 20000 });
+    }
+    updateInsuranceButton();
+  }
+
+  function updateInsuranceButton() {
+    const btn = document.getElementById('btn-toggle-insurance');
+    if (!btn) return;
+    const on = isInsuranceActive();
+    const locked = isInsuranceLockedThisMonth();
+    const fund = Math.round(Number(state.insuranceFund) || 0);
+    const debt = Math.round(Number(state.insuranceDebt) || 0);
+    const lockIcon = locked ? ' 🔒' : '';
+    const waitM = Math.max(0, Number(state.insuranceWaitMonths) || 0);
+    const waitStr = (on && waitM > 0) ? ` • Wait ${waitM}m` : '';
+    const debtStr = debt > 0 ? ` • Debt $${debt.toLocaleString()}` : '';
+    btn.textContent = on
+      ? `🛡️ Ins: ON ($${fund.toLocaleString()}${waitStr}${debtStr})${lockIcon}`
+      : `🛡️ Ins: OFF ($${fund.toLocaleString()}${debtStr})${lockIcon}`;
+    btn.style.borderColor = on ? 'rgba(74, 222, 128, 0.55)' : 'rgba(125, 211, 252, 0.35)';
+    btn.style.color = on ? '#86efac' : '#e0f2fe';
+    btn.title = locked
+      ? 'Insurance state is locked until next month'
+      : (on ? 'Click to turn Insurance OFF (locks until next month)' : 'Click to turn Insurance ON (charges monthly % to Insurance Fund)');
+  }
+
+  function checkIslandAttentionAlerts() {
+    const nowMs = Date.now();
+    if (_disasterTicket || (nowMs - _lastAttentionTickerTs) < 25000 || (window.__UTOPIA_CREDIT_SHOWN_AT__ && (nowMs - window.__UTOPIA_CREDIT_SHOWN_AT__) < 4000)) return;
+    try {
+      const alerts = [];
+      const bldgs = Array.isArray(state.buildings) ? state.buildings : [];
+      const pop = Number(state.pop) || 0;
+
+      // 1. Power deficit (real computePowerGrid)
+      const pwr = state._power || (typeof computePowerGrid === 'function' ? computePowerGrid() : null);
+      if (pwr && pwr.deficit > 0) {
+        alerts.push(`⚡ Power Deficit (${pwr.demand}/${pwr.capacity} MW) — build a Reactor`);
+      }
+
+      // 2. Water deficit (real computeWaterGrid)
+      const wtr = state._water || (typeof computeWaterGrid === 'function' ? computeWaterGrid() : null);
+      if (wtr && wtr.deficit > 0) {
+        alerts.push(`💧 Water Deficit (${wtr.demand}/${wtr.capacity}) — build a Water Plant`);
+      }
+
+      // 3. Housing deficit / full (real formula: 1000 + (houses + subdivs) * popPerTown)
+      const houses = bldgs.filter(b => b && b.type === 'house').length;
+      const subdivs = bldgs.filter(b => b && b.type === 'subdivision').length;
+      const popUnit = Math.max(50, Number(settings.popPerTown) || 500);
+      const housingCap = 1000 + (houses + subdivs) * popUnit;
+      if (pop > housingCap) {
+        alerts.push(`🏠 Housing Deficit (${pop.toLocaleString()}/${housingCap.toLocaleString()}) — build Houses or Towns`);
+      } else if (pop > 0 && pop >= housingCap) {
+        alerts.push(`🏠 Housing Full (${pop.toLocaleString()}/${housingCap.toLocaleString()}) — build Houses or Towns to grow`);
+      }
+
+      // 4. High unemployment (real getLaborStats)
+      const labor = (typeof getLaborStats === 'function') ? getLaborStats() : null;
+      if (labor && labor.laborForce > 0) {
+        const unempPct = (labor.unemployed / labor.laborForce) * 100;
+        if (unempPct >= 15) {
+          alerts.push(`👷 High Unemployment (${Math.round(unempPct)}%) — build Factories, Farms, or Resorts`);
+        }
+      }
+
+      // 5. High / Max Smog alert
+      const smogNow = (typeof computeSmogLevel === 'function') ? computeSmogLevel() : (Number(state.smog) || 0);
+      if (smogNow >= 100) {
+        alerts.push(`🌫️ MAX SMOG (100%)! Heavy mood drag — build Parks or Crops`);
+      } else if (smogNow >= 60) {
+        alerts.push(`🌫️ High Smog (${smogNow}%) — build Parks or Crops to clear air`);
+      }
+
+      if (alerts.length > 0) {
+        _lastAttentionTickerTs = nowMs;
+        showIslandTicker(`⚠️ Attention Required  •  ${alerts.join('  •  ')}`, { priority: false, holdMs: 20000 });
+      }
+    } catch (e) {}
+  }
   function drawIllustratedIsland() {
     // 1. Coastal turquoise shallows outside the shoreline
     ctx.save();
@@ -1814,26 +2366,52 @@
   function drawMountain(m) {
     ctx.save();
     ctx.translate(m.x, m.y);
-    ctx.beginPath();
-    ctx.moveTo(-m.w * 0.5, m.h * 0.4);
-    ctx.lineTo(0, -m.h * 0.5);
-    ctx.lineTo(m.w * 0.5, m.h * 0.4);
-    ctx.closePath();
-    ctx.fillStyle = '#64748b';
-    ctx.fill();
-    ctx.strokeStyle = '#334155';
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
+    const hw = m.w * 0.62;
+    const hh = m.h * 0.55;
 
+    // Soft base shadow blending into the island grass
+    const baseGrad = ctx.createRadialGradient(0, hh * 0.35, hw * 0.15, 0, hh * 0.35, hw * 1.15);
+    baseGrad.addColorStop(0, 'rgba(20, 62, 38, 0.36)');
+    baseGrad.addColorStop(1, 'rgba(20, 62, 38, 0)');
+    ctx.fillStyle = baseGrad;
     ctx.beginPath();
-    ctx.moveTo(-m.w * 0.16, -m.h * 0.18);
-    ctx.lineTo(0, -m.h * 0.5);
-    ctx.lineTo(m.w * 0.16, -m.h * 0.18);
-    ctx.lineTo(m.w * 0.05, -m.h * 0.1);
-    ctx.lineTo(-m.w * 0.05, -m.h * 0.18);
-    ctx.closePath();
-    ctx.fillStyle = '#f8fafc';
+    ctx.ellipse(0, hh * 0.38, hw * 1.15, hh * 0.42, 0, 0, Math.PI * 2);
     ctx.fill();
+
+    // Organic rounded mountain ridge silhouette
+    ctx.beginPath();
+    ctx.moveTo(-hw, hh * 0.48);
+    ctx.bezierCurveTo(-hw * 0.62, hh * 0.35, -hw * 0.36, -hh * 0.68, -hw * 0.04, -hh * 0.72);
+    ctx.bezierCurveTo(hw * 0.24, -hh * 0.74, hw * 0.52, hh * 0.25, hw, hh * 0.48);
+    ctx.quadraticCurveTo(0, hh * 0.62, -hw, hh * 0.48);
+    ctx.closePath();
+
+    const bodyGrad = ctx.createLinearGradient(0, -hh * 0.75, 0, hh * 0.58);
+    bodyGrad.addColorStop(0, '#64748b');
+    bodyGrad.addColorStop(0.42, '#4d6b57');
+    bodyGrad.addColorStop(0.78, '#2d7a47');
+    bodyGrad.addColorStop(1, 'rgba(36, 122, 67, 0.05)');
+    ctx.fillStyle = bodyGrad;
+    ctx.fill();
+
+    // Gentle sunlit left-slope highlight
+    ctx.beginPath();
+    ctx.moveTo(-hw * 0.78, hh * 0.38);
+    ctx.bezierCurveTo(-hw * 0.48, hh * 0.15, -hw * 0.26, -hh * 0.62, -hw * 0.04, -hh * 0.70);
+    ctx.quadraticCurveTo(hw * 0.04, -hh * 0.10, -hw * 0.12, hh * 0.40);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(226, 232, 240, 0.14)';
+    ctx.fill();
+
+    // Subtle shaded right slope
+    ctx.beginPath();
+    ctx.moveTo(-hw * 0.04, -hh * 0.70);
+    ctx.bezierCurveTo(hw * 0.22, -hh * 0.65, hw * 0.48, hh * 0.22, hw * 0.85, hh * 0.44);
+    ctx.quadraticCurveTo(hw * 0.22, hh * 0.48, -hw * 0.08, hh * 0.36);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.16)';
+    ctx.fill();
+
     ctx.restore();
   }
 
@@ -1867,74 +2445,95 @@
     ctx.restore();
   }
 
-  function drawCloud(c, now) {
-    const isDarkStorm = c.mode === 'darkStorm';
-    const isWhiteRain = c.mode === 'whiteRain';
+  const __cloudSprites = {};
+  function getCloudSprite(isDarkStorm) {
+    const key = isDarkStorm ? 'storm' : 'white';
+    if (__cloudSprites[key]) return __cloudSprites[key];
 
-    ctx.save();
-    ctx.translate(c.x, c.y);
-    ctx.scale(c.scale || 1, c.scale || 1);
-
-    if ((isDarkStorm || isWhiteRain) && c.raining !== false) {
-      ctx.strokeStyle = isDarkStorm ? 'rgba(148, 163, 184, 0.52)' : 'rgba(186, 230, 253, 0.58)';
-      ctx.lineWidth = 1.1;
-      const dropShift = ((now * 0.09) % 11);
-      for (let i = -20; i <= 20; i += 10) {
-        ctx.beginPath();
-        ctx.moveTo(i, 11 + dropShift);
-        ctx.lineTo(i - (isDarkStorm ? 3.5 : 1.5), 21 + dropShift);
-        ctx.stroke();
-      }
-    }
-
-    // Soft under-shadow
-    ctx.fillStyle = isDarkStorm ? 'rgba(15, 23, 42, 0.42)' : 'rgba(148, 163, 184, 0.24)';
-    ctx.beginPath();
-    ctx.ellipse(1, 10, 25, 8.5, 0, 0, Math.PI * 2);
-    ctx.fill();
+    const oc = document.createElement('canvas');
+    oc.width = 160;
+    oc.height = 100;
+    const octx = oc.getContext('2d');
+    octx.translate(80, 52);
 
     const puffs = isDarkStorm
       ? [
-          { x: -17, y: 5,  r: 11.5, fill: '#475569' },
-          { x: -7,  y: 0,  r: 14.5, fill: '#526071' },
-          { x: 6,   y: -2, r: 15.5, fill: '#475569' },
-          { x: 17,  y: 4,  r: 12.0, fill: '#3f4c5c' },
-          { x: -2,  y: 7,  r: 13.5, fill: '#334155' },
-          { x: 9,   y: 7,  r: 12.5, fill: '#334155' }
+          { x: -34, y: 10, r: 22, c0: 'rgba(71, 85, 105, 0.92)',  c1: 'rgba(51, 65, 85, 0)' },
+          { x: -16, y: -2, r: 28, c0: 'rgba(100, 116, 139, 0.90)', c1: 'rgba(51, 65, 85, 0)' },
+          { x: 12,  y: -6, r: 30, c0: 'rgba(71, 85, 105, 0.92)',  c1: 'rgba(30, 41, 59, 0)' },
+          { x: 34,  y: 8,  r: 23, c0: 'rgba(51, 65, 85, 0.90)',   c1: 'rgba(30, 41, 59, 0)' },
+          { x: -4,  y: 14, r: 26, c0: 'rgba(30, 41, 59, 0.88)',   c1: 'rgba(15, 23, 42, 0)' },
+          { x: 18,  y: 14, r: 24, c0: 'rgba(30, 41, 59, 0.88)',   c1: 'rgba(15, 23, 42, 0)' }
         ]
       : [
-          { x: -17, y: 5,  r: 11.5, fill: '#e2e8f0' },
-          { x: -7,  y: 0,  r: 14.5, fill: '#f8fafc' },
-          { x: 6,   y: -2, r: 15.5, fill: '#ffffff' },
-          { x: 17,  y: 4,  r: 12.0, fill: '#eef2f6' },
-          { x: -2,  y: 7,  r: 13.5, fill: '#e2e8f0' },
-          { x: 9,   y: 7,  r: 12.5, fill: '#dbeafe' }
+          { x: -34, y: 10, r: 22, c0: 'rgba(226, 232, 240, 0.90)', c1: 'rgba(226, 232, 240, 0)' },
+          { x: -16, y: -2, r: 28, c0: 'rgba(255, 255, 255, 0.94)', c1: 'rgba(241, 245, 249, 0)' },
+          { x: 12,  y: -6, r: 30, c0: 'rgba(255, 255, 255, 0.96)', c1: 'rgba(241, 245, 249, 0)' },
+          { x: 34,  y: 8,  r: 23, c0: 'rgba(241, 245, 249, 0.90)', c1: 'rgba(226, 232, 240, 0)' },
+          { x: -4,  y: 14, r: 26, c0: 'rgba(203, 213, 225, 0.82)', c1: 'rgba(203, 213, 225, 0)' },
+          { x: 18,  y: 14, r: 24, c0: 'rgba(219, 234, 254, 0.82)', c1: 'rgba(219, 234, 254, 0)' }
         ];
 
+    octx.filter = 'blur(4px)';
     puffs.forEach(p => {
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      ctx.fillStyle = p.fill;
-      ctx.fill();
+      const g = octx.createRadialGradient(p.x, p.y - p.r * 0.2, p.r * 0.15, p.x, p.y, p.r);
+      g.addColorStop(0, p.c0);
+      g.addColorStop(0.65, p.c0);
+      g.addColorStop(1, p.c1);
+      octx.fillStyle = g;
+      octx.beginPath();
+      octx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      octx.fill();
     });
+    octx.filter = 'none';
 
-    // Subtle sunlit top highlight on white rain clouds
-    if (!isDarkStorm) {
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+    __cloudSprites[key] = oc;
+    return oc;
+  }
+
+  function drawCloud(c, now) {
+    if ((c.respawnWait || 0) > 0) return;
+    const isDarkStorm = c.mode === 'darkStorm';
+    const isWhiteRain = c.mode === 'whiteRain';
+    const t = (now || 0) * 0.001;
+    const phase = c.driftPhase || 0;
+
+    // Gentle organic breathing/resizing as the cloud travels
+    const baseScale = c.scale || 1.5;
+    const morphX = 1 + Math.sin(t * 0.35 + phase) * 0.08;
+    const morphY = 1 + Math.cos(t * 0.27 + phase * 1.4) * 0.07;
+
+    ctx.save();
+    ctx.translate(c.x, c.y);
+
+    // Rain streaks underneath (kept crisp)
+    if ((isDarkStorm || isWhiteRain) && c.raining !== false) {
+      ctx.save();
+      ctx.scale(baseScale, baseScale);
+      ctx.strokeStyle = isDarkStorm ? 'rgba(148, 163, 184, 0.50)' : 'rgba(186, 230, 253, 0.55)';
       ctx.lineWidth = 1.0;
-      ctx.beginPath();
-      ctx.arc(-7, 0, 13.5, Math.PI * 1.15, Math.PI * 1.85);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(6, -2, 14.5, Math.PI * 1.15, Math.PI * 1.85);
-      ctx.stroke();
-    } else {
-      // Subtle stormy underside band
-      ctx.fillStyle = 'rgba(30, 41, 59, 0.55)';
-      ctx.beginPath();
-      ctx.ellipse(0, 8.5, 23, 5.5, 0, 0, Math.PI * 2);
-      ctx.fill();
+      const dropShift = ((now * 0.09) % 11);
+      for (let i = -24; i <= 24; i += 9) {
+        ctx.beginPath();
+        ctx.moveTo(i, 10 + dropShift);
+        ctx.lineTo(i - (isDarkStorm ? 3.5 : 1.5), 20 + dropShift);
+        ctx.stroke();
+      }
+      ctx.restore();
     }
+
+    // Soft ground shadow offset slightly below cloud
+    ctx.save();
+    ctx.scale(baseScale * morphX, baseScale * morphY);
+    ctx.fillStyle = isDarkStorm ? 'rgba(15, 23, 42, 0.15)' : 'rgba(15, 23, 42, 0.06)';
+    ctx.beginPath();
+    ctx.ellipse(12, 28, 24, 7.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Stamp pre-blurred puffy cloud sprite
+    const sprite = getCloudSprite(isDarkStorm);
+    ctx.drawImage(sprite, -56, -36, 112, 70);
+    ctx.restore();
 
     ctx.restore();
   }
@@ -2052,6 +2651,7 @@
     ctx.restore();
   }
 
+  /* === BACKUP: ORIGINAL drawTornadoShape ===
   function drawTornadoShape(tn, now) {
     ctx.save();
     ctx.translate(tn.x, tn.y);
@@ -2075,6 +2675,65 @@
       ctx.strokeStyle = '#cbd5e1';
       ctx.lineWidth = 1.2;
       ctx.stroke();
+    }
+
+    ctx.restore();
+  }
+  === END BACKUP === */
+
+  function drawTornadoShape(tn, now) {
+    ctx.save();
+    ctx.translate(tn.x, tn.y);
+    const t = (now || 0) * 0.0055;
+
+    // Ground shadow & swirling dust/debris base
+    const dustGrad = ctx.createRadialGradient(0, 27, 4, 0, 27, 34);
+    dustGrad.addColorStop(0, 'rgba(71, 85, 105, 0.58)');
+    dustGrad.addColorStop(0.55, 'rgba(100, 116, 139, 0.30)');
+    dustGrad.addColorStop(1, 'rgba(15, 23, 42, 0)');
+    ctx.fillStyle = dustGrad;
+    ctx.beginPath();
+    ctx.ellipse(0, 27, 34, 10, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Multi-slice tapered S-curved vortex funnel
+    const slices = 18;
+    for (let i = 0; i < slices; i++) {
+      const frac = i / (slices - 1); // 0 = top cloud collar, 1 = ground tip
+      const yOff = -40 + frac * 66;
+      const halfW = 30 * Math.pow(1 - frac, 1.35) + 4.2;
+      const halfH = 4.8 * (1 - frac * 0.45);
+      const bend = Math.sin(t + frac * 3.1) * (7.5 * (1 - frac * 0.35)) + Math.cos(t * 0.7) * (3.5 * frac);
+      const alpha = 0.28 + (1 - frac) * 0.24;
+
+      const grad = ctx.createLinearGradient(bend - halfW, yOff, bend + halfW, yOff);
+      grad.addColorStop(0, `rgba(51, 65, 85, ${(alpha * 0.7).toFixed(3)})`);
+      grad.addColorStop(0.45, `rgba(148, 163, 184, ${(alpha * 1.15).toFixed(3)})`);
+      grad.addColorStop(1, `rgba(30, 41, 59, ${(alpha * 0.8).toFixed(3)})`);
+
+      ctx.beginPath();
+      ctx.ellipse(bend, yOff, halfW, halfH, 0, 0, Math.PI * 2);
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // Subtle spiral wind highlight on alternating bands
+      if (i % 3 === 1) {
+        ctx.beginPath();
+        ctx.arc(bend, yOff, halfW * 0.85, Math.PI * 0.12, Math.PI * 0.88);
+        ctx.strokeStyle = `rgba(226, 232, 240, ${(0.22 + (1 - frac) * 0.16).toFixed(3)})`;
+        ctx.lineWidth = 1.1;
+        ctx.stroke();
+      }
+    }
+
+    // Orbiting debris specks near the touchdown base
+    for (let d = 0; d < 7; d++) {
+      const ang = t * 1.9 + d * ((Math.PI * 2) / 7);
+      const rad = 11 + (d % 3) * 7;
+      const dx = Math.cos(ang) * rad;
+      const dy = 21 + Math.sin(ang) * 4.5 - (d % 2) * 5;
+      ctx.fillStyle = d % 2 === 0 ? 'rgba(51, 65, 85, 0.8)' : 'rgba(203, 213, 225, 0.75)';
+      ctx.fillRect(dx - 1.2, dy - 1.2, 2.4, 2.4);
     }
 
     ctx.restore();
@@ -2443,11 +3102,13 @@
             const rObj = ensureMonthRaidAccumulator();
             rObj.destroyedCounts[bHit.type] = (Number(rObj.destroyedCounts[bHit.type]) || 0) + 1;
             const unitVal = getInflatedCost(bHit.type);
-            state.gold -= unitVal;
-            rObj.destroyedCost += unitVal;
+            const cleanupCost = Math.round(unitVal * 0.25);
+            state.gold -= cleanupCost;
+            state.mood = Math.max(0, Math.round((Number(state.mood) || 0) - 5));
+            rObj.destroyedCost += cleanupCost;
             if (!state._defenseStats) state._defenseStats = { shots: 0, ammoSpent: 0, kills: 0, bounty: 0, raidLosses: 0, raidLossCost: 0 };
             state._defenseStats.raidLosses = (Number(state._defenseStats.raidLosses) || 0) + 1;
-            state._defenseStats.raidLossCost = (Number(state._defenseStats.raidLossCost) || 0) + unitVal;
+            state._defenseStats.raidLossCost = (Number(state._defenseStats.raidLossCost) || 0) + cleanupCost;
             state.buildings.splice(targetIdx, 1);
             pl.fireCooldown = 0.8;
             state.airShots.push({
@@ -2455,7 +3116,9 @@
               exploded: true, hit: true,
               burstLife: 0.45, maxLife: 0.45, scale: 0.58
             });
-            addPopup(bHit.x, bHit.y - 18, `✈️💥 ${SPECS[bHit.type]?.label || 'Building'} bombed! -$${unitVal.toLocaleString()}`);
+            addPopup(bHit.x, bHit.y - 18, `✈️💥 ${SPECS[bHit.type]?.label || 'Building'} bombed! -$${cleanupCost.toLocaleString()}, -5% Mood`);
+            recordDisasterLoss('airraid', SPECS[bHit.type]?.label || 'Building', cleanupCost, 5);
+            queueInsuranceClaim('building', bHit, SPECS[bHit.type]?.label || 'Building');
             if (typeof window.__UTOPIA_PLAY_SMALL_EXPLOSION__ === 'function') window.__UTOPIA_PLAY_SMALL_EXPLOSION__();
             else sfx('demolish');
             dirty = true;
@@ -2721,43 +3384,87 @@
     ctx.restore();
   }
 
+  function spawnBorderCloud(c) {
+    const rolled = rollCloudBehavior(Math.random() < 0.45);
+    const edge = Math.floor(Math.random() * 4); // 0=left, 1=right, 2=top, 3=bottom
+    let sx, sy, ex, ey;
+    if (edge === 0) {
+      sx = -95; sy = 80 + Math.random() * (WORLD_H - 160);
+      ex = WORLD_W + 95; ey = 80 + Math.random() * (WORLD_H - 160);
+    } else if (edge === 1) {
+      sx = WORLD_W + 95; sy = 80 + Math.random() * (WORLD_H - 160);
+      ex = -95; ey = 80 + Math.random() * (WORLD_H - 160);
+    } else if (edge === 2) {
+      sx = 100 + Math.random() * (WORLD_W - 200); sy = -85;
+      ex = 100 + Math.random() * (WORLD_W - 200); ey = WORLD_H + 85;
+    } else {
+      sx = 100 + Math.random() * (WORLD_W - 200); sy = WORLD_H + 85;
+      ex = 100 + Math.random() * (WORLD_W - 200); ey = -85;
+    }
+    const ang = Math.atan2(ey - sy, ex - sx);
+    const speed = (rolled.mode === 'darkStorm' ? 28 : 21) + Math.random() * 9;
+    c.x = sx;
+    c.y = sy;
+    c.vx = Math.cos(ang) * speed;
+    c.vy = Math.sin(ang) * speed;
+    c.scale = (rolled.mode === 'darkStorm' ? 1.65 : 1.50) + Math.random() * 0.35;
+    c.mode = rolled.mode;
+    c.raining = rolled.raining;
+    c.driftAmp = 6 + Math.random() * 9;
+    c.driftFreq = 0.35 + Math.random() * 0.45;
+    c.driftPhase = Math.random() * Math.PI * 2;
+    c.modeTimer = 18 + Math.random() * 16;
+    c.respawnWait = 0;
+  }
+
   function updateClouds(dt) {
+    // Keep at most 2 large weather fronts so clouds aren't all over the map
+    if (state.clouds.length > 2) state.clouds.length = 2;
+    const nowSec = performance.now() * 0.001;
     state.clouds.forEach(c => {
-      if (typeof c.tx !== 'number' || typeof c.ty !== 'number') {
-        const next = c.mode === 'darkStorm' ? pickDarkStormTarget() : pickWhiteRainTarget();
-        c.tx = next.x;
-        c.ty = next.y;
+      if ((c.respawnWait || 0) > 0) {
+        c.respawnWait -= dt;
+        if (c.respawnWait <= 0) spawnBorderCloud(c);
+        return;
       }
+      if (typeof c.vx !== 'number' || typeof c.vy !== 'number' || (c.vx === 0 && c.vy === 0)) {
+        spawnBorderCloud(c);
+        return;
+      }
+      const spd = Math.hypot(c.vx, c.vy) || 1;
+      const perpX = -c.vy / spd;
+      const perpY = c.vx / spd;
+      const drift = Math.sin(nowSec * (c.driftFreq || 0.5) + (c.driftPhase || 0)) * (c.driftAmp || 8);
 
-      const dx = c.tx - c.x;
-      const dy = c.ty - c.y;
-      const dist = Math.hypot(dx, dy);
+      c.x += (c.vx + perpX * drift) * dt;
+      c.y += (c.vy + perpY * drift) * dt;
 
-      const jitterX = (Math.random() - 0.5) * 14 * dt;
-      const jitterY = (Math.random() - 0.5) * 10 * dt;
-
-      if (dist < 18) {
-        if (Math.random() < 0.45) {
-          const rolled = rollCloudBehavior(Math.random() < 0.5);
-          c.mode = rolled.mode;
-          c.raining = rolled.raining;
-          c.tx = rolled.tx;
-          c.ty = rolled.ty;
+      // Gradual weather evolution with a realistic time span (no rapid flip-flopping)
+      if (typeof c.modeTimer !== 'number') c.modeTimer = 18 + Math.random() * 16;
+      c.modeTimer -= dt;
+      if (c.modeTimer <= 0) {
+        c.modeTimer = 18 + Math.random() * 18;
+        const stormBias = Math.min(0.65, Math.max(0.15, (Number(settings.stormChance ?? 20)) / 60));
+        if (c.mode === 'clear') {
+          c.mode = 'whiteRain';
+          c.raining = true;
+        } else if (c.mode === 'whiteRain') {
+          if (Math.random() < stormBias) {
+            c.mode = 'darkStorm';
+            c.raining = true;
+          } else {
+            c.mode = 'clear';
+            c.raining = false;
+          }
         } else {
-          const next = c.mode === 'darkStorm' ? pickDarkStormTarget() : pickWhiteRainTarget();
-          c.tx = next.x;
-          c.ty = next.y;
+          c.mode = 'whiteRain';
+          c.raining = true;
         }
-      } else {
-        const speed = c.mode === 'darkStorm' ? 24 : 18;
-        c.x += (dx / dist) * speed * dt + jitterX;
-        c.y += (dy / dist) * speed * dt + jitterY;
       }
 
-      if (c.x < 60) { c.x = 60; c.tx = pickDarkStormTarget().x; }
-      if (c.x > WORLD_W - 60) { c.x = WORLD_W - 60; c.tx = pickDarkStormTarget().x; }
-      if (c.y < 65) { c.y = 65; c.ty = pickDarkStormTarget().y; }
-      if (c.y > WORLD_H - 70) { c.y = WORLD_H - 70; c.ty = pickDarkStormTarget().y; }
+      if (c.x < -130 || c.x > WORLD_W + 130 || c.y < -120 || c.y > WORLD_H + 120) {
+        c.respawnWait = 2 + Math.random() * 4;
+      }
     });
   }
 
@@ -2811,13 +3518,7 @@
 
     if (!isMonthRollover) {
       state.day = curDay + 1;
-      state.clouds.forEach(c => {
-        const rolled = rollCloudBehavior(Math.random() < 0.45);
-        c.mode = rolled.mode;
-        c.raining = rolled.raining;
-        c.tx = rolled.tx;
-        c.ty = rolled.ty;
-      });
+      // Clouds travel naturally across the map and re-roll when entering from a border
       const anyStorm = state.clouds.some(c => c.mode === 'darkStorm' && c.raining);
       const anyRain = state.clouds.some(c => c.mode === 'whiteRain' && c.raining);
       state.raining = anyStorm || anyRain;
@@ -2835,13 +3536,8 @@
     }
     state._lastAirRaid = null;
     ensureMonthRaidAccumulator();
-    state.clouds.forEach((c, idx) => {
-      const rolled = rollCloudBehavior(idx % 2 === 0);
-      c.mode = rolled.mode;
-      c.raining = rolled.raining;
-      c.tx = rolled.tx;
-      c.ty = rolled.ty;
-    });
+    processMonthlyInsurance();
+    // Clouds travel naturally across the map and re-roll when entering from a border
     const anyStorm = state.clouds.some(c => c.mode === 'darkStorm' && c.raining);
     const anyRain = state.clouds.some(c => c.mode === 'whiteRain' && c.raining);
     state.raining = anyStorm || anyRain;
@@ -3058,27 +3754,22 @@
     if (!isAuto) sfx('turn');
     addPopup(600, 145, `${isAuto ? '⏱️' : '⏭️'} ${formatYearMonthDay(state.year, state.turn, state.day)} (${netGold >= 0 ? '+' : ''}$${netGold})`);
 
-    if (!state.tornado && (Math.random() * 100) < settings.tornadoChance) {
-      let tx = 580, ty = 320;
-      for (let t = 0; t < 35; t++) {
-        const candX = 320 + Math.random() * 580;
-        const candY = 160 + Math.random() * 340;
-        if (isLand(candX, candY)) {
-          tx = candX;
-          ty = candY;
-          break;
-        }
-      }
-      const dirX = Math.random() < 0.5 ? -1 : 1;
-      const dirY = Math.random() < 0.5 ? -1 : 1;
+    const activeStormClouds = (state.clouds || []).filter(c =>
+      c && c.mode === 'darkStorm' && (c.respawnWait || 0) <= 0 &&
+      c.x > 80 && c.x < WORLD_W - 80 && c.y > 70 && c.y < WORLD_H - 70
+    );
+    if (!state.tornado && activeStormClouds.length > 0 && (Math.random() * 100) < settings.tornadoChance) {
+      const parentStorm = activeStormClouds[Math.floor(Math.random() * activeStormClouds.length)];
+      const tx = parentStorm.x;
+      const ty = Math.min(WORLD_H - 60, parentStorm.y + 18);
       state.tornado = {
         x: tx,
         y: ty,
-        vx: dirX * (18 + Math.random() * 10),
-        vy: dirY * (10 + Math.random() * 8),
+        vx: (parentStorm.vx || 18) * 0.85,
+        vy: (parentStorm.vy || 10) * 0.85,
         life: 16
       };
-      addPopup(tx, ty - 38, '🌪️ Rare Tornado Formed!');
+      addPopup(tx, ty - 38, '🌪️ Storm Spawned a Tornado!');
       sfx('alert');
     }
 
@@ -3193,9 +3884,14 @@
           if (!hitDestroy) {
             addPopup(b.x, b.y - 18, `🛡️ ${spec ? spec.label : 'Building'} weathered tornado!`);
           } else {
+            const cleanupCost = Math.round(getInflatedCost(b.type) * 0.25);
+            state.gold -= cleanupCost;
+            state.mood = Math.max(0, Math.round((Number(state.mood) || 0) - 4));
             b.destroyed = true;
             state.buildings.splice(i, 1);
-            addPopup(b.x, b.y - 18, `🌪️ ${spec ? spec.label : 'Building'} destroyed!`);
+            addPopup(b.x, b.y - 18, `🌪️ ${spec ? spec.label : 'Building'} destroyed! -$${cleanupCost.toLocaleString()}, -4% Mood`);
+            recordDisasterLoss('tornado', spec ? spec.label : 'Building', cleanupCost, 4);
+            queueInsuranceClaim('building', b, spec ? spec.label : 'Building');
             sfx('demolish');
             hudDirty = true;
             buildingsDestroyed = true;
@@ -3208,14 +3904,18 @@
       if (b.stormCooldown === 0) {
         const stormPct = Math.min(100, Math.max(0, Number(settings.stormRisk?.[b.type] ?? DEFAULT_SETTINGS.stormRisk?.[b.type] ?? 0)));
         if (stormPct > 0) {
-          const hitStorm = darkStormClouds.find(c => Math.hypot(c.x - b.x, c.y - b.y) < 48);
+          const hitStorm = darkStormClouds.find(c => Math.hypot(c.x - b.x, c.y - b.y) < 62);
           if (hitStorm) {
             b.stormCooldown = 3.2;
             if ((Math.random() * 100) < stormPct) {
               const spec = SPECS[b.type];
+              const cleanupCost = Math.round(getInflatedCost(b.type) * 0.25);
+              state.gold -= cleanupCost;
+              state.mood = Math.max(0, Math.round((Number(state.mood) || 0) - 2));
               b.destroyed = true;
               state.buildings.splice(i, 1);
-              addPopup(b.x, b.y - 18, `⛈️ ${spec ? spec.label : 'Building'} destroyed by storm!`);
+              addPopup(b.x, b.y - 18, `⛈️ ${spec ? spec.label : 'Building'} destroyed! -$${cleanupCost.toLocaleString()}, -2% Mood`);
+              recordDisasterLoss('storm', spec ? spec.label : 'Building', cleanupCost, 2);
               sfx('demolish');
               hudDirty = true;
               buildingsDestroyed = true;
@@ -3229,7 +3929,7 @@
 
         // 3. Only active, surviving crops earn food & gold from white rain clouds
         if (!b.destroyed && b.rainCooldown === 0) {
-          const hitRain = whiteRainClouds.find(c => Math.hypot(c.x - b.x, c.y - b.y) < 56);
+          const hitRain = whiteRainClouds.find(c => Math.hypot(c.x - b.x, c.y - b.y) < 72);
           if (hitRain) {
             const mult = isInFertilePatch(b.x, b.y) ? 2 : 1;
             const itemCropFood = Number(settings?.foods?.crop);
@@ -3300,9 +4000,14 @@
           v.tornadoCooldown = 3.0;
           const tornPct = Math.min(100, Math.max(0, Number(settings.tornadoRisk?.[v.type] ?? DEFAULT_SETTINGS.tornadoRisk?.[v.type] ?? 0)));
           if (tornPct > 0 && (Math.random() * 100) < tornPct) {
+            const cleanupCost = Math.round(getInflatedCost(v.type) * 0.25);
+            state.gold -= cleanupCost;
+            state.mood = Math.max(0, Math.round((Number(state.mood) || 0) - 4));
             state.boats.splice(i, 1);
             if (selectedBoat === v.id) selectedBoat = null;
-            addPopup(v.x, v.y - 16, `🌪️ ${label} sunk by tornado!`);
+            addPopup(v.x, v.y - 16, `🌪️ ${label} sunk! -$${cleanupCost.toLocaleString()}, -4% Mood`);
+            recordDisasterLoss('tornado', label, cleanupCost, 4);
+            queueInsuranceClaim('boat', v, label);
             sfx('demolish');
             hudDirty = true;
             fleetSunk = true;
@@ -3316,13 +4021,17 @@
       if (v.stormCooldown === 0) {
         const stormPct = Math.min(100, Math.max(0, Number(settings.stormRisk?.[v.type] ?? DEFAULT_SETTINGS.stormRisk?.[v.type] ?? 0)));
         if (stormPct > 0) {
-          const hitStorm = darkStormClouds.find(c => Math.hypot(c.x - v.x, c.y - v.y) < 46);
+          const hitStorm = darkStormClouds.find(c => Math.hypot(c.x - v.x, c.y - v.y) < 60);
           if (hitStorm) {
             v.stormCooldown = 3.2;
             if ((Math.random() * 100) < stormPct) {
+              const cleanupCost = Math.round(getInflatedCost(v.type) * 0.25);
+              state.gold -= cleanupCost;
+              state.mood = Math.max(0, Math.round((Number(state.mood) || 0) - 2));
               state.boats.splice(i, 1);
               if (selectedBoat === v.id) selectedBoat = null;
-              addPopup(v.x, v.y - 16, `⛈️ ${label} sunk in storm!`);
+              addPopup(v.x, v.y - 16, `⛈️ ${label} sunk! -$${cleanupCost.toLocaleString()}, -2% Mood`);
+              recordDisasterLoss('storm', label, cleanupCost, 2);
               sfx('demolish');
               hudDirty = true;
               fleetSunk = true;
@@ -3391,7 +4100,7 @@
       }
     }
 
-    state.popups.forEach(p => {
+    if (settings.badgesEnabled !== false) state.popups.forEach(p => {
       p.y -= 26 * dt;
       p.life -= dt;
     });
@@ -3412,7 +4121,7 @@
 
     drawFertilePatch();
     mountains.forEach(drawMountain);
-    pines.forEach(([px, py]) => drawPineTree(px, py));
+    // Triangular pines replaced by natural parks
 
     state.fish.forEach(f => drawFishShape(f.x, f.y, f.vx, f.vy, now));
     state.buildings.forEach(b => {
@@ -3435,6 +4144,15 @@
         if (b.type === 'factory') {
           drawFactorySmoke(b, now);
         }
+      }
+      if (b.id === selectedBuilding || (draggingItem && draggingItem.kind === 'building' && draggingItem.item === b)) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.type === 'subdivision' ? 22 : 15, 0, Math.PI * 2);
+        ctx.strokeStyle = '#facc15';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        ctx.restore();
       }
     });
     if (state._exportShip) {
@@ -3485,13 +4203,13 @@
     state.popups.forEach(p => {
       ctx.save();
       ctx.globalAlpha = Math.max(0, Math.min(1, p.life));
-      ctx.font = 'bold 13px system-ui, sans-serif';
+      ctx.font = 'bold 10.5px system-ui, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      const spritePad = p.shipType ? 22 : 0;
-      const w = ctx.measureText(p.text).width + 16 + spritePad;
+      const spritePad = p.shipType ? 18 : 0;
+      const w = ctx.measureText(p.text).width + 12 + spritePad;
       ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
-      ctx.fillRect(p.x - w / 2, p.y - 11, w, 22);
+      ctx.fillRect(p.x - w / 2, p.y - 9, w, 18);
       if (p.shipType === 'trawler') {
         drawTrawlerShape(p.x - w / 2 + 15, p.y + 1, 14, { bob: false, now, facingLeft: false });
         ctx.fillStyle = '#fde047';
@@ -3613,8 +4331,10 @@
       state.popups = [];
     }
     syncBadgesToggleButton();
+    draw(performance.now());
     sfx('select');
     await persistSettingsToDb();
+    await persistGameplayToDb(true);
   });
 
   const JOB_COUNTS = {
@@ -3809,6 +4529,7 @@
     return `Y${Number(yr) || 1} ${MONTH_ABBRS[mIdx]}`;
   }
   function updateHud() {
+    setTimeout(() => { if (typeof checkIslandAttentionAlerts === 'function') checkIslandAttentionAlerts(); }, 0);
     window.__UTOPIA_STATE__ = state;
     window.__UTOPIA_SETTINGS__ = settings;
     try {
@@ -3871,6 +4592,12 @@
       ? '✋ Moving Item'
       : (selectedBoat ? '🧭 Manual Boat Control' : '');
     const labor = getLaborStats();
+    const hudUnempEl = document.getElementById('hud-unemp');
+    if (hudUnempEl) {
+      const uPct = labor.laborForce > 0 ? Math.round((labor.unemployed / labor.laborForce) * 100) : 0;
+      hudUnempEl.textContent = `👷 ${uPct}%`;
+      hudUnempEl.style.color = uPct >= 15 ? '#fca5a5' : (uPct >= 8 ? '#fde047' : '#86efac');
+    }
     state._totalJobs = labor.jobs;
     state._laborForce = labor.laborForce;
     state._employed = labor.employed;
@@ -3878,6 +4605,7 @@
     state._benefitCost = labor.benefitCost;
     state._employmentRate = labor.employmentRate;
     state._financeCost = getPopFinanceCost(state.pop);
+    if (typeof updateInsuranceButton === 'function') updateInsuranceButton();
     if (window.UtopiaAdvisorUI) window.UtopiaAdvisorUI.refresh(state);
   }
 
@@ -3956,6 +4684,35 @@
     box.classList.add('visible');
   }
 
+  let toolResetTimer = null;
+  function hideItemInfo() {
+    const box = document.getElementById('utopia-item-info');
+    if (!box) return;
+    box.style.display = 'none';
+    box.classList.remove('visible');
+  }
+
+  function resetToSelectTool() {
+    if (toolResetTimer) {
+      clearTimeout(toolResetTimer);
+      toolResetTimer = null;
+    }
+    setTool('select');
+    hideItemInfo();
+  }
+
+  function scheduleToolReset(delayMs) {
+    if (toolResetTimer) clearTimeout(toolResetTimer);
+    if (tool === 'select') {
+      toolResetTimer = null;
+      return;
+    }
+    toolResetTimer = setTimeout(() => {
+      toolResetTimer = null;
+      if (tool !== 'select') resetToSelectTool();
+    }, delayMs);
+  }
+
   function setTool(newTool) {
     tool = newTool;
     document.querySelectorAll('.tool-btn').forEach(b => b.classList.toggle('active', b.dataset.tool === newTool));
@@ -3968,10 +4725,17 @@
     if (!t) return;
     if (t !== 'select') {
       selectedBoat = null;
+      selectedBuilding = null;
       updateHud();
     }
-    setTool(t);
-    showItemInfo(t);
+    const wasSameTool = (tool === t);
+    if (t === 'select' || wasSameTool) {
+      resetToSelectTool();
+    } else {
+      setTool(t);
+      showItemInfo(t);
+      scheduleToolReset(Math.max(10, Number(settings.toolTimeoutSec ?? 5)) * 1000);
+    }
     sfx('select');
   });
 function canvasCoords(e) {
@@ -3986,9 +4750,19 @@ function canvasCoords(e) {
     const { x, y } = canvasCoords(e);
     if (tool !== 'select') return;
 
-    const hitB = state.buildings.find(b => Math.hypot(b.x - x, b.y - y) < 24);
+    let hitB = null;
+    let bestBDist = Infinity;
+    for (const b of state.buildings) {
+      const hitRad = b.type === 'subdivision' ? 32 : 26;
+      const d = Math.hypot(b.x - x, b.y - y);
+      if (d < hitRad && d < bestBDist) {
+        bestBDist = d;
+        hitB = b;
+      }
+    }
     if (hitB) {
       draggingItem = { kind: 'building', item: hitB, moved: false };
+      selectedBuilding = hitB.id;
       selectedBoat = null;
       sfx('select');
       updateHud();
@@ -3999,9 +4773,14 @@ function canvasCoords(e) {
     if (hitV) {
       draggingItem = { kind: 'boat', item: hitV, moved: false };
       selectedBoat = hitV.id;
+      selectedBuilding = null;
       sfx('select');
       updateHud();
+      return;
     }
+
+    selectedBuilding = null;
+    updateHud();
   });
 
   canvas.addEventListener('pointermove', (e) => {
@@ -4049,6 +4828,7 @@ function canvasCoords(e) {
         state.gold += refund;
         addPopup(x, y - 10, `🧨 +$${refund.toLocaleString()}`);
         sfx('demolish');
+        scheduleToolReset(Math.max(1, Number(settings.toolTimeoutSec ?? 5)) * 1000);
         updateHud();
         persistGameplayToDb(true);
         return;
@@ -4063,6 +4843,7 @@ function canvasCoords(e) {
         state.gold += refund;
         addPopup(x, y - 10, `🧨 Demolished +$${refund.toLocaleString()}`);
         sfx('demolish');
+        scheduleToolReset(Math.max(1, Number(settings.toolTimeoutSec ?? 5)) * 1000);
         updateHud();
         persistGameplayToDb(true);
       }
@@ -4105,7 +4886,7 @@ function canvasCoords(e) {
     state.gold -= buildCost;
     if (spec.sea) {
       state.boats.push({ id: 'v-' + Date.now(), type: tool, x, y, tx: x, ty: y, catchCooldown: 0, purchaseCost: buildCost });
-      state.popups.push({ x, y: y - 12, text: `-$${buildCost.toLocaleString()}`, life: 1.8, shipType: tool });
+      if (settings.badgesEnabled !== false) state.popups.push({ x, y: y - 12, text: `-$${buildCost.toLocaleString()}`, life: 1.8, shipType: tool });
     } else {
       const fertileNote = (tool === 'crop' && isInFertilePatch(x, y));
       state.buildings.push({ id: 'b-' + Date.now(), type: tool, x, y, rainCooldown: 0, stormCooldown: 0, tornadoCooldown: 0, purchaseCost: buildCost });
@@ -4117,6 +4898,7 @@ function canvasCoords(e) {
       addPopup(x, y - 12, `${spec.icon} -$${buildCost.toLocaleString()}`);
     }
     sfx('build');
+    scheduleToolReset(Math.max(1, Number(settings.toolTimeoutSec ?? 5)) * 1000);
     updateHud();
     persistGameplayToDb(true);
   });
@@ -4192,6 +4974,14 @@ function canvasCoords(e) {
     if (document.getElementById('set-annual-inflation')) document.getElementById('set-annual-inflation').value = settings.annualInflationPct ?? 8;
     if (document.getElementById('set-max-planes')) document.getElementById('set-max-planes').value = settings.maxAttackPlanes ?? 4;
     if (document.getElementById('set-rebel-mood')) document.getElementById('set-rebel-mood').value = settings.rebelMoodThreshold ?? 60;
+    if (document.getElementById('set-tool-timeout')) document.getElementById('set-tool-timeout').value = settings.toolTimeoutSec ?? 5;
+    if (document.getElementById('set-insurance-enabled')) {
+      const insCb = document.getElementById('set-insurance-enabled');
+      insCb.checked = isInsuranceActive();
+      insCb.disabled = isInsuranceLockedThisMonth();
+    }
+    if (document.getElementById('set-insurance-rate')) document.getElementById('set-insurance-rate').value = settings.insuranceRatePct ?? 2;
+    if (document.getElementById('set-insurance-interest')) document.getElementById('set-insurance-interest').value = settings.insuranceLoanInterestPct ?? 1;
     const volEl = document.getElementById('set-sound-volume');
     const volValEl = document.getElementById('set-sound-volume-val');
     if (volEl) volEl.value = settings.soundVolume ?? 50;
@@ -4348,6 +5138,10 @@ function canvasCoords(e) {
     if (document.getElementById('set-annual-inflation')) settings.annualInflationPct = Math.min(100, Math.max(0, Number(document.getElementById('set-annual-inflation').value) ?? 8));
     if (document.getElementById('set-max-planes')) settings.maxAttackPlanes = Math.min(12, Math.max(1, Math.round(Number(document.getElementById('set-max-planes').value) || 4)));
     if (document.getElementById('set-rebel-mood')) settings.rebelMoodThreshold = Math.min(100, Math.max(0, Number(document.getElementById('set-rebel-mood').value) ?? 60));
+    if (document.getElementById('set-tool-timeout')) settings.toolTimeoutSec = Math.min(60, Math.max(1, Number(document.getElementById('set-tool-timeout').value) || 5));
+    if (document.getElementById('set-insurance-rate')) settings.insuranceRatePct = Math.min(25, Math.max(0.5, Number(document.getElementById('set-insurance-rate').value) || 2));
+    if (document.getElementById('set-insurance-interest')) settings.insuranceLoanInterestPct = Math.min(25, Math.max(0, Number(document.getElementById('set-insurance-interest').value) ?? 1));
+    if (document.getElementById('set-insurance-enabled')) setInsuranceState(document.getElementById('set-insurance-enabled').checked);
     if (document.getElementById('set-sound-volume')) settings.soundVolume = Math.min(100, Math.max(0, Number(document.getElementById('set-sound-volume').value) ?? 50));
     if (document.getElementById('set-panel-trans')) settings.panelTransparency = Math.min(90, Math.max(0, Number(document.getElementById('set-panel-trans').value) ?? 60));
     window.__UTOPIA_SETTINGS__ = settings;
@@ -4392,7 +5186,7 @@ function canvasCoords(e) {
     sfx('load');
   });
 
-  document.getElementById('btn-turn').addEventListener('click', async () => {
+  document.getElementById('btn-turn')?.addEventListener('click', async () => {
     await advanceTurn(false);
   });
 
@@ -4411,12 +5205,22 @@ function canvasCoords(e) {
     state.planes = [];
     state.airShots = [];
     state.inflationIndex = 1.0;
+    state.insuranceEnabled = false;
+    state.insuranceFund = 0;
+    state.insuranceDebt = 0;
+    state.insuranceLockedMonth = '';
+    state.insurancePaidMonth = '';
+    state.insuranceClaims = [];
+    state.insuranceWaitMonths = 0;
+    try { localStorage.setItem('utopia_briefing_hidden', '1'); } catch (e) {}
     state._defenseStats = { shots: 0, ammoSpent: 0, kills: 0, bounty: 0, raidLosses: 0, raidLossCost: 0 };
     state._lastAirRaid = null;
     prevPirateCount = 0;
     state.buildings = [];
+    spawnNaturalParks(5);
     state.boats = [];
     selectedBoat = null;
+    selectedBuilding = null;
     draggingItem = null;
     updateHud();
     addPopup(600, 180, '🌱 Island Reset');
@@ -4427,6 +5231,15 @@ function canvasCoords(e) {
   window.addEventListener('resize', resize);
   resize();
   applySettingsToSpecs();
+  const insStage = document.getElementById('stage');
+  if (insStage && !document.getElementById('btn-toggle-insurance')) {
+    const iBtn = document.createElement('button');
+    iBtn.id = 'btn-toggle-insurance';
+    iBtn.type = 'button';
+    iBtn.addEventListener('click', () => setInsuranceState(!isInsuranceActive()));
+    insStage.appendChild(iBtn);
+  }
+  updateInsuranceButton();
   updateHud();
   loadFromDb();
 
@@ -4487,7 +5300,12 @@ function canvasCoords(e) {
   });
   window.addEventListener('keydown', (e) => {
     if (e.target && /^(INPUT|TEXTAREA|SELECT)$/i.test(e.target.tagName)) return;
-    if (e.key === 'Escape' && helpOpen) {
+    if (e.key === 'Escape') {
+      resetToSelectTool();
+      if (helpOpen) closeHelpModal();
+      return;
+    }
+    if (false) {
       closeHelpModal();
     } else if ((e.key === 'p' || e.key === 'P') && !helpOpen) {
       manualPaused = !manualPaused;
@@ -4533,12 +5351,12 @@ function canvasCoords(e) {
         panel.id = 'utopia-report-panel';
         panel.style.cssText = [
           'position:absolute',
-          'top:14px',
-          'right:14px',
-          'width:315px',
-          'max-width:calc(100vw - 28px)',
-          'max-height:calc(100% - 28px)',
-          'overflow:auto',
+          'top:44px',
+          'right:12px',
+          'width:350px',
+          'max-width:calc(100vw - 24px)',
+          'max-height:calc(100% - 58px)',
+          'overflow:hidden',
           'z-index:25',
           `background:rgba(10, 26, 44, ${(window.__UTOPIA_GET_PANEL_ALPHA__ ? window.__UTOPIA_GET_PANEL_ALPHA__() : 0.40).toFixed(2)})`,
           'backdrop-filter:blur(4px)',
@@ -4548,7 +5366,7 @@ function canvasCoords(e) {
           'padding:11px 13px',
           'box-shadow:0 6px 18px rgba(0, 0, 0, 0.25)',
           'color:#f8fafc',
-          'font-size:12px',
+          'font-size:11px',
           'display:none'
         ].join(';');
         stage.appendChild(panel);
@@ -4627,11 +5445,8 @@ function canvasCoords(e) {
 
       panel.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;padding-bottom:5px;border-bottom:1px solid rgba(148,163,184,0.25);">
-          <div>
-            <span style="font-weight:700;letter-spacing:0.04em;color:#7dd3fc;">📊 ANNUAL REPORT</span>
-            <span style="font-size:11px;color:#cbd5e1;margin-left:6px;">Y${st.year || 1} ${['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'][Math.min(11, Math.max(0, (Number(st.turn) || 1) - 1))]}</span>
-          </div>
-          <button id="btn-close-report-stage" type="button" style="background:rgba(30,41,59,0.75);color:#f8fafc;border:1px solid rgba(148,163,184,0.35);border-radius:5px;padding:1px 7px;font-size:11px;cursor:pointer;">✕</button>
+          <span style="font-weight:700;letter-spacing:0.04em;color:#7dd3fc;">📊 ANNUAL REPORT</span>
+          <span style="font-size:11px;color:#cbd5e1;">${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][Math.min(11, Math.max(0, (Number(st.turn) || 1) - 1))]} ${String(Math.max(1, Math.round(Number(st.year) || 1))).padStart(4, '0')}</span>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;background:rgba(15,23,42,0.45);padding:6px 8px;border-radius:6px;margin-bottom:6px;font-size:11px;">
           <div>Items: <strong>${sumItems.toLocaleString()}</strong></div>
@@ -4795,18 +5610,50 @@ function canvasCoords(e) {
         </div>
       </div>`;
 
+    const insOn = Boolean(st.insuranceEnabled);
+    const insFund = Math.round(Number(st.insuranceFund) || 0);
+    const insDebt = Math.round(Number(st.insuranceDebt) || 0);
+    const claimsArr = Array.isArray(st.insuranceClaims) ? st.insuranceClaims : [];
+    const insClaims = claimsArr.length;
+    const insClaimsCost = claimsArr.reduce((sum, c) => sum + (Number(c && c.cost) || 0), 0);
+    const insRate = Number(cfg.insuranceRatePct ?? 2);
+    panel.innerHTML += `
+      <div style="margin-top:8px;padding-top:6px;border-top:1px solid rgba(148,163,184,0.3);">
+        <div style="font-weight:700;font-size:11px;color:#7dd3fc;margin-bottom:4px;">🛡️ Insurance Fund (${insRate}%/mo)</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;background:rgba(15,23,42,0.4);padding:5px 7px;border-radius:6px;font-size:10px;color:#cbd5e1;">
+          <div>Status: <strong style="color:${insOn ? ((Number(st.insuranceWaitMonths)||0) > 0 ? '#fde047' : '#86efac') : '#fca5a5'};">${insOn ? ((Number(st.insuranceWaitMonths)||0) > 0 ? `WAIT (${st.insuranceWaitMonths}m)` : 'ACTIVE') : 'OFF'}</strong></div>
+          <div>Pending Claims: <strong style="color:${insClaims > 0 ? '#fde047' : '#cbd5e1'};">${insClaims}${insClaimsCost > 0 ? ` ($${Math.round(insClaimsCost).toLocaleString()})` : ''}</strong></div>
+          <div>Fund Balance: <strong style="color:#86efac;">$${insFund.toLocaleString()}</strong></div>
+          <div>Debt to Gold: <strong style="color:${insDebt > 0 ? '#fca5a5' : '#86efac'};">$${insDebt.toLocaleString()}</strong></div>
+          <div>Fund Int/Yr: <strong style="color:#7dd3fc;">+$${Math.round((Number(st._lastInsuranceFundInterestMo)||0) * 12).toLocaleString()}</strong></div>
+          <div>Infl Rate: <strong style="color:#fde047;">${Number(cfg.annualInflationPct ?? 8)}%</strong></div>
+        </div>
+      </div>`;
+
     const closeBtn = document.getElementById('btn-close-report-stage');
       if (closeBtn) {
         closeBtn.onclick = (e) => {
           e.stopPropagation();
           panel.style.display = 'none';
           if (timer) { clearInterval(timer); timer = null; }
+          const rBtn = document.getElementById('btn-toggle-report');
+          if (rBtn) { rBtn.textContent = '📊 Report'; rBtn.title = 'Show Annual Report'; }
         };
       }
     }
 
+    const stageEl = document.getElementById('stage');
+    if (stageEl && !document.getElementById('btn-toggle-report')) {
+      const rBtn = document.createElement('button');
+      rBtn.id = 'btn-toggle-report';
+      rBtn.type = 'button';
+      rBtn.textContent = '📊 Report';
+      rBtn.title = 'Show Annual Report';
+      stageEl.appendChild(rBtn);
+    }
+
     document.addEventListener('click', (e) => {
-      const btn = e.target && e.target.closest ? e.target.closest('#btn-annual-report') : null;
+      const btn = e.target && e.target.closest ? e.target.closest('#btn-toggle-report') : null;
       if (!btn) return;
       e.preventDefault();
       e.stopImmediatePropagation();
@@ -4814,9 +5661,13 @@ function canvasCoords(e) {
       if (panel.style.display === 'block') {
         panel.style.display = 'none';
         if (timer) { clearInterval(timer); timer = null; }
+        btn.textContent = '📊 Report';
+        btn.title = 'Show Annual Report';
       } else {
         renderPanel(panel);
         panel.style.display = 'block';
+        btn.textContent = '✕ Hide Report';
+        btn.title = 'Hide Annual Report';
         if (timer) clearInterval(timer);
         timer = setInterval(() => {
           if (panel.style.display === 'block') renderPanel(panel);
@@ -4840,5 +5691,59 @@ function canvasCoords(e) {
 </div>
 
 
+<script id="utopia-briefing-toggle-js">
+(function () {
+  const KEY = 'utopia_briefing_hidden';
+  const stage = document.getElementById('stage');
+  if (!stage) return;
+
+  const btn = document.createElement('button');
+  btn.id = 'btn-toggle-briefing';
+  btn.type = 'button';
+  stage.appendChild(btn);
+
+  // Default to hidden so the map stays clean; remember user's last choice
+  localStorage.setItem(KEY, '1');
+  let hidden = true;
+
+  function apply() {
+    stage.classList.toggle('briefing-hidden', hidden);
+    btn.textContent = hidden ? '📋 Briefing' : '✕ Hide Briefing';
+    btn.title = hidden ? 'Show Live Briefing' : 'Hide Live Briefing';
+    const panel = document.getElementById('utopia-counsel-panel');
+    if (panel) {
+      // Shift panel slightly down so it never overlaps the toggle pill
+      panel.style.top = '44px';
+    }
+  }
+
+  btn.addEventListener('click', () => {
+    hidden = !hidden;
+    localStorage.setItem(KEY, hidden ? '1' : '0');
+    apply();
+  });
+
+  apply();
+  // Ensure panel offset applies once utopia_advisor_ui.js creates #utopia-counsel-panel
+  setTimeout(apply, 600);
+})();
+</script>
+
+<script id="utopia-startup-credit-js">
+(function () {
+  function showCredit() {
+    if (typeof window.showIslandTicker === 'function') {
+      window.showIslandTicker(
+        '🏝️ Mario Lavignasse 2026  •  Based on the 1982 Mattel Intellivision game Utopia',
+        { priority: true, holdMs: 20000 }
+      );
+      window.__UTOPIA_CREDIT_SHOWN_AT__ = Date.now();
+    }
+  }
+  window.addEventListener('load', () => {
+    setTimeout(showCredit, 600);
+  });
+})();
+</script>
 </body>
 </html>
