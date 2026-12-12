@@ -696,6 +696,8 @@
 <script src="utopia_advisor_ui.js?v=159"></script>
 <script src="utopia_sound.js"></script>
 <script src="utopia_help.js?v=1"></script>
+<script src="utopia_saves_ui.js?v=1"></script>
+<script src="utopia_settings_ui.js?v=1"></script>
 <script>
 (function attachSoftPlaneWhoosh() {
   function getUtopiaVolume() {
@@ -992,9 +994,7 @@
   const WORLD_H = 700;
   const SAVE_KEY = 'utopia_island_save_v1';
   const SETTINGS_KEY = 'utopia_island_settings_v2';
-  const API_BASE = (window.location.port === '8188')
-    ? ''
-    : `http://${window.location.hostname}`;
+  const API_BASE = '';
 
   const canvas = document.getElementById('map');
   const ctx = canvas.getContext('2d');
@@ -1011,7 +1011,7 @@
     rebelMoodThreshold: 60,
     toolTimeoutSec: 5,
     insuranceEnabled: false,
-    insuranceRatePct: 2,
+    insuranceRatePct: 0.5,
     insuranceLoanInterestPct: 1,
     badgesEnabled: true,
     costs: {
@@ -1664,6 +1664,7 @@
     insurancePaidMonth: '',
     insuranceClaims: [],
     insuranceWaitMonths: 0,
+    insuranceRecentClaims: 0,
     _defenseStats: { shots: 0, ammoSpent: 0, kills: 0, bounty: 0, raidLosses: 0, raidLossCost: 0 },
     clouds: [
       {
@@ -2026,10 +2027,27 @@
     return total;
   }
 
+  function getEffectiveInsuranceRatePct() {
+    const base = Math.max(0.1, Number(settings.insuranceRatePct ?? 0.5));
+    // Claims surcharge: +0.1% per recent claim (capped at +0.5%)
+    const claimsSurcharge = Math.min(0.5, Math.max(0, Number(state.insuranceRecentClaims) || 0) * 0.1);
+    // Safety discount: -0.05% per Defense turret or PT Boat (capped at -0.25%)
+    const defCount = (state.buildings || []).filter(b => b && b.type === 'defense').length;
+    const ptCount = (state.boats || []).filter(v => v && v.type === 'ptboat').length;
+    const safetyDiscount = Math.min(0.25, (defCount + ptCount) * 0.05);
+    // Gentle disaster risk adjustment (-0.15% to +0.25%)
+    const stormDelta = (Number(settings.stormChance ?? 25) - 25) * 0.005;
+    const tornDelta = (Number(settings.tornadoChance ?? 10) - 10) * 0.01;
+    const airDelta = (Number(settings.planeAttackChance ?? 20) - 20) * 0.005;
+    const riskAdj = Math.max(-0.15, Math.min(0.25, stormDelta + tornDelta + airDelta));
+    const total = Math.max(0.2, Math.min(1.5, base + claimsSurcharge - safetyDiscount + riskAdj));
+    return Math.round(total * 100) / 100;
+  }
+
   function chargeMonthlyInsurancePremium() {
     const mKey = getCurrentMonthKey();
     if (!isInsuranceActive() || state.insurancePaidMonth === mKey) return 0;
-    const ratePct = Math.max(0, Number(settings.insuranceRatePct ?? 2));
+    const ratePct = getEffectiveInsuranceRatePct();
     const assetVal = getInsuredAssetValue();
     const premium = Math.round(assetVal * (ratePct / 100));
     state.insurancePaidMonth = mKey;
@@ -2058,6 +2076,7 @@
       showIslandTicker(`🛡️ Insurance ON • Paid $${paid.toLocaleString()} to Fund • Waiting period: 2 months before disaster claims are covered`, { priority: true, holdMs: 20000 });
     } else {
       state.insuranceWaitMonths = 0;
+    state.insuranceRecentClaims = 0;
       addPopup(600, 95, '🛡️ Insurance OFF (locked until next month)');
     }
     sfx('select');
@@ -2170,6 +2189,12 @@
       }
     }
 
+    const claimsCountThisMonth = Object.values(replacedCounts).reduce((a, b) => a + b, 0);
+    if (claimsCountThisMonth > 0) {
+      state.insuranceRecentClaims = Math.min(10, (Number(state.insuranceRecentClaims) || 0) + claimsCountThisMonth);
+    } else if ((Number(state.insuranceRecentClaims) || 0) > 0) {
+      state.insuranceRecentClaims = Math.max(0, Math.round(((Number(state.insuranceRecentClaims) || 0) - 0.5) * 10) / 10);
+    }
     const repList = Object.entries(replacedCounts).map(([k, v]) => `${v}× ${k}`).join(', ');
     if (repList) {
       const loanNote = totalBorrowed > 0 ? `  •  Borrowed from Gold: $${totalBorrowed.toLocaleString()}` : '';
@@ -2190,13 +2215,13 @@
     const waitStr = (on && waitM > 0) ? ` • Wait ${waitM}m` : '';
     const debtStr = debt > 0 ? ` • Debt $${debt.toLocaleString()}` : '';
     btn.textContent = on
-      ? `🛡️ Ins: ON ($${fund.toLocaleString()}${waitStr}${debtStr})${lockIcon}`
-      : `🛡️ Ins: OFF ($${fund.toLocaleString()}${debtStr})${lockIcon}`;
+      ? `🛡️ Ins: ON (Fund $${fund.toLocaleString()}${waitStr}${debtStr})${lockIcon}`
+      : `🛡️ Ins: OFF (Fund $${fund.toLocaleString()}${debtStr})${lockIcon}`;
     btn.style.borderColor = on ? 'rgba(74, 222, 128, 0.55)' : 'rgba(125, 211, 252, 0.35)';
     btn.style.color = on ? '#86efac' : '#e0f2fe';
     btn.title = locked
       ? 'Insurance state is locked until next month'
-      : (on ? 'Click to turn Insurance OFF (locks until next month)' : 'Click to turn Insurance ON (charges monthly % to Insurance Fund)');
+      : (on ? `Click to turn Insurance OFF (Live Rate: ${getEffectiveInsuranceRatePct()}%/mo)` : `Click to turn Insurance ON (Live Rate: ${getEffectiveInsuranceRatePct()}%/mo)`);
   }
 
   function checkIslandAttentionAlerts() {
@@ -4314,7 +4339,45 @@
     last = now;
     if (!isGamePaused()) update(dt);
     draw(now);
-    requestAnimationFrame(loop);
+    window.__UTOPIA_API__ = {
+    getState: () => state,
+    getSettings: () => settings,
+    getDefaults: () => JSON.parse(JSON.stringify(DEFAULT_SETTINGS)),
+    setSettings: (newCfg) => {
+      settings = normalizeLoadedSettings(newCfg);
+      window.__UTOPIA_SETTINGS__ = settings;
+      applySettingsToSpecs();
+      updateHud();
+    },
+    applySettings: () => {
+      window.__UTOPIA_SETTINGS__ = settings;
+      applySettingsToSpecs();
+      updateHud();
+    },
+    applyState: (newSt) => {
+      Object.assign(state, newSt);
+      if (!Array.isArray(state.buildings)) state.buildings = [];
+      if (!Array.isArray(state.boats)) state.boats = [];
+      if (!Array.isArray(state.fish)) state.fish = [];
+      if (!Array.isArray(state.pirates)) state.pirates = [];
+      if (!Array.isArray(state.clouds)) state.clouds = [];
+      selectedBoat = null;
+      selectedBuilding = null;
+      draggingItem = null;
+      updateHud();
+    },
+    setInsurance: (on) => (typeof setInsuranceState === 'function' ? setInsuranceState(on) : false),
+    isInsuranceLocked: () => (typeof isInsuranceLockedThisMonth === 'function' ? isInsuranceLockedThisMonth() : false),
+    getEffectiveInsuranceRatePct: () => (typeof getEffectiveInsuranceRatePct === 'function' ? getEffectiveInsuranceRatePct() : Number(settings.insuranceRatePct ?? 2)),
+    getInflatedCost: (type) => (typeof getInflatedCost === 'function' ? getInflatedCost(type) : 0),
+    unlockAudio: () => unlockAudioNow(),
+    addPopup: (x, y, txt) => addPopup(x, y, txt),
+    sfx: (name) => sfx(name),
+    updateHud: () => updateHud(),
+    persistSettings: () => persistSettingsToDb()
+  };
+
+  requestAnimationFrame(loop);
   }
 
   function syncBadgesToggleButton() {
@@ -5616,7 +5679,7 @@ function canvasCoords(e) {
     const claimsArr = Array.isArray(st.insuranceClaims) ? st.insuranceClaims : [];
     const insClaims = claimsArr.length;
     const insClaimsCost = claimsArr.reduce((sum, c) => sum + (Number(c && c.cost) || 0), 0);
-    const insRate = Number(cfg.insuranceRatePct ?? 2);
+    const insRate = (window.__UTOPIA_API__ && window.__UTOPIA_API__.getEffectiveInsuranceRatePct) ? window.__UTOPIA_API__.getEffectiveInsuranceRatePct() : Number(cfg.insuranceRatePct ?? 2);
     panel.innerHTML += `
       <div style="margin-top:8px;padding-top:6px;border-top:1px solid rgba(148,163,184,0.3);">
         <div style="font-weight:700;font-size:11px;color:#7dd3fc;margin-bottom:4px;">🛡️ Insurance Fund (${insRate}%/mo)</div>
@@ -5629,6 +5692,63 @@ function canvasCoords(e) {
           <div>Infl Rate: <strong style="color:#fde047;">${Number(cfg.annualInflationPct ?? 8)}%</strong></div>
         </div>
       </div>`;
+
+    // Compact Insurance summary banner: Monthly Cost vs. Total Replacement Value
+    (function enhanceReportInsurance() {
+      const waitM = Math.max(0, Number(st.insuranceWaitMonths) || 0);
+      const getCost = (window.__UTOPIA_API__ && window.__UTOPIA_API__.getInflatedCost)
+        ? window.__UTOPIA_API__.getInflatedCost
+        : () => 0;
+
+      const insColColor = !insOn ? '#fca5a5' : (waitM > 0 ? '#fde047' : '#86efac');
+      const insBg = !insOn
+        ? 'rgba(127,29,29,0.42)'
+        : (waitM > 0 ? 'rgba(120,53,15,0.42)' : 'rgba(20,83,45,0.42)');
+      const insBorder = !insOn ? '#ef4444' : (waitM > 0 ? '#f59e0b' : '#22c55e');
+
+      let totalReplacementVal = 0;
+      for (const b of (Array.isArray(st.buildings) ? st.buildings : [])) {
+        if (!b || !b.type || b.natural || b.purchaseCost === 0) continue;
+        totalReplacementVal += getCost(b.type);
+      }
+      for (const v of (Array.isArray(st.boats) ? st.boats : [])) {
+        if (!v || !v.type) continue;
+        totalReplacementVal += getCost(v.type);
+      }
+      totalReplacementVal = Math.round(totalReplacementVal);
+      const totalInsMo = Math.round(totalReplacementVal * (insRate / 100));
+
+      const statusTxt = !insOn
+        ? '🛡️ Insurance: OFF (Not Insured)'
+        : (waitM > 0 ? `🛡️ Insurance: ON • Wait ${waitM}m` : '🛡️ Insurance: ON • Active');
+
+      const banner = document.createElement('div');
+      banner.style.cssText = [
+        'margin:0 0 7px 0',
+        'padding:5px 8px',
+        'border-radius:6px',
+        'font-size:10.5px',
+        'line-height:1.4',
+        `background:${insBg}`,
+        `border:1px solid ${insBorder}`,
+        `color:${insColColor}`
+      ].join(';');
+      banner.innerHTML = `
+        <div style="display:flex;justify-content:space-between;font-weight:700;">
+          <span>${statusTxt}</span>
+          <span>Rate: ${insRate}%/mo</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:2px;color:#e2e8f0;">
+          <span>Cost: <strong style="color:${insColColor};">$${totalInsMo.toLocaleString()}/mo</strong></span>
+          <span>Covers: <strong style="color:#fde68a;">$${totalReplacementVal.toLocaleString()}</strong></span>
+        </div>`;
+
+      if (panel.firstElementChild) {
+        panel.firstElementChild.insertAdjacentElement('afterend', banner);
+      } else {
+        panel.prepend(banner);
+      }
+    })();
 
     const closeBtn = document.getElementById('btn-close-report-stage');
       if (closeBtn) {
