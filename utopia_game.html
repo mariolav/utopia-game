@@ -901,88 +901,36 @@
       ctx.resume().catch(() => {});
     }
 
-    const t0 = ctx.currentTime;
-    const upDur = 1.15;
-    const holdDur = 0.35;
-    const downDur = 1.20;
+    const t0 = ctx.currentTime + 0.02;
+    const upDur = 0.48;
+    const holdDur = 0.14;
+    const downDur = 0.48;
     const totalDur = upDur + holdDur + downDur;
 
-    // Dual-rotor WWII mechanical siren (10-port & 12-port = 1 : 1.2 minor third)
-    const osc1 = ctx.createOscillator();
-    const osc2 = ctx.createOscillator();
-    osc1.type = 'sawtooth';
-    osc2.type = 'sawtooth';
+    const osc = ctx.createOscillator();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(220, t0);
+    osc.frequency.exponentialRampToValueAtTime(520, t0 + upDur);
+    osc.frequency.setValueAtTime(520, t0 + upDur + holdDur);
+    osc.frequency.exponentialRampToValueAtTime(200, t0 + totalDur);
 
-    const fStart = 160, fPeak = 520, fEnd = 140;
-    osc1.frequency.setValueAtTime(fStart, t0);
-    osc1.frequency.exponentialRampToValueAtTime(fPeak, t0 + upDur);
-    osc1.frequency.setValueAtTime(fPeak, t0 + upDur + holdDur);
-    osc1.frequency.exponentialRampToValueAtTime(fEnd, t0 + totalDur);
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(950, t0);
 
-    osc2.frequency.setValueAtTime(fStart * 1.2, t0);
-    osc2.frequency.exponentialRampToValueAtTime(fPeak * 1.2, t0 + upDur);
-    osc2.frequency.setValueAtTime(fPeak * 1.2, t0 + upDur + holdDur);
-    osc2.frequency.exponentialRampToValueAtTime(fEnd * 1.2, t0 + totalDur);
+    const gain = ctx.createGain();
+    const peakVol = 0.14 * vol;
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.linearRampToValueAtTime(peakVol, t0 + 0.12);
+    gain.gain.setValueAtTime(peakVol, t0 + upDur + holdDur);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + totalDur);
 
-    const g1 = ctx.createGain(); g1.gain.value = 0.62;
-    const g2 = ctx.createGain(); g2.gain.value = 0.45;
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
 
-    // Metal horn resonance + slight mechanical grit
-    const horn = ctx.createBiquadFilter();
-    horn.type = 'bandpass';
-    horn.frequency.setValueAtTime(780, t0);
-    horn.Q.setValueAtTime(1.4, t0);
-
-    const shaper = ctx.createWaveShaper();
-    const curve = new Float32Array(256);
-    for (let i = 0; i < 256; i++) {
-      const x = (i * 2) / 256 - 1;
-      curve[i] = Math.tanh(x * 2.4);
-    }
-    shaper.curve = curve;
-
-    // Subtle mechanical rotor flutter
-    const flutter = ctx.createOscillator();
-    const flutterDepth = ctx.createGain();
-    flutter.type = 'sine';
-    flutter.frequency.setValueAtTime(6, t0);
-    flutter.frequency.linearRampToValueAtTime(11, t0 + upDur);
-    flutter.frequency.linearRampToValueAtTime(5, t0 + totalDur);
-    flutterDepth.gain.value = 0.018 * vol;
-
-    const master = ctx.createGain();
-    const peakVol = 0.22 * vol;
-    master.gain.setValueAtTime(0.0001, t0);
-    master.gain.exponentialRampToValueAtTime(peakVol, t0 + 0.55);
-    master.gain.setValueAtTime(peakVol, t0 + upDur + holdDur);
-    master.gain.exponentialRampToValueAtTime(0.0001, t0 + totalDur);
-
-    flutter.connect(flutterDepth);
-    flutterDepth.connect(master.gain);
-
-    // Outdoor slapback echo
-    const delay = ctx.createDelay(0.5);
-    delay.delayTime.value = 0.22;
-    const fb = ctx.createGain();
-    fb.gain.value = 0.24;
-    const wet = ctx.createGain();
-    wet.gain.value = 0.30;
-
-    osc1.connect(g1); g1.connect(horn);
-    osc2.connect(g2); g2.connect(horn);
-    horn.connect(shaper);
-    shaper.connect(master);
-
-    master.connect(ctx.destination);
-    master.connect(delay);
-    delay.connect(fb);
-    fb.connect(delay);
-    delay.connect(wet);
-    wet.connect(ctx.destination);
-
-    osc1.start(t0); osc2.start(t0); flutter.start(t0);
-    const stopAt = t0 + totalDur + 0.50;
-    osc1.stop(stopAt); osc2.stop(stopAt); flutter.stop(stopAt);
+    osc.start(t0);
+    osc.stop(t0 + totalDur + 0.03);
   }
 
   window.__UTOPIA_PLAY_AIR_SIREN__ = playFaintAirSiren;
