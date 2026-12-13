@@ -716,6 +716,7 @@
         <div id="utopia-menu-dropdown" role="menu">
           <button id="btn-save">💾 Save</button>
           <button id="btn-load">📂 Load</button>
+          <button id="btn-borrow">🏦 Borrow / Debt</button>
           <button id="btn-settings">⚙️ Settings</button>
           <button id="btn-autoturn" class="active">⏱️ Auto: On</button>
           <button id="btn-sound">🔊 Sound</button>
@@ -1836,6 +1837,10 @@
     insuranceClaims: [],
     insuranceWaitMonths: 0,
     insuranceRecentClaims: 0,
+    bankDebt: 0,
+    bankRatePct: 0,
+    bankMonthlyPayment: 0,
+    bankTermMonths: 0,
     _defenseStats: { shots: 0, ammoSpent: 0, kills: 0, bounty: 0, raidLosses: 0, raidLossCost: 0 },
     clouds: [
       {
@@ -1865,6 +1870,45 @@
     popups: []
   };
   window.__UTOPIA_STATE__ = state;
+
+  function resetStateToBaseline() {
+    state.year = 1;
+    state.turn = 1;
+    state.day = 1;
+    state.gold = 1250;
+    state.pop = 1000;
+    state.food = 0;
+    state.products = 0;
+    state.mood = 80;
+    state.smog = 0;
+    state.raining = false;
+    state.tornado = null;
+    state.pirates = [];
+    state.planes = [];
+    state.airShots = [];
+    state.inflationIndex = 1.0;
+    state.insuranceEnabled = false;
+    state.insuranceFund = 0;
+    state.insuranceDebt = 0;
+    state.insuranceLockedMonth = '';
+    state.insurancePaidMonth = '';
+    state.insuranceClaims = [];
+    state.insuranceWaitMonths = 0;
+    state.insuranceRecentClaims = 0;
+    state.bankDebt = 0;
+    state.bankRatePct = 0;
+    state.bankMonthlyPayment = 0;
+    state.bankTermMonths = 0;
+    state._lastBankInterestMo = 0;
+    state._lastBankPrincipalMo = 0;
+    state._lastExports = null;
+    state._defenseStats = { shots: 0, ammoSpent: 0, kills: 0, bounty: 0, raidLosses: 0, raidLossCost: 0 };
+    state._lastAirRaid = null;
+    state.buildings = [];
+    state.boats = [];
+    state.popups = [];
+    if (typeof setNoMissileBannerVisible === 'function') setNoMissileBannerVisible(false, 0);
+  }
 
   function spawnNaturalParks(count = 5) {
     let added = 0;
@@ -2023,6 +2067,7 @@
         }
         const st = saved.state ? saved.state : saved;
         if (st && typeof st === 'object') {
+          resetStateToBaseline();
           Object.assign(state, st);
         }
       }
@@ -2395,6 +2440,161 @@
       : (on ? `Click to turn Insurance OFF (Live Rate: ${getEffectiveInsuranceRatePct()}%/mo)` : `Click to turn Insurance ON (Live Rate: ${getEffectiveInsuranceRatePct()}%/mo)`);
   }
 
+  function computeLoanOffer(amount) {
+    const req = Math.max(1000, Math.min(500000, Math.round(Number(amount) || 10000)));
+    const baseInfl = Math.max(0, Number(settings.annualInflationPct ?? 8));
+    const gold = Number(state.gold) || 0;
+    const curDebt = Math.max(0, Number(state.bankDebt) || 0);
+    const totalProjectedDebt = curDebt + req;
+
+    // Risk spread based on Gold balance & total debt load
+    let riskSpread = 3.0;
+    let riskLabel = 'Standard';
+    if (gold < -100000) {
+      riskSpread = 12.0; riskLabel = 'Severe Distress';
+    } else if (gold < -25000) {
+      riskSpread = 9.0; riskLabel = 'High Risk';
+    } else if (gold < 0) {
+      riskSpread = 6.5; riskLabel = 'Elevated Risk';
+    } else if (gold >= 50000 && curDebt === 0) {
+      riskSpread = 2.0; riskLabel = 'Prime';
+    }
+    if (totalProjectedDebt >= 200000) riskSpread += 4.0;
+    else if (totalProjectedDebt >= 75000) riskSpread += 2.0;
+    else if (totalProjectedDebt >= 25000) riskSpread += 1.0;
+
+    const annualRatePct = Math.round((baseInfl + riskSpread) * 10) / 10;
+    // Lender-set repayment term based on loan size & risk
+    let termMonths = 12;
+    if (req >= 150000) termMonths = 36;
+    else if (req >= 50000) termMonths = 24;
+    else if (req >= 15000) termMonths = 18;
+    if (gold < -50000) termMonths = Math.max(12, termMonths - 6);
+
+    const r = (annualRatePct / 100) / 12;
+    const monthlyPayment = r > 0
+      ? Math.ceil((req * r) / (1 - Math.pow(1 + r, -termMonths)))
+      : Math.ceil(req / termMonths);
+
+    return { amount: req, annualRatePct, riskSpread, riskLabel, termMonths, monthlyPayment };
+  }
+
+  function acceptBankLoan(amount) {
+    const offer = computeLoanOffer(amount);
+    const prevDebt = Math.max(0, Number(state.bankDebt) || 0);
+    const prevRate = Number(state.bankRatePct) || offer.annualRatePct;
+    const newDebt = Math.round(prevDebt + offer.amount);
+    const blendedRate = prevDebt > 0
+      ? Math.round((((prevDebt * prevRate) + (offer.amount * offer.annualRatePct)) / newDebt) * 10) / 10
+      : offer.annualRatePct;
+
+    state.gold = Math.round((Number(state.gold) || 0) + offer.amount);
+    state.bankDebt = newDebt;
+    state.bankRatePct = blendedRate;
+    state.bankTermMonths = Math.max(Number(state.bankTermMonths) || 0, offer.termMonths);
+
+    const r = (state.bankRatePct / 100) / 12;
+    state.bankMonthlyPayment = r > 0
+      ? Math.ceil((state.bankDebt * r) / (1 - Math.pow(1 + r, -state.bankTermMonths)))
+      : Math.ceil(state.bankDebt / Math.max(1, state.bankTermMonths));
+
+    addPopup(600, 120, `🏦 Borrowed $${offer.amount.toLocaleString()} @ ${blendedRate}% APR`);
+    showIslandTicker(`🏦 Loan Approved: +$${offer.amount.toLocaleString()} • Total Debt: $${state.bankDebt.toLocaleString()} @ ${blendedRate}% APR ($${state.bankMonthlyPayment.toLocaleString()}/mo)`, { priority: true, holdMs: 18000 });
+    sfx('save');
+    updateHud();
+    persistGameplayToDb(true);
+  }
+
+  function payBankDebtExtra(amount) {
+    const debt = Math.max(0, Number(state.bankDebt) || 0);
+    const gold = Math.max(0, Number(state.gold) || 0);
+    const pay = Math.min(debt, gold, Math.max(0, Math.round(Number(amount) || 0)));
+    if (pay <= 0) return false;
+    state.gold -= pay;
+    state.bankDebt = Math.max(0, debt - pay);
+    if (state.bankDebt <= 0) {
+      state.bankDebt = 0;
+      state.bankRatePct = 0;
+      state.bankMonthlyPayment = 0;
+      state.bankTermMonths = 0;
+      addPopup(600, 120, '🎉 Island Debt Paid Off!');
+      showIslandTicker('🎉 Island Bank Debt Fully Paid Off!', { priority: true, holdMs: 15000 });
+    } else {
+      const r = (Math.max(0, Number(state.bankRatePct) || 0) / 100) / 12;
+      const remM = Math.max(1, Number(state.bankTermMonths) || 12);
+      state.bankMonthlyPayment = r > 0
+        ? Math.ceil((state.bankDebt * r) / (1 - Math.pow(1 + r, -remM)))
+        : Math.ceil(state.bankDebt / remM);
+      addPopup(600, 120, `🏦 Paid -$${pay.toLocaleString()} Debt`);
+    }
+    sfx('select');
+    updateHud();
+    persistGameplayToDb(true);
+    return true;
+  }
+
+  function processMonthlyBankDebt() {
+    const debt = Math.max(0, Math.round(Number(state.bankDebt) || 0));
+    if (debt <= 0) {
+      state.bankDebt = 0;
+      state.bankRatePct = 0;
+      state.bankMonthlyPayment = 0;
+      state.bankTermMonths = 0;
+      state._lastBankInterestMo = 0;
+      state._lastBankPrincipalMo = 0;
+      return;
+    }
+    const ratePct = Math.max(1, Number(state.bankRatePct) || (Number(settings.annualInflationPct ?? 8) + 4));
+    const interest = Math.max(1, Math.round(debt * ((ratePct / 100) / 12)));
+    const due = Math.max(interest + 1, Math.round(Number(state.bankMonthlyPayment) || Math.ceil(debt / 12) + interest));
+    const actualPay = Math.min(debt + interest, due);
+    const principalPaid = Math.max(0, actualPay - interest);
+
+    state.gold = Math.round((Number(state.gold) || 0) - actualPay);
+    state.bankDebt = Math.max(0, debt - principalPaid);
+    state.bankTermMonths = Math.max(0, (Number(state.bankTermMonths) || 1) - 1);
+    state._lastBankInterestMo = interest;
+    state._lastBankPrincipalMo = principalPaid;
+
+    if (state.bankDebt <= 0) {
+      state.bankDebt = 0;
+      state.bankRatePct = 0;
+      state.bankMonthlyPayment = 0;
+      state.bankTermMonths = 0;
+      showIslandTicker('🎉 Island Bank Loan Fully Repaid!', { priority: true, holdMs: 16000 });
+    } else if (state.bankTermMonths <= 0) {
+      state.bankTermMonths = 1;
+    }
+
+    // Debt Mood drag (-1% to -5%/mo)
+    let debtMoodHit = -1;
+    if (state.bankDebt >= 200000) debtMoodHit = -5;
+    else if (state.bankDebt >= 75000) debtMoodHit = -3;
+    else if (state.bankDebt >= 25000) debtMoodHit = -2;
+    if (state.bankDebt > 0) {
+      state.mood = Math.max(0, Math.round((Number(state.mood) || 0) + debtMoodHit));
+      addPopup(600, 165, `🏦 Debt Payment -$${actualPay.toLocaleString()} (${debtMoodHit}% Mood)`);
+    }
+  }
+
+  function setNoMissileBannerVisible(show, ammoCost) {
+    const el = document.getElementById('utopia-no-missile-banner');
+    if (!el) return;
+    if (show) {
+      const txt = el.querySelector('.nm-text');
+      if (txt) txt.textContent = `🚨 NO GOLD FOR MISSILES! Need $${ammoCost.toLocaleString()}/shot — Air Defenses Cannot Fire!`;
+      el.classList.add('visible');
+    } else {
+      el.classList.remove('visible');
+    }
+  }
+
+  window.__UTOPIA_BANK__ = {
+    computeLoanOffer,
+    acceptBankLoan,
+    payBankDebtExtra
+  };
+
   function checkIslandAttentionAlerts() {
     const nowMs = Date.now();
     if (_disasterTicket || (nowMs - _lastAttentionTickerTs) < 25000 || (window.__UTOPIA_CREDIT_SHOWN_AT__ && (nowMs - window.__UTOPIA_CREDIT_SHOWN_AT__) < 4000)) return;
@@ -2441,6 +2641,12 @@
         alerts.push(`🌫️ MAX SMOG (100%)! Heavy mood drag — build Parks or Crops`);
       } else if (smogNow >= 60) {
         alerts.push(`🌫️ High Smog (${smogNow}%) — build Parks or Crops to clear air`);
+      }
+
+      const debtNow = Math.max(0, Math.round(Number(state.bankDebt) || 0));
+      if (debtNow > 0) {
+        const payMo = Math.round(Number(state.bankMonthlyPayment) || 0);
+        alerts.push(`🏦 Bank Debt: $${debtNow.toLocaleString()} (${Number(state.bankRatePct || 0)}% APR • $${payMo.toLocaleString()}/mo due)`);
       }
 
       if (alerts.length > 0) {
@@ -3224,6 +3430,7 @@
 
     computePowerGrid();
     const defenses = (state.buildings || []).filter(b => b && b.type === 'defense' && b._powered);
+    let noGoldForMissiles = false;
     const interceptPct = Math.min(100, Math.max(5, Number(settings.defenseInterceptPct ?? 75)));
 
     for (let i = state.planes.length - 1; i >= 0; i--) {
@@ -3246,9 +3453,11 @@
           if ((d._reload || 0) <= 0) {
             const ammoCost = getInflatedShotCost();
             if (ammoCost > 0 && state.gold < ammoCost) {
+              noGoldForMissiles = true;
               if ((d._outOfAmmoPopupCd || 0) <= 0) {
                 d._outOfAmmoPopupCd = 4.0;
-                addPopup(d.x, d.y - 16, `⚠️ Need $${ammoCost} for ballistics`);
+                addPopup(d.x, d.y - 16, `🚨 NO GOLD FOR MISSILES! ($${ammoCost})`);
+                showIslandTicker(`🚨 EMERGENCY: NO GOLD FOR MISSILES! Air defenses cannot fire (need $${ammoCost}/shot). Open ☰ Menu → 🏦 Borrow!`, { priority: true, holdMs: 12000 });
               }
               continue;
             }
@@ -3395,6 +3604,9 @@
       }
     }
 
+    const liveAmmo = getInflatedShotCost();
+    const bannerOn = noGoldForMissiles || (state.planes.length > 0 && defenses.length > 0 && liveAmmo > 0 && state.gold < liveAmmo);
+    setNoMissileBannerVisible(bannerOn, liveAmmo);
     return dirty;
   }
 
@@ -3725,7 +3937,10 @@
 
     state.day = 1;
     if (state.turn >= 12) { state.turn = 1; state.year += 1; } else { state.turn += 1; }
-    const annInfl = Math.max(0, Number(settings.annualInflationPct ?? 8));
+    const baseAnnInfl = Math.max(0, Number(settings.annualInflationPct ?? 8));
+    const debtForInfl = Math.max(0, Number(state.bankDebt) || 0);
+    const debtInflBonus = debtForInfl >= 200000 ? 4 : (debtForInfl >= 75000 ? 2.5 : (debtForInfl >= 25000 ? 1 : 0));
+    const annInfl = baseAnnInfl + debtInflBonus;
     if (annInfl > 0) {
       const moMult = Math.pow(1 + annInfl / 100, 1 / 12);
       state.inflationIndex = Number((getInflationMult() * moMult).toFixed(4));
@@ -3733,6 +3948,7 @@
     state._lastAirRaid = null;
     ensureMonthRaidAccumulator();
     processMonthlyInsurance();
+    processMonthlyBankDebt();
     // Clouds travel naturally across the map and re-roll when entering from a border
     const anyStorm = state.clouds.some(c => c.mode === 'darkStorm' && c.raining);
     const anyRain = state.clouds.some(c => c.mode === 'whiteRain' && c.raining);
@@ -4531,7 +4747,12 @@
       updateHud();
     },
     applyState: (newSt) => {
-      Object.assign(state, newSt);
+      resetStateToBaseline();
+      Object.assign(state, newSt || {});
+      state.bankDebt = Math.max(0, Math.round(Number(state.bankDebt) || 0));
+      state.bankRatePct = Number(state.bankRatePct) || 0;
+      state.bankMonthlyPayment = Math.max(0, Math.round(Number(state.bankMonthlyPayment) || 0));
+      state.bankTermMonths = Math.max(0, Math.round(Number(state.bankTermMonths) || 0));
       if (!Array.isArray(state.buildings)) state.buildings = [];
       if (!Array.isArray(state.boats)) state.boats = [];
       if (!Array.isArray(state.fish)) state.fish = [];
@@ -4728,7 +4949,8 @@
       if (loaded.settings.jobs) settings.jobs = Object.assign({}, settings.jobs, loaded.settings.jobs);
     }
 
-    Object.assign(state, loadedState);
+    resetStateToBaseline();
+    Object.assign(state, loadedState || {});
     if (!Array.isArray(state.buildings)) state.buildings = [];
     if (!Array.isArray(state.boats)) state.boats = [];
     if (!Array.isArray(state.fish)) state.fish = [];
@@ -5918,6 +6140,23 @@ function canvasCoords(e) {
         </div>
       </div>`;
 
+    const bDebt = Math.max(0, Math.round(Number(st.bankDebt) || 0));
+    const bRate = Number(st.bankRatePct) || 0;
+    const bPayMo = Math.max(0, Math.round(Number(st.bankMonthlyPayment) || 0));
+    const bTerm = Math.max(0, Math.round(Number(st.bankTermMonths) || 0));
+    panel.innerHTML += `
+      <div style="margin-top:8px;padding-top:6px;border-top:1px solid rgba(148,163,184,0.3);">
+        <div style="font-weight:700;font-size:11px;color:${bDebt > 0 ? '#fca5a5' : '#86efac'};margin-bottom:4px;">🏦 Island Bank &amp; Debt</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;background:rgba(15,23,42,0.4);padding:5px 7px;border-radius:6px;font-size:10px;color:#cbd5e1;">
+          <div>Total Owed: <strong style="color:${bDebt > 0 ? '#fca5a5' : '#86efac'};">$${bDebt.toLocaleString()}</strong></div>
+          <div>APR (Infl-tied): <strong style="color:#fde047;">${bDebt > 0 ? bRate + '%' : '—'}</strong></div>
+          <div>Due / Mo: <strong style="color:#fca5a5;">$${bPayMo.toLocaleString()}</strong></div>
+          <div>Due / Yr: <strong style="color:#fca5a5;">$${(bPayMo * 12).toLocaleString()}</strong></div>
+          <div>Remaining: <strong style="color:#7dd3fc;">${bDebt > 0 ? bTerm + ' mo' : 'Debt Free'}</strong></div>
+          <div>Gold Balance: <strong style="color:${(Number(st.gold)||0) < 0 ? '#fca5a5' : '#86efac'};">$${Math.round(Number(st.gold)||0).toLocaleString()}</strong></div>
+        </div>
+      </div>`;
+
     // Compact Insurance summary banner: Monthly Cost vs. Total Replacement Value
     (function enhanceReportInsurance() {
       const waitM = Math.max(0, Number(st.insuranceWaitMonths) || 0);
@@ -6119,5 +6358,219 @@ function canvasCoords(e) {
   });
 })();
 </script>
+
+<style id="utopia-bank-and-warning-css">
+@keyframes utopiaMissilePulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.75); background: rgba(153, 27, 27, 0.94); }
+  50%      { box-shadow: 0 0 24px 6px rgba(239, 68, 68, 0.95); background: rgba(220, 38, 38, 0.96); }
+}
+#utopia-no-missile-banner {
+  display: none;
+  position: absolute;
+  top: 48px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+  width: min(640px, calc(100% - 20px));
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 2px solid #fecaca;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 800;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  animation: utopiaMissilePulse 1s ease-in-out infinite;
+}
+#utopia-no-missile-banner.visible {
+  display: flex;
+}
+#utopia-no-missile-banner button {
+  background: #facc15;
+  color: #0f172a;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+#utopia-borrow-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9700;
+  background: rgba(3, 12, 22, 0.78);
+  backdrop-filter: blur(4px);
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+}
+#utopia-borrow-overlay.open {
+  display: flex;
+}
+#utopia-borrow-card {
+  width: min(460px, 96vw);
+  max-height: 90vh;
+  overflow-y: auto;
+  background: #0d2136;
+  border: 1.5px solid #38bdf8;
+  border-radius: 12px;
+  padding: 16px 18px;
+  color: #f8fafc;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.6);
+}
+.bank-stat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 10px 0;
+  background: rgba(15, 23, 42, 0.55);
+  padding: 10px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+.bank-amt-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 10px 0 6px;
+}
+.bank-amt-row button {
+  padding: 6px 8px;
+  font-size: 11.5px;
+}
+</style>
+
+<div id="utopia-borrow-overlay" role="dialog" aria-modal="true">
+  <div id="utopia-borrow-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:8px;border-bottom:1px solid #1e3f66;">
+      <strong style="font-size:15px;color:#7dd3fc;">🏦 Island Bank — Borrow &amp; Debt</strong>
+      <button id="btn-close-borrow">✕</button>
+    </div>
+
+    <div class="bank-stat-grid" id="bank-current-status"></div>
+
+    <div style="font-size:11px;text-transform:uppercase;color:#93c5fd;font-weight:800;margin-top:8px;">Request New Loan</div>
+    <div class="bank-amt-row">
+      <button type="button" id="bank-dec-5k">-$5k</button>
+      <button type="button" id="bank-dec-1k">-$1k</button>
+      <strong id="bank-req-display" style="font-size:16px;color:#fde047;">$10,000</strong>
+      <button type="button" id="bank-inc-1k">+$1k</button>
+      <button type="button" id="bank-inc-5k">+$5k</button>
+    </div>
+    <input type="range" id="bank-req-slider" min="1000" max="500000" step="1000" value="10000" style="width:100%;margin-bottom:8px;" />
+
+    <div class="bank-stat-grid" id="bank-offer-preview"></div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:12px;">
+      <button type="button" id="btn-pay-debt-10k" style="display:none;background:#1e3a5f;">💵 Pay $10k Debt</button>
+      <button type="button" id="btn-pay-debt-all" style="display:none;background:#14532d;border-color:#22c55e;">✅ Pay Off All</button>
+      <button type="button" id="btn-accept-loan" class="active">🏦 Accept Loan</button>
+    </div>
+  </div>
+</div>
+
+<script id="utopia-bank-ui-js">
+(function () {
+  const stage = document.getElementById('stage');
+  if (stage && !document.getElementById('utopia-no-missile-banner')) {
+    const b = document.createElement('div');
+    b.id = 'utopia-no-missile-banner';
+    b.innerHTML = '<span class="nm-text">🚨 NO GOLD FOR MISSILES!</span><button type="button" id="btn-nm-borrow">🏦 Borrow Now</button>';
+    stage.appendChild(b);
+  }
+
+  const ov = document.getElementById('utopia-borrow-overlay');
+  const slider = document.getElementById('bank-req-slider');
+  const reqDisp = document.getElementById('bank-req-display');
+  const curBox = document.getElementById('bank-current-status');
+  const offerBox = document.getElementById('bank-offer-preview');
+  const pay10kBtn = document.getElementById('btn-pay-debt-10k');
+  const payAllBtn = document.getElementById('btn-pay-debt-all');
+
+  function renderBorrowModal() {
+    if (!window.__UTOPIA_BANK__ || !window.__UTOPIA_STATE__) return;
+    const st = window.__UTOPIA_STATE__;
+    const amt = Math.max(1000, Math.min(500000, Number(slider.value) || 10000));
+    reqDisp.textContent = '$' + amt.toLocaleString();
+
+    const gold = Math.round(Number(st.gold) || 0);
+    const debt = Math.max(0, Math.round(Number(st.bankDebt) || 0));
+    const rate = Number(st.bankRatePct) || 0;
+    const payMo = Math.max(0, Math.round(Number(st.bankMonthlyPayment) || 0));
+    const term = Math.max(0, Math.round(Number(st.bankTermMonths) || 0));
+
+    curBox.innerHTML = `
+      <div>Gold Balance: <strong style="color:${gold < 0 ? '#fca5a5' : '#86efac'};">${gold < 0 ? '-$' + Math.abs(gold).toLocaleString() : '$' + gold.toLocaleString()}</strong></div>
+      <div>Current Debt: <strong style="color:${debt > 0 ? '#fca5a5' : '#86efac'};">$${debt.toLocaleString()}</strong></div>
+      <div>Current Payment: <strong style="color:#fde047;">${debt > 0 ? '$' + payMo.toLocaleString() + '/mo' : 'None'}</strong></div>
+      <div>Current APR / Term: <strong style="color:#7dd3fc;">${debt > 0 ? rate + '% • ' + term + 'm' : '—'}</strong></div>
+    `;
+
+    const offer = window.__UTOPIA_BANK__.computeLoanOffer(amt);
+    offerBox.innerHTML = `
+      <div>Lender APR: <strong style="color:#fde047;">${offer.annualRatePct}%/yr</strong></div>
+      <div>Risk Tier: <strong style="color:${offer.riskSpread >= 9 ? '#fca5a5' : '#7dd3fc'};">${offer.riskLabel}</strong></div>
+      <div>Lender Term: <strong style="color:#f8fafc;">${offer.termMonths} months</strong></div>
+      <div>Monthly Payment: <strong style="color:#fca5a5;">$${offer.monthlyPayment.toLocaleString()}/mo</strong></div>
+    `;
+
+    pay10kBtn.style.display = (debt > 0 && gold >= 1000) ? '' : 'none';
+    pay10kBtn.textContent = `💵 Pay $${Math.min(10000, debt, gold).toLocaleString()}`;
+    payAllBtn.style.display = (debt > 0 && gold >= debt) ? '' : 'none';
+  }
+
+  function openBorrowModal() {
+    if (!ov) return;
+    const st = window.__UTOPIA_STATE__ || {};
+    const gold = Number(st.gold) || 0;
+    // Suggest enough to get out of negative gold if needed
+    const suggested = gold < 0 ? Math.min(500000, Math.max(10000, Math.ceil((Math.abs(gold) + 10000) / 5000) * 5000)) : 10000;
+    slider.value = String(suggested);
+    renderBorrowModal();
+    ov.classList.add('open');
+  }
+
+  function closeBorrowModal() {
+    if (ov) ov.classList.remove('open');
+  }
+
+  function stepLoan(delta) {
+    const next = Math.max(1000, Math.min(500000, (Number(slider.value) || 10000) + delta));
+    slider.value = String(next);
+    renderBorrowModal();
+  }
+
+  document.getElementById('btn-borrow')?.addEventListener('click', openBorrowModal);
+  document.getElementById('btn-nm-borrow')?.addEventListener('click', openBorrowModal);
+  document.getElementById('btn-close-borrow')?.addEventListener('click', closeBorrowModal);
+  ov?.addEventListener('click', (e) => { if (e.target === ov) closeBorrowModal(); });
+  slider?.addEventListener('input', renderBorrowModal);
+  document.getElementById('bank-dec-5k')?.addEventListener('click', () => stepLoan(-5000));
+  document.getElementById('bank-dec-1k')?.addEventListener('click', () => stepLoan(-1000));
+  document.getElementById('bank-inc-1k')?.addEventListener('click', () => stepLoan(1000));
+  document.getElementById('bank-inc-5k')?.addEventListener('click', () => stepLoan(5000));
+
+  document.getElementById('btn-accept-loan')?.addEventListener('click', () => {
+    window.__UTOPIA_BANK__?.acceptBankLoan(Number(slider.value) || 10000);
+    renderBorrowModal();
+    closeBorrowModal();
+  });
+  pay10kBtn?.addEventListener('click', () => {
+    const st = window.__UTOPIA_STATE__ || {};
+    const amt = Math.min(10000, Math.max(0, Number(st.bankDebt) || 0), Math.max(0, Number(st.gold) || 0));
+    window.__UTOPIA_BANK__?.payBankDebtExtra(amt);
+    renderBorrowModal();
+  });
+  payAllBtn?.addEventListener('click', () => {
+    const st = window.__UTOPIA_STATE__ || {};
+    window.__UTOPIA_BANK__?.payBankDebtExtra(Math.max(0, Number(st.bankDebt) || 0));
+    renderBorrowModal();
+  });
+})();
+</script>
+
 </body>
 </html>
