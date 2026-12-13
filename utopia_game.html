@@ -6573,5 +6573,31 @@ function canvasCoords(e) {
 })();
 </script>
 
+
+<script id="utopia-wakelock-js">
+(function () {
+  if (!('wakeLock' in navigator)) return;
+  let wakeLock = null;
+
+  async function requestWakeLock() {
+    if (document.visibilityState !== 'visible' || wakeLock) return;
+    try {
+      wakeLock = await navigator.wakeLock.request('screen');
+      wakeLock.addEventListener('release', () => { wakeLock = null; });
+    } catch (_) {
+      wakeLock = null;
+    }
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') requestWakeLock();
+  });
+  ['pointerdown', 'keydown'].forEach(ev => {
+    window.addEventListener(ev, requestWakeLock, { passive: true });
+  });
+  requestWakeLock();
+})();
+</script>
+
 </body>
 </html>
