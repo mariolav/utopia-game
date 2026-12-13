@@ -5685,6 +5685,7 @@ function canvasCoords(e) {
 
   document.getElementById('btn-reset').addEventListener('click', async () => {
     turnElapsed = 0;
+    resetStateToBaseline();
     state.turn = 1;
     state.year = 1;
     state.day = 1;
