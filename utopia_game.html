@@ -747,6 +747,7 @@
     overflow-y: auto !important;
   }
 </style>
+<script>window.__UTOPIA_VERSION__ = '0.1.2';</script>
 </head>
 <body>
 <div id="layout">
@@ -2667,6 +2668,9 @@
     payBankDebtExtra
   };
 
+  window.__UTOPIA_QUEUE_INSURANCE__ = queueInsuranceClaim;
+  window.__UTOPIA_RECORD_LOSS__ = recordDisasterLoss;
+
   function findStrategicSpot(type) {
     const isSea = Boolean(SPECS[type] && SPECS[type].sea);
     if (isSea) {
@@ -2902,7 +2906,15 @@
       if (autoPlaceItem('defense')) built++;
     }
 
-    const trawlers = state.boats.filter(v => v && v.type === 'trawler').length + pendingIns('trawler');
+    let trawlers = state.boats.filter(v => v && v.type === 'trawler').length + pendingIns('trawler');
+    const targetTrawlers = Math.max(3, Math.min(12, Math.floor((state.pop || 1000) / 2000) + 2));
+    if (built < maxPerMonth && trawlers < targetTrawlers && (Number(state.gold) || 0) > getInflatedCost('trawler') * 2) {
+      if (autoPlaceItem('trawler')) {
+        built++;
+        trawlers++;
+      }
+    }
+
     const pts = state.boats.filter(v => v && v.type === 'ptboat').length + pendingIns('ptboat');
     if (built < maxPerMonth && ((state.pirates.length > 0 && pts === 0) || (trawlers > pts))) {
       if (autoPlaceItem('ptboat')) built++;
@@ -2912,7 +2924,7 @@
     if (built < maxPerMonth && state.food < foodNeed) {
       const crops = state.buildings.filter(b => b && b.type === 'crop').length;
       const cows = state.buildings.filter(b => b && b.type === 'cow').length;
-      const pick = trawlers < 2 ? 'trawler' : (crops <= cows ? 'crop' : 'cow');
+      const pick = trawlers < targetTrawlers ? 'trawler' : (crops <= cows ? 'crop' : 'cow');
       if (autoPlaceItem(pick)) built++;
     }
 
@@ -3297,7 +3309,9 @@
     ctx.restore();
   }
 
-  function drawFishShape(x, y, vx, vy, now) {
+  const USE_LEGACY_FISH_SCHOOL = false;
+
+  function drawFishShape_legacy(x, y, vx, vy, now) {
     const angle = Math.atan2(vy || 0, vx || 0.001);
     const t = (now || 0) * 0.005;
     ctx.save();
@@ -3330,6 +3344,71 @@
       ctx.arc(s.ox + 0.9, s.oy, 0.95, 0, Math.PI * 2);
       ctx.fill();
     });
+    ctx.restore();
+  }
+
+  function drawFishShape(x, y, vx, vy, now) {
+    if (USE_LEGACY_FISH_SCHOOL) {
+      drawFishShape_legacy(x, y, vx, vy, now);
+      return;
+    }
+    const angle = Math.atan2(vy || 0, vx || 0.001);
+    const t = (now || 0) * 0.007;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+
+    // 16 smaller fish in a natural teardrop school
+    const school = [
+      { ox:  11.8, oy:  0.1, sc: 0.84, phase: 0.0, tone: '#e0f2fe' },
+      { ox:   7.4, oy: -3.3, sc: 0.78, phase: 0.5, tone: '#bae6fd' },
+      { ox:   7.2, oy:  3.2, sc: 0.80, phase: 1.1, tone: '#e0f2fe' },
+      { ox:   3.4, oy: -6.4, sc: 0.74, phase: 1.7, tone: '#93c5fd' },
+      { ox:   3.0, oy: -0.2, sc: 0.86, phase: 2.2, tone: '#f0f9ff' },
+      { ox:   3.3, oy:  6.3, sc: 0.75, phase: 2.8, tone: '#bae6fd' },
+      { ox:  -0.9, oy: -8.6, sc: 0.70, phase: 3.3, tone: '#93c5fd' },
+      { ox:  -1.3, oy: -3.3, sc: 0.82, phase: 3.9, tone: '#e0f2fe' },
+      { ox:  -1.1, oy:  3.5, sc: 0.80, phase: 4.4, tone: '#bae6fd' },
+      { ox:  -0.8, oy:  8.5, sc: 0.70, phase: 5.0, tone: '#93c5fd' },
+      { ox:  -5.6, oy: -6.0, sc: 0.74, phase: 5.5, tone: '#bae6fd' },
+      { ox:  -5.9, oy:  0.2, sc: 0.82, phase: 0.8, tone: '#e0f2fe' },
+      { ox:  -5.4, oy:  6.1, sc: 0.74, phase: 1.9, tone: '#bae6fd' },
+      { ox: -10.1, oy: -3.4, sc: 0.72, phase: 2.9, tone: '#93c5fd' },
+      { ox:  -9.9, oy:  3.4, sc: 0.73, phase: 4.1, tone: '#bae6fd' },
+      { ox: -14.0, oy: -0.1, sc: 0.68, phase: 5.2, tone: '#93c5fd' }
+    ];
+
+    for (let i = 0; i < school.length; i++) {
+      const f = school[i];
+      const sc = f.sc;
+      const sway = Math.sin(t + f.phase) * 0.75 * sc;
+      const fx = f.ox;
+      const fy = f.oy + Math.sin(t * 0.6 + f.phase) * 0.35;
+
+      // Body + forked tail silhouette
+      ctx.beginPath();
+      ctx.moveTo(fx + 2.8 * sc, fy);
+      ctx.quadraticCurveTo(fx + 0.5 * sc, fy - 1.65 * sc, fx - 2.1 * sc, fy + sway * 0.35);
+      ctx.lineTo(fx - 3.9 * sc, fy - 1.45 * sc + sway);
+      ctx.lineTo(fx - 3.1 * sc, fy + sway * 0.75);
+      ctx.lineTo(fx - 3.9 * sc, fy + 1.45 * sc + sway);
+      ctx.lineTo(fx - 2.1 * sc, fy + sway * 0.35);
+      ctx.quadraticCurveTo(fx + 0.5 * sc, fy + 1.65 * sc, fx + 2.8 * sc, fy);
+      ctx.closePath();
+
+      ctx.fillStyle = f.tone;
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.55)';
+      ctx.lineWidth = 0.55;
+      ctx.stroke();
+
+      // Tiny eye
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(fx + 1.55 * sc, fy - 0.25 * sc, 0.42 * sc, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
     ctx.restore();
   }
 
@@ -7272,6 +7351,7 @@ function canvasCoords(e) {
 </script>
 
 
+
 <script id="utopia-briefing-workforce-js">
 (function () {
   const EXCLUDE = new Set(['hospital', 'police', 'school', 'house']);
@@ -7315,17 +7395,19 @@ function canvasCoords(e) {
     const rows = [];
     Object.keys(counts).forEach(type => {
       const perUnit = Number(cfgJobs[type] ?? FALLBACK_JOBS[type] ?? 0);
-      const total = counts[type] * perUnit;
+      const qty = counts[type];
+      const total = qty * perUnit;
       if (total > 0) {
         rows.push({
           type,
           label: LABELS[type] || (type.charAt(0).toUpperCase() + type.slice(1)),
+          qty,
           total
         });
       }
     });
 
-    rows.sort((a, b) => b.total - a.total);
+    rows.sort((a, b) => (b.total - a.total) || (b.qty - a.qty));
     return rows;
   }
 
@@ -7336,7 +7418,8 @@ function canvasCoords(e) {
     const rows = computeRows();
     if (!rows) return;
 
-    const sig = rows.map(r => r.type + ':' + r.total).join('|');
+    const ver = window.__UTOPIA_VERSION__ || '0.1.0';
+    const sig = ver + '||' + rows.map(r => r.type + ':' + r.qty + ':' + r.total).join('|');
     let box = document.getElementById('utopia-briefing-workforce');
     if (!force && box && sig === lastSig) return;
     lastSig = sig;
@@ -7348,41 +7431,47 @@ function canvasCoords(e) {
       panel.appendChild(box);
     }
 
+    const verFooter =
+      '<div style="margin-top:6px;padding-top:4px;border-top:1px solid rgba(148,163,184,0.2);display:flex;justify-content:space-between;font-size:10px;color:#94a3b8;">' +
+        '<span>Version</span>' +
+        '<span style="color:#cbd5e1;font-variant-numeric:tabular-nums;">' + ver + '</span>' +
+      '</div>';
+
     if (rows.length === 0) {
-      box.innerHTML = '<div style="font-weight:700;color:#7dd3fc;margin-bottom:2px;">👷 Workforce</div><div style="color:#94a3b8;">No active workplaces</div>';
+      box.innerHTML =
+        '<div style="font-weight:700;color:#7dd3fc;margin-bottom:2px;">👷 Workforce</div>' +
+        '<div style="color:#94a3b8;">No active workplaces</div>' +
+        verFooter;
       return;
     }
 
+    const totalUnits = rows.reduce((sum, r) => sum + r.qty, 0);
+    const grandTotal = rows.reduce((sum, r) => sum + r.total, 0);
+    const gridStyle = 'display:grid;grid-template-columns:1fr 34px 54px;gap:6px;align-items:center;';
+
     const lines = rows.map(r =>
-      '<div style="display:flex;justify-content:space-between;gap:12px;">' +
+      '<div style="' + gridStyle + '">' +
         '<span style="color:#e2e8f0;">' + r.label + '</span>' +
-        '<span style="color:#fde047;font-weight:600;font-variant-numeric:tabular-nums;">' + r.total.toLocaleString() + '</span>' +
+        '<span style="text-align:right;color:#93c5fd;font-variant-numeric:tabular-nums;">' + r.qty.toLocaleString() + '</span>' +
+        '<span style="text-align:right;color:#fde047;font-weight:600;font-variant-numeric:tabular-nums;">' + r.total.toLocaleString() + '</span>' +
       '</div>'
     ).join('');
 
-    const grandTotal = rows.reduce((sum, r) => sum + r.total, 0);
     box.innerHTML =
-      '<div style="display:flex;justify-content:space-between;gap:12px;font-weight:700;color:#7dd3fc;margin-bottom:3px;">' +
+      '<div style="' + gridStyle + 'font-weight:700;color:#7dd3fc;margin-bottom:3px;">' +
         '<span>👷 Workforce</span>' +
-        '<span style="font-variant-numeric:tabular-nums;">' + grandTotal.toLocaleString() + '</span>' +
+        '<span style="text-align:right;color:#93c5fd;font-weight:600;font-variant-numeric:tabular-nums;">' + totalUnits.toLocaleString() + '</span>' +
+        '<span style="text-align:right;font-variant-numeric:tabular-nums;">' + grandTotal.toLocaleString() + '</span>' +
       '</div>' +
-      lines;
+      lines +
+      verFooter;
   }
 
-  // Re-attach if utopia_advisor_ui.js redraws the panel, and refresh whenever counts/settings change
   const obs = new MutationObserver(() => {
     if (!document.getElementById('utopia-briefing-workforce')) {
       renderWorkforce(true);
     }
   });
-
-  function init() {
-    const panel = document.getElementById('utopia-counsel-panel');
-    if (panel) {
-      obs.observe(panel, { childList: true });
-      renderWorkforce(true);
-    }
-  }
 
   setInterval(() => {
     const panel = document.getElementById('utopia-counsel-panel');
@@ -7394,8 +7483,6 @@ function canvasCoords(e) {
       renderWorkforce(false);
     }
   }, 500);
-
-  window.addEventListener('DOMContentLoaded', init);
 })();
 </script>
 </body>

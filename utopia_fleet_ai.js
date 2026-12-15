@@ -802,6 +802,12 @@ function updateFleetAndFish({ state, dt, safeBays, selectedBoat, isClearWater, a
       if (attacker) {
         state.boats.splice(i, 1);
         addPopup(b.x, b.y - 16, '🏴‍☠️ Pirate sank Trawler!');
+        if (typeof global.__UTOPIA_RECORD_LOSS__ === 'function') {
+          global.__UTOPIA_RECORD_LOSS__('pirate', 'Trawler', 0, 0);
+        }
+        if (typeof global.__UTOPIA_QUEUE_INSURANCE__ === 'function') {
+          global.__UTOPIA_QUEUE_INSURANCE__('boat', b, 'Trawler');
+        }
         hudDirty = true;
       }
     }
