@@ -101,12 +101,13 @@ class UtopiaHandler(BaseHTTPRequestHandler):
             return self._send_json({"settings": json.loads(row["settings_json"])})
 
         # Static file serving
-        rel = "utopia_game.html" if path in ("/", "/index.html") else path.lstrip("/")
+        rel = "index.html" if path in ("/", "/index.html", "/utopia_game.html") else path.lstrip("/")
         full = os.path.normpath(os.path.join(APP_DIR, rel))
         if not full.startswith(os.path.normpath(APP_DIR)) or not os.path.isfile(full):
             self.send_error(404, "Not found")
             return
 
+        mimetypes.add_type("image/webp", ".webp")
         ctype, _ = mimetypes.guess_type(full)
         with open(full, "rb") as f:
             content = f.read()

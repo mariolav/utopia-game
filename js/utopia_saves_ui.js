@@ -171,11 +171,51 @@
     return ov;
   }
 
+  const LOCAL_SAVES_KEY = 'utopia_local_saves_v1';
+  let backendMode = null; // 'api' | 'local'
+
+  async function detectBackend() {
+    if (backendMode) return backendMode;
+    const h = (typeof location !== 'undefined' && location.hostname) || '';
+    if ((typeof location !== 'undefined' && location.protocol === 'file:') || h.endsWith('.github.io')) {
+      backendMode = 'local';
+      return 'local';
+    }
+    try {
+      const res = await fetch('/api/saves', { cache: 'no-store' });
+      const ct = (res.headers.get('content-type') || '').toLowerCase();
+      if (res.ok && ct.includes('application/json')) {
+        backendMode = 'api';
+        return 'api';
+      }
+    } catch (_) {}
+    backendMode = 'local';
+    return 'local';
+  }
+
+  function readLocalSaves() {
+    try {
+      const raw = localStorage.getItem(LOCAL_SAVES_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function writeLocalSaves(list) {
+    localStorage.setItem(LOCAL_SAVES_KEY, JSON.stringify(list));
+  }
+
   async function fetchSaves() {
-    const res = await fetch('/api/saves', { cache: 'no-store' });
-    if (!res.ok) throw new Error('Failed to load saves');
-    const data = await res.json();
-    return Array.isArray(data.saves) ? data.saves : [];
+    const mode = await detectBackend();
+    if (mode === 'api') {
+      const res = await fetch('/api/saves', { cache: 'no-store' });
+      if (!res.ok) throw new Error('Failed to load saves');
+      const data = await res.json();
+      return Array.isArray(data.saves) ? data.saves : [];
+    }
+    return readLocalSaves().sort((a, b) => String(b.updated_at || '').localeCompare(String(a.updated_at || '')));
   }
 
   async function doSave(name, thumb) {
@@ -186,21 +226,53 @@
     Object.keys(cleanState).forEach(k => {
       if (k.startsWith('_') && k !== '_lastAirRaid' && k !== '_defenseStats') delete cleanState[k];
     });
-    const res = await fetch('/api/saves', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, state: cleanState, settings, thumbnail: thumb })
-    });
-    if (!res.ok) throw new Error('Save failed');
+    const mode = await detectBackend();
+    if (mode === 'api') {
+      const res = await fetch('/api/saves', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, state: cleanState, settings, thumbnail: thumb })
+      });
+      if (!res.ok) throw new Error('Save failed');
+      currentSaveName = name;
+      a.addPopup?.(600, 145, `💾 Saved "${name}" to SQLite`);
+      a.sfx?.('save');
+      return;
+    }
+    const list = readLocalSaves();
+    const now = new Date().toISOString().replace('T', ' ').slice(0, 19);
+    const existingIdx = list.findIndex(s => s && s.name === name);
+    const entry = {
+      id: existingIdx >= 0 ? list[existingIdx].id : ('local-' + Date.now()),
+      name,
+      state: cleanState,
+      settings,
+      thumbnail: thumb || '',
+      year: Number(cleanState.year) || 1,
+      turn: Number(cleanState.turn) || 1,
+      gold: Math.round(Number(cleanState.gold) || 0),
+      pop: Math.round(Number(cleanState.pop) || 0),
+      updated_at: now
+    };
+    if (existingIdx >= 0) list[existingIdx] = entry;
+    else list.unshift(entry);
+    writeLocalSaves(list);
     currentSaveName = name;
-    a.addPopup?.(600, 145, `💾 Saved "${name}" to SQLite`);
+    a.addPopup?.(600, 145, `💾 Saved "${name}" (Browser Storage)`);
     a.sfx?.('save');
   }
 
   async function doLoad(id) {
-    const res = await fetch(`/api/saves/${id}`, { cache: 'no-store' });
-    if (!res.ok) throw new Error('Load failed');
-    const data = await res.json();
+    const mode = await detectBackend();
+    let data = null;
+    if (mode === 'api') {
+      const res = await fetch(`/api/saves/${id}`, { cache: 'no-store' });
+      if (!res.ok) throw new Error('Load failed');
+      data = await res.json();
+    } else {
+      data = readLocalSaves().find(s => String(s.id) === String(id)) || null;
+      if (!data) throw new Error('Save not found in browser storage');
+    }
     const a = api();
     if (data.settings && a.setSettings) a.setSettings(data.settings);
     if (data.state && a.applyState) a.applyState(data.state);
@@ -209,14 +281,25 @@
     a.sfx?.('load');
   }
 
+  async function doDelete(id) {
+    const mode = await detectBackend();
+    if (mode === 'api') {
+      await fetch(`/api/saves/${id}`, { method: 'DELETE' });
+      return;
+    }
+    writeLocalSaves(readLocalSaves().filter(s => String(s.id) !== String(id)));
+  }
+
   async function openSavesModal(mode) {
     const ov = ensureModal();
     const titleEl = document.getElementById('saves-modal-title');
     const bodyEl = document.getElementById('saves-modal-body');
+    const storageMode = await detectBackend();
+    const backendLabel = storageMode === 'api' ? 'SQLite' : 'Browser Storage';
     titleEl.textContent = mode === 'save'
-      ? '💾 Save Game to SQLite (Save or Save As)'
-      : '📂 Load Game from SQLite';
-    bodyEl.innerHTML = '<div style="padding:20px;color:#93c5fd;">Loading saves from database...</div>';
+      ? `💾 Save Game (${backendLabel})`
+      : `📂 Load Game (${backendLabel})`;
+    bodyEl.innerHTML = `<div style="padding:20px;color:#93c5fd;">Loading saves from ${backendLabel}...</div>`;
     ov.classList.add('open');
 
     const thumb = mode === 'save' ? captureThumbnail() : '';
@@ -224,7 +307,7 @@
     try {
       saves = await fetchSaves();
     } catch (e) {
-      bodyEl.innerHTML = `<div style="color:#fca5a5;padding:12px;">⚠️ Could not reach SQLite server: ${e.message}</div>`;
+      bodyEl.innerHTML = `<div style="color:#fca5a5;padding:12px;">⚠️ Could not load saves from ${backendLabel}: ${e.message}</div>`;
       return;
     }
 
@@ -236,31 +319,32 @@
     if (mode === 'save') {
       html += `
         <div class="save-form-box">
-          <img class="save-preview-img" src="${thumb}" alt="Current island preview" />
+          ${thumb ? `<img class="save-preview-img" src="${thumb}" alt="Current island preview" />` : `<div class="save-preview-img" style="display:flex;align-items:center;justify-content:center;background:#071625;color:#64748b;font-size:12px;">Preview</div>`}
           <div>
             <div style="font-weight:700;color:#7dd3fc;margin-bottom:4px;">Save Current Island (Type a new name to Save As)</div>
             <div style="font-size:12px;color:#cbd5e1;">Y${String(st.year || 1).padStart(4, '0')} ${mName} • 💰 $${Math.round(Number(st.gold) || 0).toLocaleString()} • 👥 ${(Number(st.pop) || 0).toLocaleString()}</div>
             <div class="save-input-row">
               <input id="utopia-save-name-input" type="text" value="${defaultName.replace(/"/g, '&quot;')}" placeholder="Enter save name..." maxlength="80" />
-              <button id="utopia-confirm-save-btn" class="active" type="button">💾 Save to DB</button>
+              <button id="utopia-confirm-save-btn" class="active" type="button">💾 Save</button>
             </div>
           </div>
         </div>
-        <div style="font-size:11px;text-transform:uppercase;color:#93c5fd;margin-bottom:8px;font-weight:700;">Existing Saves (Click "Use Name" to overwrite)</div>
+        <div style="font-size:11px;text-transform:uppercase;color:#93c5fd;margin-bottom:8px;font-weight:700;">Existing Saves — ${backendLabel} (Click "Use Name" to overwrite)</div>
       `;
     }
 
     if (saves.length === 0) {
-      html += `<div style="padding:18px;text-align:center;color:#94a3b8;border:1px dashed #334155;border-radius:10px;">No saved games in SQLite yet.</div>`;
+      html += `<div style="padding:18px;text-align:center;color:#94a3b8;border:1px dashed #334155;border-radius:10px;">No saved games in ${backendLabel} yet.</div>`;
     } else {
       html += '<div class="saves-grid">';
       for (const s of saves) {
         const sm = MONTHS[Math.min(11, Math.max(0, (Number(s.turn) || 1) - 1))];
+        const safeName = String(s.name || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         html += `
-          <div class="save-slot" data-id="${s.id}" data-name="${String(s.name).replace(/"/g, '&quot;')}">
+          <div class="save-slot" data-id="${s.id}" data-name="${String(s.name || '').replace(/"/g, '&quot;')}">
             ${s.thumbnail ? `<img src="${s.thumbnail}" alt="Save thumbnail" />` : `<div style="height:140px;display:flex;align-items:center;justify-content:center;background:#071625;color:#475569;">No Preview</div>`}
             <div class="save-slot-info">
-              <div class="save-slot-name">${s.name}</div>
+              <div class="save-slot-name">${safeName}</div>
               <div class="save-slot-meta">Y${String(s.year || 1).padStart(4, '0')} ${sm} • 💰 $${Number(s.gold || 0).toLocaleString()} • 👥 ${Number(s.pop || 0).toLocaleString()}</div>
               <div class="save-slot-date">Saved: ${s.updated_at || ''}</div>
               <div class="save-slot-actions">
@@ -312,7 +396,7 @@
         const id = slot?.dataset.id;
         const nm = slot?.dataset.name || 'this save';
         if (!id || !confirm(`Delete saved game "${nm}"?`)) return;
-        await fetch(`/api/saves/${id}`, { method: 'DELETE' });
+        await doDelete(id);
         openSavesModal(mode);
       });
     });

@@ -374,21 +374,31 @@ function stepTrawlerCargoAndPort(stateObj, dt, extraCtx) {
     }
     return bestUnclaimed || bestAny;
   }
-  const COAST_RING = [
-    { x: 600, y: 645 },
-    { x: 260, y: 615 },
-    { x: 120, y: 340 },
-    { x: 240, y: 95 },
-    { x: 600, y: 60 },
-    { x: 960, y: 95 },
-    { x: 1105, y: 340 },
-    { x: 960, y: 615 }
+  const DEFAULT_COAST_RING = [
+    { x: 616, y: 54 }, { x: 830, y: 72 }, { x: 1030, y: 170 }, { x: 1152, y: 325 },
+    { x: 1120, y: 465 }, { x: 965, y: 530 }, { x: 782, y: 545 }, { x: 570, y: 520 },
+    { x: 330, y: 515 }, { x: 145, y: 485 }, { x: 46, y: 360 }, { x: 185, y: 170 }
   ];
+  function getCoastRing() {
+    if (typeof window !== 'undefined' && window.UtopiaIslandMap && Array.isArray(window.UtopiaIslandMap.COAST_RING) && window.UtopiaIslandMap.COAST_RING.length) {
+      return window.UtopiaIslandMap.COAST_RING;
+    }
+    return DEFAULT_COAST_RING;
+  }
+  function getSafeBaysList(safeBaysArg) {
+    if (Array.isArray(safeBaysArg) && safeBaysArg.length) return safeBaysArg;
+    if (typeof window !== 'undefined' && window.UtopiaIslandMap && Array.isArray(window.UtopiaIslandMap.SAFE_BAYS)) {
+      return window.UtopiaIslandMap.SAFE_BAYS;
+    }
+    return [];
+  }
+  const COAST_RING = getCoastRing();
   function nearestRingIndex(x, y) {
+    const ring = getCoastRing();
     let bestIdx = 0;
     let bestDist = Infinity;
-    for (let i = 0; i < COAST_RING.length; i++) {
-      const d = Math.hypot(COAST_RING[i].x - x, COAST_RING[i].y - y);
+    for (let i = 0; i < ring.length; i++) {
+      const d = Math.hypot(ring[i].x - x, ring[i].y - y);
       if (d < bestDist) {
         bestDist = d;
         bestIdx = i;
@@ -412,36 +422,41 @@ function stepTrawlerCargoAndPort(stateObj, dt, extraCtx) {
     }
     return false;
   }
-  function resolveNavWaypoint(boat, tx, ty) {
-    // Detect if boat is tucked inside any bay pocket (south, west, or east)
-    const inSouthBay = (boat.x > 460 && boat.x < 740 && boat.y > 420 && boat.y < 605);
-    const inWestBay  = (boat.x > 170 && boat.x < 395 && boat.y > 165 && boat.y < 430);
-    const inEastBay  = (boat.x > 805 && boat.x < 1030 && boat.y > 165 && boat.y < 430);
-    const inAnyBay   = inSouthBay || inWestBay || inEastBay;
-
+  function resolveNavWaypoint(boat, tx, ty, safeBaysArg, padArg) {
+    const ring = getCoastRing();
+    const bays = getSafeBaysList(safeBaysArg);
+    const checkPad = (typeof padArg === 'number') ? padArg : 30;
     const directDist = Math.hypot(tx - boat.x, ty - boat.y);
-    const blocked = segmentCrossesLand(boat.x, boat.y, tx, ty, 32);
+    const blocked = segmentCrossesLand(boat.x, boat.y, tx, ty, checkPad);
 
-    // If inside a bay and target is outside or blocked, bounce out to open-water COAST_RING first
-    if (inAnyBay && (blocked || directDist > 120)) {
-      if (inSouthBay && (ty < 580 || tx < 470 || tx > 730)) return { x: 600, y: 650 };
-      if (inWestBay  && (tx > 210 || ty < 170 || ty > 430)) return { x: 115, y: 340 };
-      if (inEastBay  && (tx < 990 || ty < 170 || ty > 430)) return { x: 1110, y: 340 };
+    // If tucked inside any safe cove and heading outside (or path blocked), exit cleanly through the cove channel
+    for (let i = 0; i < bays.length; i++) {
+      const bay = bays[i];
+      if (!bay || typeof bay.x !== 'number' || typeof bay.y !== 'number') continue;
+      const pocketR = (bay.r || 46) + 22;
+      const boatInBay = Math.hypot(boat.x - bay.x, boat.y - bay.y) <= pocketR;
+      const targetInBay = Math.hypot(tx - bay.x, ty - bay.y) <= pocketR;
+      if (boatInBay && !targetInBay && (blocked || directDist > 90)) {
+        if (typeof bay.exitX === 'number' && typeof bay.exitY === 'number') {
+          return { x: bay.exitX, y: bay.exitY };
+        }
+        return ring[nearestRingIndex(boat.x, boat.y)];
+      }
     }
 
     // Route around COAST_RING whenever the direct path crosses land or is long
-    if (blocked || directDist > 300) {
+    if (blocked || directDist > 320) {
       const bIdx = nearestRingIndex(boat.x, boat.y);
       const tIdx = nearestRingIndex(tx, ty);
       if (bIdx !== tIdx) {
-        const diff = (tIdx - bIdx + COAST_RING.length) % COAST_RING.length;
-        const step = diff <= 4 ? 1 : -1;
-        const nextIdx = (bIdx + step + COAST_RING.length) % COAST_RING.length;
-        return COAST_RING[nextIdx];
+        const diff = (tIdx - bIdx + ring.length) % ring.length;
+        const step = diff <= ring.length / 2 ? 1 : -1;
+        const nextIdx = (bIdx + step + ring.length) % ring.length;
+        return ring[nextIdx];
       }
       // Same ring sector but still blocked: pull out to that ring waypoint first
       if (blocked) {
-        return COAST_RING[bIdx];
+        return ring[bIdx];
       }
     }
     return { x: tx, y: ty };
@@ -491,13 +506,16 @@ function findOpenWaterAngle(x, y, isClearWater) {
     }
     return bestScore > 0 ? bestAng : null;
   }
-  function steerWaterStep(boat, rawTx, rawTy, speed, dt, isClearWater) {
+  function steerWaterStep(boat, rawTx, rawTy, speed, dt, isClearWater, safeBaysArg, minPadArg) {
+    const basePad = (typeof minPadArg === 'number') ? minPadArg : 34;
+    const midPad = Math.max(16, basePad - 2);
+    const endPad = Math.max(18, basePad + 2);
     const waterOk = (wx, wy, rad) => isBoatWaterSafe(wx, wy, rad, isClearWater);
     const stepDist = Math.min(Math.hypot(rawTx - boat.x, rawTy - boat.y), speed * dt);
     if (stepDist <= 0.05) return;
 
     // If boat is currently hugging the shore/bay edge, smoothly glide straight out to open water first
-    if (!waterOk(boat.x, boat.y, 36)) {
+    if (!waterOk(boat.x, boat.y, basePad)) {
       const openAng = findOpenWaterAngle(boat.x, boat.y, isClearWater);
       if (openAng !== null) {
         if (typeof boat.heading !== 'number') boat.heading = openAng;
@@ -519,12 +537,12 @@ function findOpenWaterAngle(x, y, isClearWater) {
     // Keep committed COAST_RING waypoint until cleared to prevent coast flip-flopping
     if (boat.navWp) {
       const wpDist = Math.hypot(boat.navWp.x - boat.x, boat.navWp.y - boat.y);
-      const directClear = !segmentCrossesLand(boat.x, boat.y, rawTx, rawTy, 36);
+      const directClear = !segmentCrossesLand(boat.x, boat.y, rawTx, rawTy, Math.min(34, basePad));
       if (wpDist < 55 || directClear) {
         boat.navWp = null;
       }
     }
-    const resolved = boat.navWp || resolveNavWaypoint(boat, rawTx, rawTy);
+    const resolved = boat.navWp || resolveNavWaypoint(boat, rawTx, rawTy, safeBaysArg, Math.min(32, basePad));
     if (!boat.navWp && (resolved.x !== rawTx || resolved.y !== rawTy)) {
       boat.navWp = resolved;
     }
@@ -549,7 +567,7 @@ function findOpenWaterAngle(x, y, isClearWater) {
     const testY = boat.y + Math.sin(targetHeading) * stepDist;
 
     // Direct path clear: glide smoothly
-    if (waterOk(midX, midY, 36) && waterOk(testX, testY, 40)) {
+    if (waterOk(midX, midY, midPad) && waterOk(testX, testY, endPad)) {
       boat.heading = targetHeading;
       boat.x = testX;
       boat.y = testY;
@@ -575,7 +593,7 @@ function findOpenWaterAngle(x, y, isClearWater) {
       const my = boat.y + Math.sin(ang) * (stepDist * 0.5);
       const nx = boat.x + Math.cos(ang) * stepDist;
       const ny = boat.y + Math.sin(ang) * stepDist;
-      if (waterOk(mx, my, 34) && waterOk(nx, ny, 38)) {
+      if (waterOk(mx, my, midPad) && waterOk(nx, ny, Math.max(16, basePad))) {
         let turnDiff = ang - boat.heading;
         while (turnDiff > Math.PI) turnDiff -= Math.PI * 2;
         while (turnDiff < -Math.PI) turnDiff += Math.PI * 2;
@@ -624,8 +642,9 @@ function findOpenWaterAngle(x, y, isClearWater) {
   function spawnFishInOpenWater(state, isClearWater, worldW, worldH) {
     const w = (typeof worldW === 'number' && worldW > 0) ? worldW : ((typeof getFleetWorldW === 'function') ? getFleetWorldW(state) : 1200);
     const h = (typeof worldH === 'number' && worldH > 0) ? worldH : ((typeof getFleetWorldH === 'function') ? getFleetWorldH(state) : 700);
-    const edges = ['top', 'bottom', 'left', 'right'];
-    const preferredEdge = edges[Math.floor(Math.random() * edges.length)];
+    const edges = ['bottom', 'left', 'right', 'top'];
+    const rEdge = Math.random();
+    const preferredEdge = rEdge < 0.55 ? 'bottom' : (rEdge < 0.72 ? 'left' : (rEdge < 0.89 ? 'right' : 'top'));
 
     const tryEdge = (edge, samples) => {
       for (let i = 0; i < samples; i++) {
@@ -761,7 +780,7 @@ function updateFleetAndFish({ state, dt, safeBays, selectedBoat, isClearWater, a
       }
     });
     function isShelteredInBay(boat) {
-      return safeBays.some(bay => Math.hypot(boat.x - bay.x, boat.y - bay.y) < 58);
+      return safeBays.some(bay => Math.hypot(boat.x - bay.x, boat.y - bay.y) < (bay.r || 48));
     }
     state.pirates.forEach(p => {
       let nearestExposedTrawler = null;
@@ -776,18 +795,18 @@ function updateFleetAndFish({ state, dt, safeBays, selectedBoat, isClearWater, a
         }
       }
       if (nearestExposedTrawler) {
-        steerWaterStep(p, nearestExposedTrawler.x, nearestExposedTrawler.y, pirateSpeed, dt, isClearWater);
+        steerWaterStep(p, nearestExposedTrawler.x, nearestExposedTrawler.y, pirateSpeed, dt, isClearWater, safeBays);
       } else {
         const pCurSpd = Math.hypot(p.vx || 0, p.vy || 0);
         if (pCurSpd > 0.01) { const pRatio = (pirateSpeed * 0.75) / pCurSpd; p.vx *= pRatio; p.vy *= pRatio; }
         const nx = p.x + p.vx * dt;
         const ny = p.y + p.vy * dt;
-        if (!isClearWater(nx, p.y, 24) || safeBays.some(bay => Math.hypot(nx - bay.x, p.y - bay.y) < 70)) {
+        if (!isClearWater(nx, p.y, 24) || safeBays.some(bay => Math.hypot(nx - bay.x, p.y - bay.y) < ((bay.r || 48) + 14))) {
           p.vx *= -1;
         } else {
           p.x = nx;
         }
-        if (!isClearWater(p.x, ny, 24) || safeBays.some(bay => Math.hypot(p.x - bay.x, ny - bay.y) < 70)) {
+        if (!isClearWater(p.x, ny, 24) || safeBays.some(bay => Math.hypot(p.x - bay.x, ny - bay.y) < ((bay.r || 48) + 14))) {
           p.vy *= -1;
         } else {
           p.y = ny;
@@ -816,7 +835,7 @@ function updateFleetAndFish({ state, dt, safeBays, selectedBoat, isClearWater, a
       if ((v.type === 'trawler' || v.type === 'ptboat') && isLandAtWorld(v.x, v.y)) {
         const bay = (typeof nearestSafeBay === 'function')
           ? nearestSafeBay(safeBays, v.x, v.y, idx)
-          : (safeBays && safeBays[0]) || { x: 600, y: 525 };
+          : (safeBays && safeBays[0]) || { x: 350, y: 368 };
         const angToBay = Math.atan2(bay.y - v.y, bay.x - v.x);
         const stepRescue = Math.max(10, 55 * Math.min(dt, 0.05));
         v.x += Math.cos(angToBay) * stepRescue;
@@ -856,7 +875,8 @@ function updateFleetAndFish({ state, dt, safeBays, selectedBoat, isClearWater, a
           } else {
             // No pirate threat: if idling inside a bay, exit to nearest open-water COAST_RING point
             if (isShelteredInBay(v)) {
-              const outPt = COAST_RING[nearestRingIndex(v.x, v.y)];
+              const ring = getCoastRing();
+              const outPt = ring[nearestRingIndex(v.x, v.y)];
               v.tx = outPt.x;
               v.ty = outPt.y;
             } else {
@@ -874,7 +894,7 @@ function updateFleetAndFish({ state, dt, safeBays, selectedBoat, isClearWater, a
           const haulingSchool = state.fish.find(f => f && f.id === v._haulingFishId);
           // Rest right over the school while consuming/hauling without pulling the fish
           if (haulingSchool) {
-            steerWaterStep(v, haulingSchool.x, haulingSchool.y, Math.min(trawlerSpeed * 0.45, 18), dt, isClearWater);
+            steerWaterStep(v, haulingSchool.x, haulingSchool.y, Math.min(trawlerSpeed * 0.45, 18), dt, isClearWater, safeBays);
           }
           if (v._haulTimer <= 0) {
             const doneIdx = state.fish.findIndex(f => f && f.id === v._haulingFishId);
@@ -896,7 +916,8 @@ function updateFleetAndFish({ state, dt, safeBays, selectedBoat, isClearWater, a
           }
         } else {
           if (Math.hypot((v.tx ?? v.x) - v.x, (v.ty ?? v.y) - v.y) > 4) {
-            steerWaterStep(v, v.tx, v.ty, trawlerSpeed, dt, isClearWater);
+            const enteringBay = v._fleeingPirate || safeBays.some(bay => Math.hypot((v.tx ?? v.x) - bay.x, (v.ty ?? v.y) - bay.y) < 16 && Math.hypot(v.x - bay.x, v.y - bay.y) < 105);
+            steerWaterStep(v, v.tx, v.ty, trawlerSpeed, dt, isClearWater, safeBays, enteringBay ? 18 : 34);
           }
           if (v.catchCooldown === 0) {
             const fIdx = state.fish.findIndex(f => Math.hypot(f.x - v.x, f.y - v.y) < 14);
