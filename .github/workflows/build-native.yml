@@ -159,11 +159,6 @@ jobs:
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" release-assets/* --clobber
           else
-            gh release create "$TAG" release-assets/* \
-              --title "Utopia ${TAG}" \
-              --notes "Native builds of **Utopia — Island Sovereignty ${TAG}**:
-
-- **Windows Portable:** \`Utopia-Windows-Portable.exe\` (double-click and play)
-- **Windows Installer:** \`Utopia-Windows-Setup.exe\`
-- **Android Phone/Tablet:** \`Utopia-Android.apk\` (download and tap to install)"
+            NOTES=$(printf 'Native builds of **Utopia — Island Sovereignty %s**:\n\n- **Windows Portable:** `Utopia-Windows-Portable.exe` (double-click and play)\n- **Windows Installer:** `Utopia-Windows-Setup.exe`\n- **Android Phone/Tablet:** `Utopia-Android.apk` (download and tap to install)\n' "$TAG")
+            gh release create "$TAG" release-assets/* --title "Utopia ${TAG}" --notes "$NOTES"
           fi
