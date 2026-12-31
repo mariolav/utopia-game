@@ -1,7 +1,11 @@
 function isStrictlyWater(x, y, pad = 22) {
   if (typeof x !== 'number' || typeof y !== 'number' || !Number.isFinite(x) || !Number.isFinite(y)) return false;
   const g = (typeof globalThis !== 'undefined') ? globalThis : window;
-  const clearFn = (typeof isClearWater === 'function') ? isClearWater : (g && typeof g.isClearWater === 'function' ? g.isClearWater : null);
+  const clearFn = (typeof isClearWater === 'function')
+    ? isClearWater
+    : (g && typeof g.isClearWater === 'function'
+      ? g.isClearWater
+      : (g && g.UtopiaIslandMap && typeof g.UtopiaIslandMap.isClearWater === 'function' ? g.UtopiaIslandMap.isClearWater : null));
   if (clearFn) {
     return Boolean(clearFn(x, y, pad));
   }
@@ -375,9 +379,20 @@ function stepTrawlerCargoAndPort(stateObj, dt, extraCtx) {
     return bestUnclaimed || bestAny;
   }
   const DEFAULT_COAST_RING = [
-    { x: 616, y: 54 }, { x: 830, y: 72 }, { x: 1030, y: 170 }, { x: 1152, y: 325 },
-    { x: 1120, y: 465 }, { x: 965, y: 530 }, { x: 782, y: 545 }, { x: 570, y: 520 },
-    { x: 330, y: 515 }, { x: 145, y: 485 }, { x: 46, y: 360 }, { x: 185, y: 170 }
+    { x: 616, y: 48 },   // 0 North (Havana)
+    { x: 830, y: 66 },   // 1 NNE
+    { x: 1035, y: 165 }, // 2 NE
+    { x: 1158, y: 265 }, // 3 East-North shoulder
+    { x: 1168, y: 375 }, // 4 East Cape outer
+    { x: 1110, y: 480 }, // 5 SE
+    { x: 960, y: 545 },  // 6 SSE
+    { x: 780, y: 550 },  // 7 South-East (Guacanayabo)
+    { x: 565, y: 530 },  // 8 South-Center
+    { x: 328, y: 525 },  // 9 South-West (Batabano)
+    { x: 135, y: 490 },  // 10 SW
+    { x: 34, y: 375 },   // 11 West Cape outer
+    { x: 65, y: 265 },   // 12 West-North shoulder
+    { x: 205, y: 155 }   // 13 NW
   ];
   function getCoastRing() {
     if (typeof window !== 'undefined' && window.UtopiaIslandMap && Array.isArray(window.UtopiaIslandMap.COAST_RING) && window.UtopiaIslandMap.COAST_RING.length) {
@@ -406,8 +421,24 @@ function stepTrawlerCargoAndPort(stateObj, dt, extraCtx) {
     }
     return bestIdx;
   }
+  function nearestVisibleRingIndex(x, y, pad) {
+    const ring = getCoastRing();
+    const checkPad = (typeof pad === 'number') ? pad : 20;
+    let bestVisIdx = -1;
+    let bestVisDist = Infinity;
+    for (let i = 0; i < ring.length; i++) {
+      const d = Math.hypot(ring[i].x - x, ring[i].y - y);
+      if (d < bestVisDist && !segmentCrossesLand(x, y, ring[i].x, ring[i].y, checkPad)) {
+        bestVisDist = d;
+        bestVisIdx = i;
+      }
+    }
+    return bestVisIdx !== -1 ? bestVisIdx : nearestRingIndex(x, y);
+  }
   function segmentCrossesLand(x1, y1, x2, y2, pad) {
-    const steps = 8;
+    const dist = Math.hypot(x2 - x1, y2 - y1);
+    const steps = Math.max(8, Math.ceil(dist / 18));
+    const checkPad = (typeof pad === 'number' && pad > 0) ? pad : 0;
     for (let i = 1; i < steps; i++) {
       const t = i / steps;
       const sx = x1 + (x2 - x1) * t;
@@ -416,7 +447,7 @@ function stepTrawlerCargoAndPort(stateObj, dt, extraCtx) {
       if (typeof window !== 'undefined' && typeof window.__UTOPIA_IS_SEA_PIXEL__ === 'function' && !window.__UTOPIA_IS_SEA_PIXEL__(sx, sy)) {
         return true;
       }
-      if (pad && typeof isStrictlyWater === 'function' && !isStrictlyWater(sx, sy, pad)) {
+      if (checkPad && typeof isStrictlyWater === 'function' && !isStrictlyWater(sx, sy, checkPad)) {
         return true;
       }
     }
@@ -425,7 +456,7 @@ function stepTrawlerCargoAndPort(stateObj, dt, extraCtx) {
   function resolveNavWaypoint(boat, tx, ty, safeBaysArg, padArg) {
     const ring = getCoastRing();
     const bays = getSafeBaysList(safeBaysArg);
-    const checkPad = (typeof padArg === 'number') ? padArg : 30;
+    const checkPad = (typeof padArg === 'number') ? padArg : 22;
     const directDist = Math.hypot(tx - boat.x, ty - boat.y);
     const blocked = segmentCrossesLand(boat.x, boat.y, tx, ty, checkPad);
 
@@ -440,18 +471,24 @@ function stepTrawlerCargoAndPort(stateObj, dt, extraCtx) {
         if (typeof bay.exitX === 'number' && typeof bay.exitY === 'number') {
           return { x: bay.exitX, y: bay.exitY };
         }
-        return ring[nearestRingIndex(boat.x, boat.y)];
+        return ring[nearestVisibleRingIndex(boat.x, boat.y, Math.min(20, checkPad))];
       }
     }
 
     // Route around COAST_RING whenever the direct path crosses land or is long
     if (blocked || directDist > 320) {
-      const bIdx = nearestRingIndex(boat.x, boat.y);
-      const tIdx = nearestRingIndex(tx, ty);
+      const visPad = Math.min(20, checkPad);
+      const bIdx = nearestVisibleRingIndex(boat.x, boat.y, visPad);
+      const tIdx = nearestVisibleRingIndex(tx, ty, visPad);
+      const bDist = Math.hypot(ring[bIdx].x - boat.x, ring[bIdx].y - boat.y);
       if (bIdx !== tIdx) {
         const diff = (tIdx - bIdx + ring.length) % ring.length;
         const step = diff <= ring.length / 2 ? 1 : -1;
         const nextIdx = (bIdx + step + ring.length) % ring.length;
+        // Pull out to ring[bIdx] first whenever cutting straight to ring[nextIdx] would clip a cape/headland
+        if (bDist > 36 && segmentCrossesLand(boat.x, boat.y, ring[nextIdx].x, ring[nextIdx].y, checkPad)) {
+          return ring[bIdx];
+        }
         return ring[nextIdx];
       }
       // Same ring sector but still blocked: pull out to that ring waypoint first
@@ -485,6 +522,8 @@ function isBoatWaterSafe(wx, wy, rad, isClearWater) {
 }
 
 function findOpenWaterAngle(x, y, isClearWater) {
+    const worldW = (typeof getFleetWorldW === 'function') ? getFleetWorldW() : 1200;
+    const worldH = (typeof getFleetWorldH === 'function') ? getFleetWorldH() : 700;
     let bestAng = null;
     let bestScore = -1;
     for (let i = 0; i < 16; i++) {
@@ -493,9 +532,10 @@ function findOpenWaterAngle(x, y, isClearWater) {
       for (const d of [14, 28, 46, 68, 95]) {
         const px = x + Math.cos(ang) * d;
         const py = y + Math.sin(ang) * d;
+        if (px < 18 || px > worldW - 18 || py < 18 || py > worldH - 18) break;
         if (isLandAtWorld(px, py)) break;
         score += d;
-        if (typeof isClearWater === 'function' && isClearWater(px, py, 26)) {
+        if (typeof isClearWater === 'function' && isClearWater(px, py, 18)) {
           score += d;
         }
       }
@@ -507,12 +547,51 @@ function findOpenWaterAngle(x, y, isClearWater) {
     return bestScore > 0 ? bestAng : null;
   }
   function steerWaterStep(boat, rawTx, rawTy, speed, dt, isClearWater, safeBaysArg, minPadArg) {
-    const basePad = (typeof minPadArg === 'number') ? minPadArg : 34;
-    const midPad = Math.max(16, basePad - 2);
-    const endPad = Math.max(18, basePad + 2);
+    const basePad = (typeof minPadArg === 'number') ? minPadArg : 22;
+    const midPad = Math.max(14, basePad - 2);
+    const endPad = Math.max(16, basePad + 2);
     const waterOk = (wx, wy, rad) => isBoatWaterSafe(wx, wy, rad, isClearWater);
     const stepDist = Math.min(Math.hypot(rawTx - boat.x, rawTy - boat.y), speed * dt);
     if (stepDist <= 0.05) return;
+
+    // Stuck-progress watchdog: escape cape oscillations by pulling out to the nearest visible COAST_RING node
+    if (Math.hypot(rawTx - boat.x, rawTy - boat.y) > 24) {
+      if (typeof boat._stuckX !== 'number' || typeof boat._stuckY !== 'number') {
+        boat._stuckX = boat.x;
+        boat._stuckY = boat.y;
+        boat._stuckTimer = 0;
+      } else if (Math.hypot(boat.x - boat._stuckX, boat.y - boat._stuckY) >= 8) {
+        boat._stuckX = boat.x;
+        boat._stuckY = boat.y;
+        boat._stuckTimer = 0;
+      } else {
+        boat._stuckTimer = (boat._stuckTimer || 0) + dt;
+        if (boat._stuckTimer >= 0.75) {
+          const ring = getCoastRing();
+          boat.navWp = ring[nearestVisibleRingIndex(boat.x, boat.y, 16)];
+          boat.steerSign = -(boat.steerSign || 1);
+          boat.deflectTimer = 0;
+          boat._stuckX = boat.x;
+          boat._stuckY = boat.y;
+          boat._stuckTimer = 0;
+          const escAng = findOpenWaterAngle(boat.x, boat.y, isClearWater);
+          if (escAng !== null) {
+            const ex = boat.x + Math.cos(escAng) * Math.max(stepDist, 12 * dt);
+            const ey = boat.y + Math.sin(escAng) * Math.max(stepDist, 12 * dt);
+            if (!isLandAtWorld(ex, ey)) {
+              boat.heading = escAng;
+              boat.x = ex;
+              boat.y = ey;
+            }
+          }
+          return;
+        }
+      }
+    } else {
+      boat._stuckTimer = 0;
+      boat._stuckX = boat.x;
+      boat._stuckY = boat.y;
+    }
 
     // If boat is currently hugging the shore/bay edge, smoothly glide straight out to open water first
     if (!waterOk(boat.x, boat.y, basePad)) {
@@ -534,15 +613,16 @@ function findOpenWaterAngle(x, y, isClearWater) {
       }
     }
 
-    // Keep committed COAST_RING waypoint until cleared to prevent coast flip-flopping
+    // Keep committed COAST_RING waypoint until cleared, reached, or invalidated by land
     if (boat.navWp) {
       const wpDist = Math.hypot(boat.navWp.x - boat.x, boat.navWp.y - boat.y);
-      const directClear = !segmentCrossesLand(boat.x, boat.y, rawTx, rawTy, Math.min(34, basePad));
-      if (wpDist < 55 || directClear) {
+      const directClear = !segmentCrossesLand(boat.x, boat.y, rawTx, rawTy, endPad);
+      const wpBlocked = segmentCrossesLand(boat.x, boat.y, boat.navWp.x, boat.navWp.y, midPad);
+      if (wpDist < 42 || directClear || wpBlocked) {
         boat.navWp = null;
       }
     }
-    const resolved = boat.navWp || resolveNavWaypoint(boat, rawTx, rawTy, safeBaysArg, Math.min(32, basePad));
+    const resolved = boat.navWp || resolveNavWaypoint(boat, rawTx, rawTy, safeBaysArg, basePad);
     if (!boat.navWp && (resolved.x !== rawTx || resolved.y !== rawTy)) {
       boat.navWp = resolved;
     }
@@ -633,8 +713,8 @@ function findOpenWaterAngle(x, y, isClearWater) {
           const ay = a.y - uy * push;
           const bx = b.x + ux * push;
           const by = b.y + uy * push;
-          if (isClearWater(ax, ay, 28)) { a.x = ax; a.y = ay; }
-          if (isClearWater(bx, by, 28)) { b.x = bx; b.y = by; }
+          if (isClearWater(ax, ay, 20)) { a.x = ax; a.y = ay; }
+          if (isClearWater(bx, by, 20)) { b.x = bx; b.y = by; }
         }
       }
     }
@@ -917,7 +997,7 @@ function updateFleetAndFish({ state, dt, safeBays, selectedBoat, isClearWater, a
         } else {
           if (Math.hypot((v.tx ?? v.x) - v.x, (v.ty ?? v.y) - v.y) > 4) {
             const enteringBay = v._fleeingPirate || safeBays.some(bay => Math.hypot((v.tx ?? v.x) - bay.x, (v.ty ?? v.y) - bay.y) < 16 && Math.hypot(v.x - bay.x, v.y - bay.y) < 105);
-            steerWaterStep(v, v.tx, v.ty, trawlerSpeed, dt, isClearWater, safeBays, enteringBay ? 18 : 34);
+            steerWaterStep(v, v.tx, v.ty, trawlerSpeed, dt, isClearWater, safeBays, enteringBay ? 16 : 22);
           }
           if (v.catchCooldown === 0) {
             const fIdx = state.fish.findIndex(f => Math.hypot(f.x - v.x, f.y - v.y) < 14);
@@ -978,7 +1058,7 @@ function updateFleetAndFish({ state, dt, safeBays, selectedBoat, isClearWater, a
           } else {
             const worldW = getFleetWorldW(state);
             const worldH = getFleetWorldH(state);
-            const sectors = [[0.22,0.28],[0.78,0.28],[0.25,0.72],[0.75,0.72],[0.5,0.22],[0.5,0.78]];
+            const sectors = [[0.28,0.80],[0.52,0.82],[0.76,0.80],[0.20,0.24],[0.80,0.18],[0.52,0.09]];
             const sec = sectors[ptSlot % sectors.length];
             v._orbitAngle = (v._orbitAngle ?? (ptSlot * 1.5)) + dt * 0.45;
             v.tx = worldW * sec[0] + Math.cos(v._orbitAngle) * 70;
@@ -996,10 +1076,16 @@ function updateFleetAndFish({ state, dt, safeBays, selectedBoat, isClearWater, a
               v.ty += (dy / dist) * push;
             }
           }
+          if (typeof v.tx === 'number' && typeof v.ty === 'number' && (isLandAtWorld(v.tx, v.ty) || (typeof isClearWater === 'function' && !isClearWater(v.tx, v.ty, 22)))) {
+            const ring = getCoastRing();
+            const safePt = ring[nearestVisibleRingIndex(v.tx, v.ty, 16)];
+            v.tx = safePt.x;
+            v.ty = safePt.y;
+          }
         }
         if (Math.hypot((v.tx ?? v.x) - v.x, (v.ty ?? v.y) - v.y) > 4) {
           const activePtSpeed = isManual ? ptBoatSpeed : (v._ptMoveSpeed || ptBoatSpeed);
-          steerWaterStep(v, v.tx, v.ty, activePtSpeed, dt, isClearWater);
+          steerWaterStep(v, v.tx, v.ty, activePtSpeed, dt, isClearWater, safeBays, 22);
         }
         const pIdx = state.pirates.findIndex(p => Math.hypot(p.x - v.x, p.y - v.y) < 34);
         if (pIdx !== -1) {
@@ -1110,7 +1196,7 @@ function updateFleetAndFish({ state, dt, safeBays, selectedBoat, isClearWater, a
       if (state._exportShip && primaryEscort) {
         const escortX = es.x + (es.phase === 'outbound' ? 30 : -30);
         const escortY = es.y + 26;
-        steerWaterStep(primaryEscort, escortX, escortY, ptBoatSpeed * 1.1, dt, isClearWater);
+        steerWaterStep(primaryEscort, escortX, escortY, ptBoatSpeed * 1.1, dt, isClearWater, safeBays, 22);
       }
     }
     return hudDirty;

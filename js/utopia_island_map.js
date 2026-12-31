@@ -59,54 +59,20 @@
   ].map(b => Object.freeze(b)));
 
   const COAST_RING = Object.freeze([
-    {
-      "x": 616,
-      "y": 54
-    },
-    {
-      "x": 830,
-      "y": 72
-    },
-    {
-      "x": 1030,
-      "y": 170
-    },
-    {
-      "x": 1152,
-      "y": 325
-    },
-    {
-      "x": 1120,
-      "y": 465
-    },
-    {
-      "x": 965,
-      "y": 530
-    },
-    {
-      "x": 782,
-      "y": 545
-    },
-    {
-      "x": 570,
-      "y": 520
-    },
-    {
-      "x": 330,
-      "y": 515
-    },
-    {
-      "x": 145,
-      "y": 485
-    },
-    {
-      "x": 46,
-      "y": 360
-    },
-    {
-      "x": 185,
-      "y": 170
-    }
+    { x: 616, y: 48 },   // 0 North (Havana)
+    { x: 830, y: 66 },   // 1 NNE
+    { x: 1035, y: 165 }, // 2 NE
+    { x: 1158, y: 265 }, // 3 East-North shoulder
+    { x: 1168, y: 375 }, // 4 East Cape outer
+    { x: 1110, y: 480 }, // 5 SE
+    { x: 960, y: 545 },  // 6 SSE
+    { x: 780, y: 550 },  // 7 South-East (Guacanayabo)
+    { x: 565, y: 530 },  // 8 South-Center
+    { x: 328, y: 525 },  // 9 South-West (Batabano)
+    { x: 135, y: 490 },  // 10 SW
+    { x: 34, y: 375 },   // 11 West Cape outer
+    { x: 65, y: 265 },   // 12 West-North shoulder
+    { x: 205, y: 155 }   // 13 NW
   ].map(p => Object.freeze(p)));
 
   const FERTILE_PATCH = Object.freeze({"cx": 452, "cy": 252, "rx": 68, "ry": 46});
@@ -249,7 +215,7 @@
   }
 
   function isClearWater(x, y, pad = 28) {
-    if (x < 44 || x > WORLD_W - 44 || y < 44 || y > WORLD_H - 44) return false;
+    if (x < 16 || x > WORLD_W - 16 || y < 16 || y > WORLD_H - 16) return false;
     if (isLand(x, y)) return false;
     const diag = pad * 0.7071;
     const checks = [
