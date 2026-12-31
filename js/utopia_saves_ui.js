@@ -177,7 +177,8 @@
   async function detectBackend() {
     if (backendMode) return backendMode;
     const h = (typeof location !== 'undefined' && location.hostname) || '';
-    if ((typeof location !== 'undefined' && location.protocol === 'file:') || h.endsWith('.github.io')) {
+    const proto = (typeof location !== 'undefined' && location.protocol) || '';
+    if (proto === 'file:' || proto === 'tauri:' || h === 'tauri.localhost' || h.endsWith('.github.io') || Boolean(window.__TAURI_INTERNALS__)) {
       backendMode = 'local';
       return 'local';
     }

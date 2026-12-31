@@ -913,7 +913,7 @@
     #btn-toggle-autogov { bottom: 46px !important; right: 66px !important; padding: 3px 8px !important; font-size: 10px !important; }
   }
 </style>
-<script>window.__UTOPIA_VERSION__ = '0.2.1';</script>
+<script>window.__UTOPIA_VERSION__ = '0.2.2';</script>
 </head>
 <body>
 <div id="layout">
@@ -1092,8 +1092,8 @@
   </div>
 </div>
 
-<script src="js/utopia_island_map.js?v=201"></script>
-<script src="js/utopia_fleet_ai.js?v=201"></script>
+<script src="js/utopia_island_map.js?v=202"></script>
+<script src="js/utopia_fleet_ai.js?v=202"></script>
 <script src="js/utopia_advisor_ui.js?v=200"></script>
 <script src="js/utopia_sound.js?v=200"></script>
 <script src="js/utopia_help.js?v=200"></script>
@@ -1844,9 +1844,9 @@
   const islandPts = islandMap ? islandMap.ISLAND_PTS : [];
   const fertilePatch = islandMap ? islandMap.FERTILE_PATCH : { cx: 452, cy: 252, rx: 68, ry: 46 };
   const safeBays = islandMap ? islandMap.SAFE_BAYS : [
-    { id: 'batabano', name: 'Batabanó Cove', x: 350, y: 368, r: 46, exitX: 328, exitY: 495 },
-    { id: 'guacanayabo', name: 'Guacanayabo Cove', x: 788, y: 398, r: 46, exitX: 780, exitY: 525 },
-    { id: 'havana', name: 'Havana Cove', x: 616, y: 158, r: 42, exitX: 616, exitY: 62 }
+    { id: 'west_cove', name: 'West Cove', x: 350, y: 368, r: 46, exitX: 328, exitY: 495 },
+    { id: 'east_cove', name: 'East Cove', x: 788, y: 398, r: 46, exitX: 780, exitY: 525 },
+    { id: 'north_cove', name: 'North Cove', x: 616, y: 158, r: 42, exitX: 616, exitY: 62 }
   ];
   const smoothIsland = islandMap ? islandMap.SMOOTH_ISLAND : [];
   const mountains = islandMap ? islandMap.MOUNTAINS : [
@@ -5337,13 +5337,7 @@
     ctx.restore();
   }
 
-  let last = performance.now();
-  function loop(now) {
-    const dt = Math.min(0.1, (now - last) / 1000);
-    last = now;
-    if (!isGamePaused()) update(dt);
-    draw(now);
-    window.__UTOPIA_API__ = {
+  window.__UTOPIA_API__ = {
     getState: () => state,
     getSettings: () => settings,
     getDefaults: () => JSON.parse(JSON.stringify(DEFAULT_SETTINGS)),
@@ -5386,7 +5380,13 @@
     persistSettings: () => persistSettingsToDb()
   };
 
-  requestAnimationFrame(loop);
+  let last = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.1, (now - last) / 1000);
+    last = now;
+    if (!isGamePaused()) update(dt);
+    draw(now);
+    requestAnimationFrame(loop);
   }
 
   function syncBadgesToggleButton() {

@@ -379,16 +379,16 @@ function stepTrawlerCargoAndPort(stateObj, dt, extraCtx) {
     return bestUnclaimed || bestAny;
   }
   const DEFAULT_COAST_RING = [
-    { x: 616, y: 48 },   // 0 North (Havana)
+    { x: 616, y: 48 },   // 0 North Cove
     { x: 830, y: 66 },   // 1 NNE
     { x: 1035, y: 165 }, // 2 NE
     { x: 1158, y: 265 }, // 3 East-North shoulder
     { x: 1168, y: 375 }, // 4 East Cape outer
     { x: 1110, y: 480 }, // 5 SE
     { x: 960, y: 545 },  // 6 SSE
-    { x: 780, y: 550 },  // 7 South-East (Guacanayabo)
+    { x: 780, y: 550 },  // 7 South-East Cove
     { x: 565, y: 530 },  // 8 South-Center
-    { x: 328, y: 525 },  // 9 South-West (Batabano)
+    { x: 328, y: 525 },  // 9 South-West Cove
     { x: 135, y: 490 },  // 10 SW
     { x: 34, y: 375 },   // 11 West Cape outer
     { x: 65, y: 265 },   // 12 West-North shoulder
@@ -439,16 +439,18 @@ function stepTrawlerCargoAndPort(stateObj, dt, extraCtx) {
     const dist = Math.hypot(x2 - x1, y2 - y1);
     const steps = Math.max(8, Math.ceil(dist / 18));
     const checkPad = (typeof pad === 'number' && pad > 0) ? pad : 0;
+    const useStrict = checkPad > 0 && typeof isStrictlyWater === 'function';
     for (let i = 1; i < steps; i++) {
       const t = i / steps;
       const sx = x1 + (x2 - x1) * t;
       const sy = y1 + (y2 - y1) * t;
-      if (isLandAtWorld(sx, sy)) return true;
-      if (typeof window !== 'undefined' && typeof window.__UTOPIA_IS_SEA_PIXEL__ === 'function' && !window.__UTOPIA_IS_SEA_PIXEL__(sx, sy)) {
-        return true;
-      }
-      if (checkPad && typeof isStrictlyWater === 'function' && !isStrictlyWater(sx, sy, checkPad)) {
-        return true;
+      if (useStrict) {
+        if (!isStrictlyWater(sx, sy, checkPad)) return true;
+      } else {
+        if (isLandAtWorld(sx, sy)) return true;
+        if (typeof window !== 'undefined' && typeof window.__UTOPIA_IS_SEA_PIXEL__ === 'function' && !window.__UTOPIA_IS_SEA_PIXEL__(sx, sy)) {
+          return true;
+        }
       }
     }
     return false;

@@ -7,3 +7,7 @@
 *.bak
 .DS_Store
 __pycache__/
+dist/
+node_modules/
+src-tauri/target/
+src-tauri/gen/
