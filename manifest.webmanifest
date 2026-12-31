@@ -1,0 +1,25 @@
+{
+  "name": "Utopia — Island Sovereignty",
+  "short_name": "Utopia",
+  "description": "Tropical island strategy simulation with safe trawler coves, dynamic weather, fishing fleets, and city building.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#071b2c",
+  "theme_color": "#0f243a",
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

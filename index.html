@@ -3,8 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Utopia — Realistic Tropical Island Strategy Game</title>
-  <meta name="description" content="Utopia is a modern browser remake of the classic 1982 island strategy simulation, featuring an elongated Cuba-inspired tropical island, three safe trawler coves, dynamic weather, fishing fleets, and city building on phone and desktop." />
+  <title>Utopia — Tropical Island Strategy Game</title>
+  <meta name="description" content="Utopia is a modern browser remake of the classic 1982 island strategy simulation, featuring an elongated tropical island, three safe trawler coves, dynamic weather, fishing fleets, and city building on phone and desktop." />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Utopia" />
+  <meta name="theme-color" content="#0f243a" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -912,8 +920,20 @@
     #btn-toggle-zoom { bottom: 46px !important; right: 8px !important; padding: 3px 8px !important; font-size: 10px !important; }
     #btn-toggle-autogov { bottom: 46px !important; right: 66px !important; padding: 3px 8px !important; font-size: 10px !important; }
   }
+  @media (display-mode: standalone) {
+    #top-bar {
+      padding-top: max(6px, env(safe-area-inset-top)) !important;
+      padding-left: max(8px, env(safe-area-inset-left)) !important;
+      padding-right: max(8px, env(safe-area-inset-right)) !important;
+    }
+    #bottom-bar {
+      padding-bottom: max(6px, env(safe-area-inset-bottom)) !important;
+      padding-left: max(6px, env(safe-area-inset-left)) !important;
+      padding-right: max(6px, env(safe-area-inset-right)) !important;
+    }
+  }
 </style>
-<script>window.__UTOPIA_VERSION__ = '0.2.2';</script>
+<script>window.__UTOPIA_VERSION__ = '0.2.3';</script>
 </head>
 <body>
 <div id="layout">
@@ -1097,7 +1117,7 @@
 <script src="js/utopia_advisor_ui.js?v=200"></script>
 <script src="js/utopia_sound.js?v=200"></script>
 <script src="js/utopia_help.js?v=200"></script>
-<script src="js/utopia_saves_ui.js?v=200"></script>
+<script src="js/utopia_saves_ui.js?v=203"></script>
 <script src="js/utopia_settings_ui.js?v=200"></script>
 <script>
 (function attachSoftPlaneWhoosh() {
@@ -7677,6 +7697,17 @@
       renderWorkforce(false);
     }
   }, 500);
+})();
+</script>
+<script>
+(function registerUtopiaPWA() {
+  if (!('serviceWorker' in navigator)) return;
+  const proto = location.protocol || '';
+  const host = location.hostname || '';
+  if ((proto !== 'https:' && proto !== 'http:') || host === 'tauri.localhost' || window.__TAURI_INTERNALS__) return;
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+  });
 })();
 </script>
 </body>
